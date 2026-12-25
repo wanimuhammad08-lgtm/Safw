@@ -1,0 +1,1627 @@
+{
+  "source_key": "hisnul-muslim",
+  "grades_source": "sunnah-api",
+  "version": "v1",
+  "checked": "2026-12-23",
+  "entries": {
+    "1": {
+      "reference": "Sahih al-Bukhari 6312",
+      "source_url": "https://sunnah.com/bukhari:6312",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 59320,
+      "raw_sha256": "7a0a24af4bb917af0ceccb9ec826d4831485f737582cb5f198c840f0ecb77dfa"
+    },
+    "2": {
+      "reference": "Sunan Ibn Majah 3878",
+      "source_url": "https://sunnah.com/ibnmajah:3878",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 1260230,
+      "raw_sha256": "9f043b162a72936bc144d4f7491f95695b7784842d72132721576d5d70909eb3"
+    },
+    "3": {
+      "reference": "Jami` at-Tirmidhi 3401",
+      "source_url": "https://sunnah.com/tirmidhi:3401",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 681120,
+      "raw_sha256": "8a1e47aba41ffe29f26631804562823ab7f50600bfe55f08faf3f8c482679fc3"
+    },
+    "6": {
+      "reference": "Sunan Abi Dawud 4020",
+      "source_url": "https://sunnah.com/abudawud:4020",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 840090,
+      "raw_sha256": "3de6359ac66505002c3e6407079f7f039d8f394337dbd32ee5b3791f7241d5fd"
+    },
+    "7": {
+      "reference": "Sunan Abi Dawud 4020",
+      "source_url": "https://sunnah.com/abudawud:4020",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 840090,
+      "raw_sha256": "40d7f6f919224e003ca1408dbf6118e97fe5be129d06857971b9020c039787d8"
+    },
+    "11": {
+      "reference": "Sunan Abi Dawud 30",
+      "source_url": "https://sunnah.com/abudawud:30",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 800300,
+      "raw_sha256": "d2674bcae0eb847cc43c00637b7e0ea7fdc939c9bf2f9be580fd9e494a62bfd4"
+    },
+    "12": {
+      "reference": "Sunan Abi Dawud 101",
+      "source_url": "https://sunnah.com/abudawud:101",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 801010,
+      "raw_sha256": "c2e3848bffe28448a739a84748ad04b47f79df9eee9dd0dcb4cd98188e604f72"
+    },
+    "13": {
+      "reference": "Sahih Muslim 234b",
+      "source_url": "https://sunnah.com/muslim:234b",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 204520,
+      "raw_sha256": "968baf4da2580fcd7fe67a4590ec454d4c55e44937c44559b812828e96bfe3f8"
+    },
+    "16": {
+      "reference": "Sunan Abi Dawud 5095",
+      "source_url": "https://sunnah.com/abudawud:5095",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 850760,
+      "raw_sha256": "0a9b545fc08eed2c9d789d1e1b05000503e7ff1d36c7145e00d01c0f0fb0dc69"
+    },
+    "17": {
+      "reference": "Sunan Abi Dawud 5094",
+      "source_url": "https://sunnah.com/abudawud:5094",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 850750,
+      "raw_sha256": "c9af57e63366371b3c2a84095f9ddc417f34260901891a1a9fda8426eb6e4a4c"
+    },
+    "22": {
+      "reference": "Sahih Muslim 385",
+      "source_url": "https://sunnah.com/muslim:385",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 207480,
+      "raw_sha256": "cb9f5321a97af91319f2c4146c4df0d20df118978074c36080bc3beb94cd06b9"
+    },
+    "23": {
+      "reference": "Sahih Muslim 386",
+      "source_url": "https://sunnah.com/muslim:386",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 207490,
+      "raw_sha256": "7425197091ee8467d80bd95d561ea33875238dd786ed19c2d97ac69721751aa8"
+    },
+    "24": {
+      "reference": "Sahih Muslim 384",
+      "source_url": "https://sunnah.com/muslim:384",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 207470,
+      "raw_sha256": "d059d811e1289952b124ccfd1034a898dce4e84603d7b2a1e0e7bf1a07f17f3d"
+    },
+    "26": {
+      "reference": "Sunan Abi Dawud 521",
+      "source_url": "https://sunnah.com/abudawud:521",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 805210,
+      "raw_sha256": "ec2747be3399c5ff669f953ec75c35aac6d6a97fe7110c986e9d12b938f09421"
+    },
+    "27": {
+      "reference": "Sahih Muslim 598a-b",
+      "source_url": "https://sunnah.com/urn/212450",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 212450,
+      "raw_sha256": "f2edb7549d0f2b21847ff285ce4f58841aaab6df291fc17692f0479a8906f308"
+    },
+    "28": {
+      "reference": "Sunan Abi Dawud 775",
+      "source_url": "https://sunnah.com/abudawud:775",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 807740,
+      "raw_sha256": "3939a42ab004edb01d233dbd7c7cc6f819289eef736c833638c193bfa8324704"
+    },
+    "29": {
+      "reference": "Sahih Muslim 771a",
+      "source_url": "https://sunnah.com/muslim:771a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 216950,
+      "raw_sha256": "6fb965a1020b0a04d380ab4153348638f34dbbedd6897ca5b16c69b4a02bf831"
+    },
+    "30": {
+      "reference": "Sahih Muslim 770",
+      "source_url": "https://sunnah.com/muslim:770",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 216940,
+      "raw_sha256": "67fc67836e91beecb3bb720eb633fcca3787c484c7cc16c0a78247193ac49211"
+    },
+    "32": {
+      "reference": "Sahih al-Bukhari 1120",
+      "source_url": "https://sunnah.com/bukhari:1120",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 10560,
+      "raw_sha256": "5f4a0917185b6eda9fdfe4bfe43e4badff10924a08c1ff25e2571a0f9e781b92"
+    },
+    "34": {
+      "reference": "Sahih al-Bukhari 794",
+      "source_url": "https://sunnah.com/bukhari:794",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 7630,
+      "raw_sha256": "94fc8ed8aabf897ee17705448470fb021d89483d1bdaaa5e2451a8a6191f2cfd"
+    },
+    "35": {
+      "reference": "Sahih Muslim 487a",
+      "source_url": "https://sunnah.com/muslim:487a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 209870,
+      "raw_sha256": "bfbacd6d0dc4b4431c273d8613a406af3ff345358306a78792e6d50b3a69e749"
+    },
+    "36": {
+      "reference": "Jami` at-Tirmidhi 3421",
+      "source_url": "https://sunnah.com/tirmidhi:3421",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 681320,
+      "raw_sha256": "fd7c57816edbc7b83ea737b3d80bb8d0f38dc06223edc3b8c8a5643dd6127dcb"
+    },
+    "37": {
+      "reference": "Sunan Abi Dawud 873",
+      "source_url": "https://sunnah.com/abudawud:873",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 808720,
+      "raw_sha256": "5f7d63a7769d7406fa939aa7c3f0efa2c3fe7041847693137952bb76e3c098ce"
+    },
+    "38": {
+      "reference": "Sahih al-Bukhari 689",
+      "source_url": "https://sunnah.com/bukhari:689",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 6600,
+      "raw_sha256": "e5551b9ec7f378a3ceab91418c8a1247c74224817f7259c54bfec39045c38878"
+    },
+    "39": {
+      "reference": "Sahih al-Bukhari 799",
+      "source_url": "https://sunnah.com/bukhari:799",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 7670,
+      "raw_sha256": "507b25b4e10fdcf93023b4e26887e37c9b8127881e62bcfcaaf6635f091988b4"
+    },
+    "40": {
+      "reference": "Sahih Muslim 477",
+      "source_url": "https://sunnah.com/muslim:477",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 209670,
+      "raw_sha256": "2d6dbf3765f6a447eaee90bc84664790ead361512cbcdb13ce9c90f9f2580481"
+    },
+    "42": {
+      "reference": "Sahih al-Bukhari 794",
+      "source_url": "https://sunnah.com/bukhari:794",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 7630,
+      "raw_sha256": "d106191475ef9a0cefa3d85aace6a100ec047edfd5d9a74477e018fac284961a"
+    },
+    "43": {
+      "reference": "Sahih Muslim 487a",
+      "source_url": "https://sunnah.com/muslim:487a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 209870,
+      "raw_sha256": "d8bdf0384465ab5e6f40465fee1713cad79c762c6c8dd47c4aa7b7033a7d8309"
+    },
+    "44": {
+      "reference": "Sahih Muslim 771a",
+      "source_url": "https://sunnah.com/muslim:771a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 216950,
+      "raw_sha256": "b97fa647cd83b1b08ae3379b2c5a28c04a41768fb131ab898dfbb0e0fca6df8e"
+    },
+    "45": {
+      "reference": "Sunan Abi Dawud 873",
+      "source_url": "https://sunnah.com/abudawud:873",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 808720,
+      "raw_sha256": "2bb9ef3b023d74ec20f5c8ee6a63c493fd063e32f57a5767d73e845475ae6dee"
+    },
+    "46": {
+      "reference": "Sahih Muslim 483",
+      "source_url": "https://sunnah.com/muslim:483",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 209800,
+      "raw_sha256": "e857ee7179558726bf9377005f8c6aece32310dd844249607792bc99673f0051"
+    },
+    "47": {
+      "reference": "Sunan Abi Dawud 879",
+      "source_url": "https://sunnah.com/abudawud:879",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 808780,
+      "raw_sha256": "7bf311b6780a2fab464b5a3a3d14d72c1645ba414753c6641fa9e4fb9fb1c232"
+    },
+    "48": {
+      "reference": "Sunan Abi Dawud 874",
+      "source_url": "https://sunnah.com/abudawud:874",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 808730,
+      "raw_sha256": "6e05c3972b8613c7253a1161629340e1ea6f1dd65309fea789870253594c2a23"
+    },
+    "51": {
+      "reference": "Jami` at-Tirmidhi 3424",
+      "source_url": "https://sunnah.com/tirmidhi:3424",
+      "grade": "Hasan",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 681350,
+      "raw_sha256": "f457e2f79899fab0c6702a791dbdd35e7565247dea72baef47f6b4ba5d321650",
+      "other_grading": "Sahih · Al-Hakim (Hisn al-Muslim 51)"
+    },
+    "52": {
+      "reference": "Sahih al-Bukhari 831",
+      "source_url": "https://sunnah.com/bukhari:831",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 7970,
+      "raw_sha256": "30fecfd9d2a538937e54edad45b3f6af876b63c6dde5052288eaef04db2b9652"
+    },
+    "53": {
+      "reference": "Sahih al-Bukhari 3370",
+      "source_url": "https://sunnah.com/bukhari:3370",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 31530,
+      "raw_sha256": "1ac263aa026cdbd5584337e41cf975a73b1ee160476a5109aed2407dd4124c62"
+    },
+    "54": {
+      "reference": "Sahih Muslim 407",
+      "source_url": "https://sunnah.com/muslim:407",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 208070,
+      "raw_sha256": "81438c8b053883f0a6c51bf012e07f12cf30aa68aee990eefa1bb39846764cde"
+    },
+    "55": {
+      "reference": "Sahih al-Bukhari 1377",
+      "source_url": "https://sunnah.com/bukhari:1377",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 12970,
+      "raw_sha256": "55d30269893b556ab11829c0bc26820da13c44f321f501ce21e65197172369db"
+    },
+    "56": {
+      "reference": "Sahih Muslim 589",
+      "source_url": "https://sunnah.com/muslim:589",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 212180,
+      "raw_sha256": "661b29d203984ee40a8d0bbc236a54145990279edb2083df771213d261bb6640"
+    },
+    "57": {
+      "reference": "Sahih al-Bukhari 6326",
+      "source_url": "https://sunnah.com/bukhari:6326",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 59460,
+      "raw_sha256": "c220e6adb9e6e0783906b930021f3a8bf0d6b38ad064c9ad58e3c411adeafd71"
+    },
+    "58": {
+      "reference": "Sahih Muslim 771a",
+      "source_url": "https://sunnah.com/muslim:771a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 216950,
+      "raw_sha256": "bbb11ce9b5657aa1a00c9d9efce00b98e1c1093424e6f29e5c024be3e13da58c"
+    },
+    "59": {
+      "reference": "Sunan Abi Dawud 1522",
+      "source_url": "https://sunnah.com/abudawud:1522",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 815170,
+      "raw_sha256": "6c87ff359195fc86f889e649ff36818729bbcd3c50bf13bec72426c4bed5a6a7"
+    },
+    "60": {
+      "reference": "Sunan an-Nasa'i 5478",
+      "source_url": "https://sunnah.com/nasai:5478",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 1090005,
+      "raw_sha256": "65dbdfa0b66ea760bb6c536b5f14abd3d70365913be300e2a67bb42645868be2"
+    },
+    "61": {
+      "reference": "Sunan Abi Dawud 792",
+      "source_url": "https://sunnah.com/abudawud:792",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 807920,
+      "raw_sha256": "b64552985e71ba909292380e616c6840cc263b09bec2e84c99e4831151a133de"
+    },
+    "62": {
+      "reference": "Sunan an-Nasa'i 1305",
+      "source_url": "https://sunnah.com/nasai:1305",
+      "grade": "Hasan",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 1064300,
+      "raw_sha256": "a230648b482fb28cc3946f50d993093cf9bf33e48a70f5672fd3e0666ef7af1a"
+    },
+    "63": {
+      "reference": "Sunan Abi Dawud 985",
+      "source_url": "https://sunnah.com/abudawud:985",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 809800,
+      "raw_sha256": "9edcbeba3cea034d9debd1cf9771ee82f2ab7225e8a9ebe86ffc15392ce9360d"
+    },
+    "64": {
+      "reference": "Sunan Abi Dawud 1495",
+      "source_url": "https://sunnah.com/abudawud:1495",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 814900,
+      "raw_sha256": "5a5f9a093d9d76d6a0e9019b26c2e78d410163910c194f76371f07a86787df0d"
+    },
+    "65": {
+      "reference": "Jami` at-Tirmidhi 3475",
+      "source_url": "https://sunnah.com/tirmidhi:3475",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 681860,
+      "raw_sha256": "c008bc122e6f1b0d9ede1c0cf9786653f2336e56c71eb38e1f2b28d1c2456b2b"
+    },
+    "66": {
+      "reference": "Sahih Muslim 591",
+      "source_url": "https://sunnah.com/muslim:591",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 212260,
+      "raw_sha256": "3aeacdec538ce2bd25483f02dd735f33471c3c6dbcde40c25ef7b2b6223a98be"
+    },
+    "67": {
+      "reference": "Sahih al-Bukhari 6330",
+      "source_url": "https://sunnah.com/bukhari:6330",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 59500,
+      "raw_sha256": "5b834dd5ea7b394f1e2c3dd2a61ab47b8b1484670699af03b4b4e87847fb6a75"
+    },
+    "68": {
+      "reference": "Sahih Muslim 594a",
+      "source_url": "https://sunnah.com/muslim:594a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 212350,
+      "raw_sha256": "04dd94155c8dd6553cefa2cbbff8a0e1c66bfa666bd08432a4d4e55f7966cd68"
+    },
+    "69": {
+      "reference": "Sahih Muslim 597a",
+      "source_url": "https://sunnah.com/muslim:597a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 212430,
+      "raw_sha256": "815d2b23df56b70eaf8c22b93b19d77ff5b161322a1b90a6474dc49d709d1d47"
+    },
+    "73": {
+      "reference": "Sunan Ibn Majah 925",
+      "source_url": "https://sunnah.com/ibnmajah:925",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 1282730,
+      "raw_sha256": "5f5726ddabc885017548ad8bde47ff4e0acca150e297e741fa4ace7c90d19cef"
+    },
+    "74": {
+      "reference": "Sahih al-Bukhari 1166",
+      "source_url": "https://sunnah.com/bukhari:1166",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 10990,
+      "raw_sha256": "1ef733687bf41e829930ac053a0dcf1ae96d3fddc014f2543c3c6044fbac94e5"
+    },
+    "75": {
+      "reference": "Hisn al-Muslim 75",
+      "source_url": "https://sunnah.com/hisn:75",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hisn_note",
+      "english_urn": 1420760,
+      "raw_sha256": "9228fe2cbdc83ef9c17eb2444f3ed51d412707242288a58161d1c44695864f83",
+      "reading_instruction": true
+    },
+    "76": {
+      "reference": "Sunan Abi Dawud 5082",
+      "source_url": "https://sunnah.com/abudawud:5082",
+      "grade": "Hasan",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 850640,
+      "raw_sha256": "c56e4d1c8bd0e86cca108fd9660734dc1a8d7ab61eb7f35d74909e272d53ce2d",
+      "reading_instruction": true
+    },
+    "77": {
+      "reference": "Sahih Muslim 2723b",
+      "source_url": "https://sunnah.com/muslim:2723b",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265700,
+      "raw_sha256": "7ce3a3b2e43e380321671ebce731d078e90f9564924e43072e1d1dddc2eda132"
+    },
+    "78": {
+      "reference": "Al-Adab Al-Mufrad 1199",
+      "source_url": "https://sunnah.com/adab:1199",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 2211550,
+      "raw_sha256": "df27d9e0a95d8fa703ea3580deb5af4edf389e008b6768e4ae1abdbb7644316d"
+    },
+    "79": {
+      "reference": "Sahih al-Bukhari 6306",
+      "source_url": "https://sunnah.com/bukhari:6306",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 59260,
+      "raw_sha256": "19a8043e26d0c2d7b2aa04dbd66dc8869fa5eaec19989c43102dc8becf99c23b"
+    },
+    "80": {
+      "reference": "Hisn al-Muslim 80",
+      "source_url": "https://sunnah.com/hisn:80",
+      "grade": "Hasan",
+      "grade_authority": "Ibn Baz",
+      "evidence": "hisn_note",
+      "english_urn": 1420810,
+      "raw_sha256": "560eccd1b984eefc82170519c27f971b1a8c205b679e8ee9060449ad3afa7cd3"
+    },
+    "81": {
+      "reference": "Hisn al-Muslim 81",
+      "source_url": "https://sunnah.com/hisn:81",
+      "grade": "Hasan",
+      "grade_authority": "Ibn Baz",
+      "evidence": "hisn_note",
+      "english_urn": 1420820,
+      "raw_sha256": "a6f9abdd503c74da6ee5197542e39317c765cd7ce43c84569fd39292887a06c5"
+    },
+    "82": {
+      "reference": "Al-Adab Al-Mufrad 701",
+      "source_url": "https://sunnah.com/adab:701",
+      "grade": "Hasan",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 2206870,
+      "raw_sha256": "8795647b9779395330e3da65cafb054d76a044950ed1c67eb5db13675ee5577b"
+    },
+    "84": {
+      "reference": "Sunan Abi Dawud 5074",
+      "source_url": "https://sunnah.com/abudawud:5074",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 850560,
+      "raw_sha256": "372e5829a8e71aaf3eb0338696f0ec0d875720ec8cfd2d6abccca756bac196b5"
+    },
+    "86": {
+      "reference": "Sunan Abi Dawud 5088",
+      "source_url": "https://sunnah.com/abudawud:5088",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 850690,
+      "raw_sha256": "02d331313e275f039405da9cc1d8ca4a6221810098b87523bf5d962a40e3c796",
+      "other_grading": "Hasan · Ibn Baz (Ibn Majah's chain, Hisn al-Muslim 86)"
+    },
+    "87": {
+      "reference": "Hisn al-Muslim 87",
+      "source_url": "https://sunnah.com/hisn:87",
+      "grade": "Hasan",
+      "grade_authority": "Ibn Baz",
+      "evidence": "hisn_note",
+      "english_urn": 1420880,
+      "raw_sha256": "d621c5c3a4a00b80b7a965cf2d3b468021a1c6edd84dd7aa0f353dbd7e225e2f"
+    },
+    "91": {
+      "reference": "Sahih Muslim 2692",
+      "source_url": "https://sunnah.com/muslim:2692",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265090,
+      "raw_sha256": "a1f12d06b195c16092c54bbb838ad71c0cb13385a00b559a030ceece6d1cf2ce"
+    },
+    "93": {
+      "reference": "Sahih Muslim 2691",
+      "source_url": "https://sunnah.com/muslim:2691",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265080,
+      "raw_sha256": "1dced57c1bac8925d47edfc2f4ce34e7ce0afc908efd56afa4990d90d478f529"
+    },
+    "94": {
+      "reference": "Sahih Muslim 2726a",
+      "source_url": "https://sunnah.com/muslim:2726a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265750,
+      "raw_sha256": "6015f0a3fcf8770e91a0875309cda0453adbe4834e0c185beb4fe65227a3984d"
+    },
+    "95": {
+      "reference": "Sunan Ibn Majah 925",
+      "source_url": "https://sunnah.com/ibnmajah:925",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 1282730,
+      "raw_sha256": "39274cbd66515204008e289070e31b5e989c81676f862f83a44857a1dd0166ae",
+      "other_grading": "Hasan · Hisn al-Muslim 95 (chain)"
+    },
+    "96": {
+      "reference": "Sahih Muslim 2702b",
+      "source_url": "https://sunnah.com/muslim:2702b",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265230,
+      "raw_sha256": "4c5d8a794a92d0f527c7472d3bc3c67ae7c5f4361a2f41a8c5bbaa5abd6f74c4"
+    },
+    "97": {
+      "reference": "Hisn al-Muslim 97",
+      "source_url": "https://sunnah.com/hisn:97",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hisn_note",
+      "english_urn": 1420980,
+      "raw_sha256": "aaa15a40223016c142768438f767c950092ffec142ea755cebec78c97ee69974",
+      "other_grading": "Hasan · Ibn Baz (At-Tirmidhi's report)"
+    },
+    "99": {
+      "reference": "Sahih al-Bukhari 5017",
+      "source_url": "https://sunnah.com/bukhari:5017",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 46910,
+      "raw_sha256": "18dfbe4a69e8a611586b18d52f9de246f7f44872f7deea335b31e72d116861bc"
+    },
+    "100": {
+      "reference": "Sahih al-Bukhari 2311",
+      "source_url": "https://sunnah.com/bukhari:2311",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 21690,
+      "raw_sha256": "c6e64b7333ca08e697a23085bc41f8b4ba73a28528f7fef8373b5a5a87692671",
+      "reading_instruction": true
+    },
+    "101": {
+      "reference": "Sahih al-Bukhari 5009",
+      "source_url": "https://sunnah.com/bukhari:5009",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 46851,
+      "raw_sha256": "3152ffa10cd2a6ec77a87a132347f1b8126c6824e1eddc822c1d1c5edf43e28d",
+      "reading_instruction": true
+    },
+    "102": {
+      "reference": "Jami` at-Tirmidhi 3401",
+      "source_url": "https://sunnah.com/tirmidhi:3401",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 681120,
+      "raw_sha256": "c5167c7e4f40eb162579066d87a0a1de16cac229ff370e04790afdca2a32353b"
+    },
+    "103": {
+      "reference": "Sahih Muslim 2712",
+      "source_url": "https://sunnah.com/muslim:2712",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265500,
+      "raw_sha256": "d1281e7b22121dbd5e6bc093149e045875ac9a7cbb8993639eb050d7c93515b8"
+    },
+    "104": {
+      "reference": "Sunan Ibn Majah 3877",
+      "source_url": "https://sunnah.com/ibnmajah:3877",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 1260220,
+      "raw_sha256": "29d41421d368ef58501a6fd10d77356d4b5ba672a006a0df2cd1ba5c519a1cf4"
+    },
+    "105": {
+      "reference": "Sahih al-Bukhari 6324",
+      "source_url": "https://sunnah.com/bukhari:6324",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 59440,
+      "raw_sha256": "c5005c8564acecf58e0a0df2090c0b55952ae11692ea92a4305c8d3590cafe87"
+    },
+    "106": {
+      "reference": "Sahih Muslim 2727a",
+      "source_url": "https://sunnah.com/muslim:2727a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265770,
+      "raw_sha256": "8100736b72c9814a3e48783a11d4c8edc1727d58bc6e25b492c20b34757d8e65"
+    },
+    "107": {
+      "reference": "Sahih Muslim 2713a",
+      "source_url": "https://sunnah.com/muslim:2713a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265510,
+      "raw_sha256": "769c2a39f3135816a588100551c04376b748a4784062bdb515f8368bef55b22c"
+    },
+    "108": {
+      "reference": "Sahih Muslim 2715",
+      "source_url": "https://sunnah.com/muslim:2715",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265560,
+      "raw_sha256": "f536a5ed66ea6ec3a021bca3811c01901ff83749b9f49cd9112a927f7f0cda0d"
+    },
+    "111": {
+      "reference": "Sahih al-Bukhari 6313",
+      "source_url": "https://sunnah.com/bukhari:6313",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 59330,
+      "raw_sha256": "23f616eee77eba406b1aabddea4f034c02af9eb09224509dd214349f307b552a"
+    },
+    "115": {
+      "reference": "Sahih Muslim 2263a",
+      "source_url": "https://sunnah.com/muslim:2263a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 256210,
+      "raw_sha256": "8765bff150efb74d655a262c430d5cacc13ba34200379cec97bfefdd1603afe0"
+    },
+    "116": {
+      "reference": "Sunan Abi Dawud 1425",
+      "source_url": "https://sunnah.com/abudawud:1425",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 814200,
+      "raw_sha256": "4b2d9482c410577f521f3099f8ee497693f5e435cb6d8ecaaf454948fd827d3c"
+    },
+    "117": {
+      "reference": "Sunan Abi Dawud 1427",
+      "source_url": "https://sunnah.com/abudawud:1427",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 814220,
+      "raw_sha256": "075f3d3cfbef91ed5d8c279daf6496d5fe7fd9f2446e5db5c3ae6bea0dcbda68"
+    },
+    "119": {
+      "reference": "Sunan an-Nasa'i 1699",
+      "source_url": "https://sunnah.com/nasai:1699",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 1068270,
+      "raw_sha256": "e525d0f909ec7256ebee7614f6c6e103d0b63ce36122abf7bcae2cca9a69499f"
+    },
+    "120": {
+      "reference": "Hisn al-Muslim 120",
+      "source_url": "https://sunnah.com/hisn:120",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hisn_note",
+      "english_urn": 1421210,
+      "raw_sha256": "9efbf242093d4d42d86f46f199e760aa84b91dc0ab2ecd2434acf7a3e8332533"
+    },
+    "121": {
+      "reference": "Sahih al-Bukhari 6363",
+      "source_url": "https://sunnah.com/bukhari:6363",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 59820,
+      "raw_sha256": "077b113a00bba2bf772157846921524f8cd2e7b45798f7eafdbc18990f090e83"
+    },
+    "122": {
+      "reference": "Sahih al-Bukhari 6346",
+      "source_url": "https://sunnah.com/bukhari:6346",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 59650,
+      "raw_sha256": "71cda80ba6215e3e74eeef4e9d9e242d2965a9ff3eb704c347c0850921ee9b69"
+    },
+    "123": {
+      "reference": "Hisn al-Muslim 123",
+      "source_url": "https://sunnah.com/hisn:123",
+      "grade": "Hasan",
+      "grade_authority": "Al-Albani",
+      "evidence": "hisn_note",
+      "english_urn": 1421240,
+      "raw_sha256": "85201ccc0a3d445c694c467482cd38aa5d63f8bf18d59cc37254cfa6cb407453"
+    },
+    "124": {
+      "reference": "Jami` at-Tirmidhi 3505",
+      "source_url": "https://sunnah.com/tirmidhi:3505",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 682160,
+      "raw_sha256": "4b5811a7bc99b9cae16501e10403e94c5b9aab672958635737d9762602db718f"
+    },
+    "126": {
+      "reference": "Sunan Abi Dawud 1537",
+      "source_url": "https://sunnah.com/abudawud:1537",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 815320,
+      "raw_sha256": "8c5fca691b8e72044d5689c28f4a6fd070eadb177e3fa4e36846ef8cc64584b7"
+    },
+    "127": {
+      "reference": "Sunan Abi Dawud 2632",
+      "source_url": "https://sunnah.com/abudawud:2632",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 826260,
+      "raw_sha256": "8804554c685e606acb38e4ee5f6b6013bbe1cf3e3cc3510600d7541bd357821c"
+    },
+    "128": {
+      "reference": "Sahih al-Bukhari 4563",
+      "source_url": "https://sunnah.com/bukhari:4563",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 42410,
+      "raw_sha256": "e6c179bff63f329c5b585f02e195f03fc84f25e0979847a2bb998c2108871ab5"
+    },
+    "129": {
+      "reference": "Al-Adab Al-Mufrad 707",
+      "source_url": "https://sunnah.com/adab:707",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 2206930,
+      "raw_sha256": "d61ef10bc20ae3224c99cfc79781a90da5642223ac082e0dbacf7d20996cfdfc"
+    },
+    "130": {
+      "reference": "Al-Adab Al-Mufrad 708",
+      "source_url": "https://sunnah.com/adab:708",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 2206940,
+      "raw_sha256": "59631cb008a61aa6e825ef2e5d4aa2fb8c7c6d413357e4a3af8b74e06b5d3128"
+    },
+    "131": {
+      "reference": "Sahih al-Bukhari 4115",
+      "source_url": "https://sunnah.com/bukhari:4115",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 38470,
+      "raw_sha256": "669774b59a87e6d175dac68c8f885c32af3807a1b4193afd275f043d55c351d9"
+    },
+    "132": {
+      "reference": "Sahih Muslim 3005",
+      "source_url": "https://sunnah.com/muslim:3005",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 271480,
+      "raw_sha256": "72652fa6f7e81f405ad46adb3ae3520160aabb20d306c26e979cfd2ef8fdf153"
+    },
+    "134": {
+      "reference": "Sahih Muslim 134b",
+      "source_url": "https://sunnah.com/muslim:134b",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 202430,
+      "raw_sha256": "694f7459e8a6a6350f9f9f85c12ae330792323bea7cc854b0169976c7be61f33"
+    },
+    "135": {
+      "reference": "Hisn al-Muslim 135",
+      "source_url": "https://sunnah.com/hisn:135",
+      "grade": "Hasan",
+      "grade_authority": "Al-Albani",
+      "evidence": "hisn_note",
+      "english_urn": 1421360,
+      "raw_sha256": "d594181d266410f5009dfde271e6f7c6f711ffb7e379e657ed23ddec33feffab"
+    },
+    "136": {
+      "reference": "Jami` at-Tirmidhi 3563",
+      "source_url": "https://sunnah.com/tirmidhi:3563",
+      "grade": "Hasan",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 682740,
+      "raw_sha256": "3a8cf755134bc91dcf09d6cd85e164bd3cb0f26872091c9901f058c3e6859c83"
+    },
+    "137": {
+      "reference": "Sahih al-Bukhari 6363",
+      "source_url": "https://sunnah.com/bukhari:6363",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 59820,
+      "raw_sha256": "44c76c633f8cd889e81bc45304faf6381dbcb8b99c8f66c0110f1316b98180d4"
+    },
+    "138": {
+      "reference": "Sahih Muslim 2203a",
+      "source_url": "https://sunnah.com/muslim:2203a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 254630,
+      "raw_sha256": "e12f3e3f056f643605c9702b5127dafe475938eea5cb66eeafd7957611f5ffe6"
+    },
+    "139": {
+      "reference": "Hisn al-Muslim 139",
+      "source_url": "https://sunnah.com/hisn:139",
+      "grade": "Sahih",
+      "grade_authority": "Abdul-Qadir Al-Arna'ut",
+      "evidence": "hisn_note",
+      "english_urn": 1421400,
+      "raw_sha256": "dd178eef93af7744908d4416db2684684c62d9249325ec584dd39c4a99c6e15a"
+    },
+    "140": {
+      "reference": "Sunan Abi Dawud 1521",
+      "source_url": "https://sunnah.com/abudawud:1521",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 815160,
+      "raw_sha256": "6bf1ade215666518183069907d50c84e156ac5da25d9d1a95d3a2dc4b26cfabe"
+    },
+    "142": {
+      "reference": "Sahih Muslim 389a",
+      "source_url": "https://sunnah.com/muslim:389a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 207530,
+      "raw_sha256": "4d13cd9e836eb2173bb6a941470b1097c221eb23e58ae9638f2d4109644ee243"
+    },
+    "144": {
+      "reference": "Sahih Muslim 2664",
+      "source_url": "https://sunnah.com/muslim:2664",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 264410,
+      "raw_sha256": "7d9e0416a211514f7dab604e2dfb45cb26648e7da62332c9f473c23df90a0101"
+    },
+    "146": {
+      "reference": "Sahih al-Bukhari 3371",
+      "source_url": "https://sunnah.com/bukhari:3371",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 31540,
+      "raw_sha256": "07139ffd4940ea91aa1648a02091f20953c4f1f763803e5944516f55c069c994"
+    },
+    "147": {
+      "reference": "Sahih al-Bukhari 5656",
+      "source_url": "https://sunnah.com/bukhari:5656",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 53080,
+      "raw_sha256": "242300b6ad762a482fac6962abb4817771f15ba06e756a378b8b3826a0a27d7c"
+    },
+    "148": {
+      "reference": "Jami` at-Tirmidhi 2083",
+      "source_url": "https://sunnah.com/tirmidhi:2083",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 673860,
+      "raw_sha256": "f4c5a4bdc2f1c171fce9cad11abe8a8c31d73795181b535a53fcb4da462a0c34"
+    },
+    "149": {
+      "reference": "Sunan Ibn Majah 1442",
+      "source_url": "https://sunnah.com/ibnmajah:1442",
+      "grade": "Hasan",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 1287920,
+      "raw_sha256": "6d557ccb7f1173b3c30e9831d10a6ef65e0bc2fed4bc8c9715859a0980f9716f"
+    },
+    "150": {
+      "reference": "Sahih al-Bukhari 5674",
+      "source_url": "https://sunnah.com/bukhari:5674",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 53260,
+      "raw_sha256": "47d664eb438b7648c416d7fffd2201f5fe6399369842ba21f667802cfb0a6679"
+    },
+    "151": {
+      "reference": "Sahih al-Bukhari 4449",
+      "source_url": "https://sunnah.com/bukhari:4449",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 41360,
+      "raw_sha256": "023641d2e87f377c1888c28f22c8651f155eb352f8280ccd4538fe6b559ff41e"
+    },
+    "153": {
+      "reference": "Sunan Abi Dawud 3116",
+      "source_url": "https://sunnah.com/abudawud:3116",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 831100,
+      "raw_sha256": "786f8d67eed5e7a9ff83241485fa68646f2989f1ac50d81511d2542aee92f3a3"
+    },
+    "154": {
+      "reference": "Sahih Muslim 918a",
+      "source_url": "https://sunnah.com/muslim:918a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 219990,
+      "raw_sha256": "658f1cc660f3c5cb65c8dd62af99866d23ddcd2fe7f02c88456cb783f14e5b7b"
+    },
+    "155": {
+      "reference": "Sahih Muslim 920a",
+      "source_url": "https://sunnah.com/muslim:920a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 220030,
+      "raw_sha256": "3763cbb1731bbfc931a87d0c0cc878ff594a9e7fcbe6b650aae9e6a72094c5ba"
+    },
+    "156": {
+      "reference": "Sahih Muslim 963a,963b",
+      "source_url": "https://sunnah.com/urn/221040",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 221040,
+      "raw_sha256": "f6db5356044e48d0224eac8356ea233162e10501246f3fa1d6a4412d06a93324"
+    },
+    "157": {
+      "reference": "Sunan Ibn Majah 1498",
+      "source_url": "https://sunnah.com/ibnmajah:1498",
+      "grade": "Hasan",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 1288480,
+      "raw_sha256": "4a44306bb385678df47295a4c490a0291b7d08a7f55fa22ab7753fec65967a78"
+    },
+    "166": {
+      "reference": "Sunan Abi Dawud 5097",
+      "source_url": "https://sunnah.com/abudawud:5097",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 850780,
+      "raw_sha256": "0df1711f28248ad550b8af6f47aa38bcd8888f76f1c5e190c78e6d61ca08dd39"
+    },
+    "167": {
+      "reference": "Sahih Muslim 899b",
+      "source_url": "https://sunnah.com/muslim:899b",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 219620,
+      "raw_sha256": "9826168477b733117dad5a69ee91ea7d822cb538d1df8933f6924e523391bd1d"
+    },
+    "169": {
+      "reference": "Sunan Abi Dawud 1169",
+      "source_url": "https://sunnah.com/abudawud:1169",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 811650,
+      "raw_sha256": "4c54124906ac048c6a4f8f2160ad4de6b45ba89fd735ad0a6390bbe7e2e8012c"
+    },
+    "170": {
+      "reference": "Sahih al-Bukhari 1014",
+      "source_url": "https://sunnah.com/bukhari:1014",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 9620,
+      "raw_sha256": "1cd8a0fe0e972aafb3f4aae42af6c780d421ce8a6091e80075e2eb090f0b8882"
+    },
+    "171": {
+      "reference": "Sunan Abi Dawud 1176",
+      "source_url": "https://sunnah.com/abudawud:1176",
+      "grade": "Hasan",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 811720,
+      "raw_sha256": "092e8bc6e125f969a99b7391ebc7bde8e3daf45999fdc9e480c300406447260f"
+    },
+    "172": {
+      "reference": "Al-Adab Al-Mufrad 686",
+      "source_url": "https://sunnah.com/adab:686",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 2206720,
+      "raw_sha256": "b1d2496693873b24212c361da5999020ace1f161069840ff93156e3afd2d489b"
+    },
+    "173": {
+      "reference": "Sahih al-Bukhari 1038",
+      "source_url": "https://sunnah.com/bukhari:1038",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 9830,
+      "raw_sha256": "c7e6d31663b8b8384a764704756e74004b1651767fd3d00854fd8dbb5efbd96e"
+    },
+    "174": {
+      "reference": "Sahih al-Bukhari 1014",
+      "source_url": "https://sunnah.com/bukhari:1014",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 9620,
+      "raw_sha256": "5807661c7e318f34d60646b6365da40454de80fd89b13bd9b0f4fcafb01ec7ad"
+    },
+    "181": {
+      "reference": "Sunan Ibn Majah 3284",
+      "source_url": "https://sunnah.com/ibnmajah:3284",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 1273920,
+      "raw_sha256": "181056f4a730b813d161b9fd61fe14d0a49c6b6570131249833484d13d1c46e8"
+    },
+    "182": {
+      "reference": "Sahih Muslim 2042a",
+      "source_url": "https://sunnah.com/muslim:2042a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 250700,
+      "raw_sha256": "4cb0efae84598c28cb2a473b12df216a30fc56e9517e0d0056364005731ecd63"
+    },
+    "183": {
+      "reference": "Sahih Muslim 2055a",
+      "source_url": "https://sunnah.com/muslim:2055a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 251030,
+      "raw_sha256": "21d587b8c3c3c4088a1d3780b6264da62ec6e2a35ed27c0c79a0e6ee15e94a5b"
+    },
+    "184": {
+      "reference": "Sunan Abi Dawud 3854",
+      "source_url": "https://sunnah.com/abudawud:3854",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 838450,
+      "raw_sha256": "eb367cc58d5a55c7878b459339e3b4cbe16d4a465fcef3bd39613270d7e1562e"
+    },
+    "186": {
+      "reference": "Sahih Muslim 1151a",
+      "source_url": "https://sunnah.com/muslim:1151a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 225630,
+      "raw_sha256": "5c317e7a344f5538e9c6666fee7d53eae8e028f4b74e6abc2514681d69366b78"
+    },
+    "187": {
+      "reference": "Sahih Muslim 1373a",
+      "source_url": "https://sunnah.com/muslim:1373a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 231700,
+      "raw_sha256": "3dc3efc699fe5427cbd7611e98ac9e29cb99bb0d125a8ab1c2b3201b87c205be"
+    },
+    "188": {
+      "reference": "Sahih al-Bukhari 6224",
+      "source_url": "https://sunnah.com/bukhari:6224",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 58480,
+      "raw_sha256": "b81836dc9fc0627e06ffb40f24f83d10381d500000cc2c95b076ee9eba1590a8"
+    },
+    "189": {
+      "reference": "Sunan Abi Dawud 5038",
+      "source_url": "https://sunnah.com/abudawud:5038",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 850200,
+      "raw_sha256": "a0d7947e1a7e0687924907cfb9d229a809ba0da7fc19788cc52268e84cee6e2b"
+    },
+    "190": {
+      "reference": "Sunan Abi Dawud 2130",
+      "source_url": "https://sunnah.com/abudawud:2130",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 821250,
+      "raw_sha256": "fe2fd9cf9ee0b4c92f890350cc4ec5a1a88ae3c3a6b627a33a51e642411bf240"
+    },
+    "192": {
+      "reference": "Sahih al-Bukhari 141",
+      "source_url": "https://sunnah.com/bukhari:141",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 1440,
+      "raw_sha256": "d0de08880880bcd2fd093fa5e9375513459c25b37888a8a90c3ecae2b77c0a1e"
+    },
+    "193": {
+      "reference": "Sahih al-Bukhari 6115",
+      "source_url": "https://sunnah.com/bukhari:6115",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 57410,
+      "raw_sha256": "7de290241719aa082177487d7ce2ec9d97d16c42b0c64fc532d3cd4fbdb3992f"
+    },
+    "195": {
+      "reference": "Sunan Abi Dawud 1516",
+      "source_url": "https://sunnah.com/abudawud:1516",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 815110,
+      "raw_sha256": "4b0e7cce0325bc46fd93f2f2e6a11cd4a29a364328aaa2d26d5a0db4d26e20ce"
+    },
+    "196": {
+      "reference": "Jami` at-Tirmidhi 3433",
+      "source_url": "https://sunnah.com/tirmidhi:3433",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 681440,
+      "raw_sha256": "3664c11fe3d32cd815d3ca0df161a1798594a32200af8053af652f492eea1c1e"
+    },
+    "198": {
+      "reference": "Jami` at-Tirmidhi 2035",
+      "source_url": "https://sunnah.com/tirmidhi:2035",
+      "grade": "Hasan",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 673380,
+      "raw_sha256": "f905eb5c8b701c8059602650a5cc609eb978eaca6ad5c77fdfd89b1a5369b387"
+    },
+    "200": {
+      "reference": "Sunan Abi Dawud 5125",
+      "source_url": "https://sunnah.com/abudawud:5125",
+      "grade": "Hasan",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 851060,
+      "raw_sha256": "8eb732c083eae72612f5c40e70aa3f2ee97683bfd3376bf1737984a7fe2e82f4"
+    },
+    "212": {
+      "reference": "Sunan Abi Dawud 2600",
+      "source_url": "https://sunnah.com/abudawud:2600",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 825940,
+      "raw_sha256": "da4bd920a66059f3410eeaf00a4b5f2e023a0bb19c0becd4cec502b707d13c5c"
+    },
+    "213": {
+      "reference": "Jami` at-Tirmidhi 3444",
+      "source_url": "https://sunnah.com/tirmidhi:3444",
+      "grade": "Hasan",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 681550,
+      "raw_sha256": "14857542f5f128aea2c9e55e80a0786e97a98de0e9707f07fae85e9c354eeda3"
+    },
+    "214": {
+      "reference": "Sahih al-Bukhari 2993",
+      "source_url": "https://sunnah.com/bukhari:2993",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 27980,
+      "raw_sha256": "5617c3967eb37cc0d0ecf2aacabfde54ebf9eee9a6068cedc9f85c2d07075ebc"
+    },
+    "215": {
+      "reference": "Sahih Muslim 2718",
+      "source_url": "https://sunnah.com/muslim:2718",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265620,
+      "raw_sha256": "a58384752cfb66177664186f2586312928cccc78b7aaa07c8ebcb62491024e58"
+    },
+    "216": {
+      "reference": "Sahih Muslim 2708a",
+      "source_url": "https://sunnah.com/muslim:2708a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265410,
+      "raw_sha256": "ea3be28f70831da3960623bd5fb94ee5c0ed7f9e1a3368957812aca3e8fb5b99"
+    },
+    "217": {
+      "reference": "Sahih al-Bukhari 1797",
+      "source_url": "https://sunnah.com/bukhari:1797",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 16850,
+      "raw_sha256": "3b338dee608db734e9cc601c4e65ff029a1398fcddb1b6ec66f59ea42ebde600"
+    },
+    "219": {
+      "reference": "Sahih Muslim 408",
+      "source_url": "https://sunnah.com/muslim:408",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 208080,
+      "raw_sha256": "f3de04b2b715b4847535c6450bf891f172ba348a79a855ef3e1161d303ca86f0"
+    },
+    "220": {
+      "reference": "Sunan Abi Dawud 2042",
+      "source_url": "https://sunnah.com/abudawud:2042",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 820370,
+      "raw_sha256": "d473933b86ff49b71ef348ce497e8588d744583a0bf1f7f3ee0fcfa98c090f28"
+    },
+    "222": {
+      "reference": "Hisn al-Muslim 222",
+      "source_url": "https://sunnah.com/hisn:222",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hisn_note",
+      "english_urn": 1422230,
+      "raw_sha256": "fb9bf9ebd32a40c7fce283cc8733238cd4a79e75807986a76c427712f3b38fb4"
+    },
+    "223": {
+      "reference": "Sunan Abi Dawud 2041",
+      "source_url": "https://sunnah.com/abudawud:2041",
+      "grade": "Hasan",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 820360,
+      "raw_sha256": "7e8a286490b8eb1ce602336879baac902f687b49b6def3f75db2be80a9f95338"
+    },
+    "228": {
+      "reference": "Sahih al-Bukhari 3303",
+      "source_url": "https://sunnah.com/bukhari:3303",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 30860,
+      "raw_sha256": "5f8419cbf79b2b96a39bc6ef74e00f5112d2ee762630713185030e7ea378c73d"
+    },
+    "229": {
+      "reference": "Sunan Abi Dawud 5103",
+      "source_url": "https://sunnah.com/abudawud:5103",
+      "grade": "Sahih",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 850840,
+      "raw_sha256": "98e8dd6df9d1f162bc5c7060ba4d4a78838c6a07aaa297100300726eccaca376"
+    },
+    "233": {
+      "reference": "Sahih al-Bukhari 1549",
+      "source_url": "https://sunnah.com/bukhari:1549",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 14600,
+      "raw_sha256": "d05703d9a8072eb99b0b8abd0a64ce38fce6a99b28a8ee92b7d7c973418b2e25"
+    },
+    "234": {
+      "reference": "Sahih al-Bukhari 1613",
+      "source_url": "https://sunnah.com/bukhari:1613",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 15210,
+      "raw_sha256": "42a64bf47ccf47a72cc24db935ef0bb943ca67fb658b2a39a2f5bcdd8b7da551"
+    },
+    "235": {
+      "reference": "Sunan Abi Dawud 1892",
+      "source_url": "https://sunnah.com/abudawud:1892",
+      "grade": "Hasan",
+      "grade_authority": "Al-Albani",
+      "evidence": "hadith",
+      "english_urn": 818870,
+      "raw_sha256": "f8ef1441bf4793ef2e983683066eeb02df7c89ac284c70fcd01e78614cb38ea7"
+    },
+    "236": {
+      "reference": "Sahih Muslim 1218a",
+      "source_url": "https://sunnah.com/muslim:1218a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 228030,
+      "raw_sha256": "cf1f4908df9d4676cd28a6b9459fc81d5621080b3b43bc3470ecb3c4e76ae386"
+    },
+    "237": {
+      "reference": "Hisn al-Muslim 237",
+      "source_url": "https://sunnah.com/hisn:237",
+      "grade": "Hasan",
+      "grade_authority": "Al-Albani",
+      "evidence": "hisn_note",
+      "english_urn": 1422380,
+      "raw_sha256": "00ece158f12304f1967e71717d774bc0ae2d63290330bf043949014ced71cfee"
+    },
+    "238": {
+      "reference": "Sahih Muslim 1218a",
+      "source_url": "https://sunnah.com/muslim:1218a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 228030,
+      "raw_sha256": "ea4edd1716604834dfdedc02d7118cf9c9a12bcff1bc489190ca781bc971fc45"
+    },
+    "239": {
+      "reference": "Sahih al-Bukhari 1752",
+      "source_url": "https://sunnah.com/bukhari:1752",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 16470,
+      "raw_sha256": "eac8a0bc94af8f785f07407d85c91e06550298236cecc3e4734646e0f470212d"
+    },
+    "243": {
+      "reference": "Sahih Muslim 2202",
+      "source_url": "https://sunnah.com/muslim:2202",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 254620,
+      "raw_sha256": "7a4335a4d27667ade7a15fe7235028913dd594416a6e060fba840b97707fa5f4"
+    },
+    "245": {
+      "reference": "Sahih al-Bukhari 3346",
+      "source_url": "https://sunnah.com/bukhari:3346",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 31290,
+      "raw_sha256": "596d59763c471fc25358ccd5e0e11a9c6d50588c73aaddb2111262d68b635f41"
+    },
+    "248": {
+      "reference": "Sahih al-Bukhari 6307",
+      "source_url": "https://sunnah.com/bukhari:6307",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 59270,
+      "raw_sha256": "83b7da1e58471d5cc5ee454f027609e267fef0e15132b3b4683896a1805483f6"
+    },
+    "249": {
+      "reference": "Sahih Muslim 2702b",
+      "source_url": "https://sunnah.com/muslim:2702b",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265230,
+      "raw_sha256": "636a74edf2dd4e7a7b38975699643d263833242b944d719981631b908364acb3"
+    },
+    "250": {
+      "reference": "Jami` at-Tirmidhi 3577",
+      "source_url": "https://sunnah.com/tirmidhi:3577",
+      "grade": "Hasan",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 682880,
+      "raw_sha256": "653e03351d7d3044df6fc753b075d1bae45529cd20625b9e2a8fde4e9f92e1fc"
+    },
+    "251": {
+      "reference": "Jami` at-Tirmidhi 3579",
+      "source_url": "https://sunnah.com/tirmidhi:3579",
+      "grade": "Sahih",
+      "grade_authority": "Darussalam",
+      "evidence": "hadith",
+      "english_urn": 682900,
+      "raw_sha256": "969fb39d059cf85a61383083bc31fbebf528fd4c3173b059a75d32ad56043902"
+    },
+    "252": {
+      "reference": "Sahih Muslim 482",
+      "source_url": "https://sunnah.com/muslim:482",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 209790,
+      "raw_sha256": "ed491e8d2299c45eaac31e6a76cd1eea00155814abb98557829a8949472051ba"
+    },
+    "253": {
+      "reference": "Sahih Muslim 2702a",
+      "source_url": "https://sunnah.com/muslim:2702a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265220,
+      "raw_sha256": "81336484c6b1719a5905265a4d1f2e80696af21b0b3e2c72135ad553ea2953ad"
+    },
+    "254": {
+      "reference": "Sahih Muslim 2691",
+      "source_url": "https://sunnah.com/muslim:2691",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265080,
+      "raw_sha256": "ce2314b6870209beebedcf27fc5e1337046c38799616523884ac18e0cbbb4528"
+    },
+    "256": {
+      "reference": "Sahih Muslim 2694",
+      "source_url": "https://sunnah.com/muslim:2694",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265110,
+      "raw_sha256": "58a1ca3d493a0ce0d075f72a7653908c26056c527aa4da572f740c0f5b89d39a"
+    },
+    "257": {
+      "reference": "Sahih Muslim 2695",
+      "source_url": "https://sunnah.com/muslim:2695",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265120,
+      "raw_sha256": "eb06ecc84082e85454c165c5a82a22ff73c7010be8ad6751319a27628ba821b8"
+    },
+    "258": {
+      "reference": "Sahih Muslim 2698",
+      "source_url": "https://sunnah.com/muslim:2698",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265170,
+      "raw_sha256": "abffc01d51a721d6ca6ebe1c407c2e1ff1b8689a369f120611ffdabfcb9bb120"
+    },
+    "260": {
+      "reference": "Sahih Muslim 2704a",
+      "source_url": "https://sunnah.com/muslim:2704a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265260,
+      "raw_sha256": "54af1c82b1e6d0636e034b80e909749eaee36d858b7730cceeb2f1228deaa310"
+    },
+    "261": {
+      "reference": "Sahih Muslim 2137a",
+      "source_url": "https://sunnah.com/muslim:2137a",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 253290,
+      "raw_sha256": "83b99e2b27ce8d16e89a83b707e0839c2aaa1e7a78ad710ab358d9826033492d"
+    },
+    "262": {
+      "reference": "Sahih Muslim 2696",
+      "source_url": "https://sunnah.com/muslim:2696",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265130,
+      "raw_sha256": "7907660f057edd4bbe128ab63b503c0f49d3d65451d4513f9e4c4237728f793b"
+    },
+    "263": {
+      "reference": "Sahih Muslim 2697b",
+      "source_url": "https://sunnah.com/muslim:2697b",
+      "grade": "Sahih",
+      "grade_authority": "Sahih Muslim",
+      "evidence": "hadith",
+      "english_urn": 265150,
+      "raw_sha256": "6dcb87e47923d79e7bade0eb15689d6881e472de92c922e181efe2dd1ff719a6"
+    },
+    "264": {
+      "reference": "Hisn al-Muslim 264",
+      "source_url": "https://sunnah.com/hisn:264",
+      "grade": "Sahih",
+      "grade_authority": "Al-Hakim",
+      "evidence": "hisn_note",
+      "english_urn": 1422650,
+      "raw_sha256": "ea854886d94ef0c0fa23aa9493362486ae2b6df0e004d53fbd4aca97502b1a44"
+    },
+    "265": {
+      "reference": "Hisn al-Muslim 265",
+      "source_url": "https://sunnah.com/hisn:265",
+      "grade": "Sahih",
+      "grade_authority": "Ibn Hibban and Al-Hakim",
+      "evidence": "hisn_note",
+      "english_urn": 1422660,
+      "raw_sha256": "a7904c7a28f9ae47b8bf0febe5652555373bbaaca0baba9b1c57df7af7bf0421"
+    },
+    "267": {
+      "reference": "Sahih al-Bukhari 5623",
+      "source_url": "https://sunnah.com/bukhari:5623",
+      "grade": "Sahih",
+      "grade_authority": "Sahih al-Bukhari",
+      "evidence": "hadith",
+      "english_urn": 52750,
+      "raw_sha256": "edac43b7922e026ae27efe588e3629cdc1b59c63ff6d98e951f9c3581bd9f48e"
+    }
+  }
+}

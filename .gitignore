@@ -1,0 +1,70 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# IDE and editors
+.idea/
+.vscode/
+
+# Dependencies
+node_modules/
+/node_modules
+/.pnp
+.pnp.js
+
+# Testing
+/coverage
+.pytest_cache/
+test_reports/
+tests/__pycache__/
+
+# Production builds
+/build
+dist/
+frontend/build/
+
+# Environment files
+.env
+.env.*
+*.env
+backend/.env
+
+# Logs and debug files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+*.pem
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+*.egg-info/
+
+# Scratch/temp files
+scratch/
+memory/
+*.tmp
+tajweed_sample.json
+test_result.md
+w0.txt
+w1.txt
+
+# Deployment
+.vercel
+
+# Data caches
+.cache/
+dump.rdb
+
+# Large assets
+**/*.zip
+**/*.tar.gz
+*.sqlite
+*.sqlite-*
+*.db

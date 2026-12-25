@@ -1,0 +1,158 @@
+:root{--leaf:#eaf3ed;--spruce:#146655;--sf-base:#fffefa}
+:root :is(.sf-prayer,.sf-ask,.sf-qibla,.sf-month,.sf-tool){
+ --cream:var(--leaf);--honey:var(--sf-rule);--soft:var(--leaf);--line:var(--sf-rule);
+ font-family:"Hadith Sans","DM Sans",sans-serif;padding-top:12px
+}
+:root :is(.sf-ask,.sf-prayer){max-width:830px}
+:root :is(.sf-prayer,.sf-qibla,.sf-month) .page-heading,
+:root .sf-tool .tool-header{margin:0 0 18px;min-height:46px}
+:root :is(.sf-ask,.sf-prayer,.sf-qibla,.sf-month,.sf-tool:not(.sf-calendar)) h1{
+ color:var(--sf-ink);font-weight:700;font-size:var(--sf-header);line-height:1.25;letter-spacing:-.035em}
+:root :is(.sf-kicker,.tool-label,.sf-ask section.cream h2,.sf-ask>div:first-child .min-w-0>div:first-child){
+ font:700 11px/1.4 "Hadith Sans","DM Sans",sans-serif;letter-spacing:.115em;color:var(--spruce);text-transform:uppercase;margin:0 0 5px
+}
+:root .qr .qr-heading{background:var(--leaf);border-radius:12px;padding:20px 24px;color:var(--sf-ink)}
+:root .qr .qr-heading .sf-kicker{margin:0 0 2px}
+:root .qr .qr-heading-title>span{color:inherit}
+:root .qr .qr-heading-title p{color:var(--sf-muted)}
+:root .qr .qr-heading .qr-flex{margin-top:15px}
+:root .qr .qr-heading .qr-edition{border-radius:10px}
+:root .qr .qr-heading button:focus-visible{outline:2px solid var(--spruce);outline-offset:2px}
+:root .sf-ask>div:first-child{margin-bottom:16px}
+:root .sf-ask>div:first-child p{max-width:65ch;color:var(--sf-muted);line-height:1.6}
+:root .sf-ask>div:first-child .min-w-0>div:first-child{gap:7px;margin-bottom:9px}
+:root .sf-ask>div[role=status]{font-size:13px;color:var(--sf-muted);margin-bottom:0}
+:root .sf-ask .sf-composer{padding:12px;background:hsl(var(--card));border:1px solid #b6cfc5;border-radius:16px;box-shadow:0 4px 14px #11543d09}
+:root .sf-ask .sf-composer:focus-within{border-color:var(--spruce);box-shadow:0 0 0 3px var(--leaf)}
+:root .sf-composer>div{display:grid;grid-template-columns:1fr auto;gap:6px}
+:root .sf-composer textarea{grid-column:1/-1;padding:4px 6px;font-size:16px;line-height:1.6;min-height:72px;width:100%}
+:root .sf-composer button{width:44px;border-radius:50%}
+:root .sf-composer button.bg-accent{background:var(--leaf);color:var(--spruce)}
+:root .sf-composer button[disabled]{opacity:1;background:#dcebe5;color:#497369}
+:root .sf-ask section.cream{padding:0;background:none;border-radius:0;margin-top:30px}
+:root .sf-ask section.cream h2{margin:0 0 8px}
+:root .sf-ask section.cream button{border-color:var(--sf-rule);min-height:58px;padding:14px 2px;color:var(--sf-ink);font-size:var(--sf-item);font-weight:500}
+:root .sf-ask section.cream button svg{width:32px;height:32px;background:var(--leaf);padding:7px;border-radius:50%}
+:root .sf-ask section.cream button:hover svg{color:white;background:#146655}
+:root .sf-ask [data-testid^="answer-card"]{border-radius:0;border-width:1px 0;background:none;box-shadow:none}
+:root :is(.sf-prayer,.sf-qibla,.sf-month) .city{background:none;color:var(--spruce);font-weight:600;padding-inline:7px}
+:root :is(.sf-prayer,.sf-qibla,.sf-month) .city:hover{background:none;text-decoration:underline}
+:root .sf-prayer .sf-title{background:var(--leaf);padding:16px 20px;border-radius:12px;color:var(--sf-ink)}
+:root .sf-prayer .sf-title p{font-size:13px;color:var(--sf-muted);margin-top:2px}
+:root .sf-next{text-align:right;flex-shrink:0}
+:root .sf-next strong{font-size:22px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+:root .sf-prayer .day-strip button{flex:1 0 max(42px,12%);border-radius:10px}
+:root .sf-prayer .day-strip button[aria-pressed=true]{background:#0b5044}
+:root .sf-prayer .prayer-list{border:none;border-radius:0;margin:10px 0 24px;background:transparent}
+:root .sf-prayer .prayer-list>div{padding:12px 5px;gap:13px;border-color:var(--sf-rule);font-size:var(--sf-item)}
+:root .sf-prayer .prayer-list>div[aria-current=true]{box-shadow:none;background:none;color:var(--spruce)}
+:root .sf-prayer .prayer-list svg{width:37px;height:37px;padding:8px;border-radius:11px;background:var(--leaf);color:var(--spruce)}
+:root .sf-prayer .prayer-list [aria-current=true] svg{background:#0b5044;color:white}
+:root .sf-prayer .prayer-list small{padding:3px 9px;font-size:11px;color:var(--spruce);background:var(--leaf);border-radius:12px}
+.prayer-controls{display:flex;align-items:center;min-width:0;gap:4px}
+.sf-prayer .page-heading h1{flex:none}
+.sf-prayer .prayer-controls .city{min-width:0;max-width:min(32vw,200px)}
+.prayer-controls .dg-round{flex:none;color:var(--sf-ink)}
+.prayer-controls .dg-round:is(:hover,[aria-expanded=true]){background:var(--leaf)}
+.prayer-settings select:focus-visible{outline:2px solid var(--spruce);outline-offset:2px}
+.sf-prayer .supplementary-times{border-top:1px solid var(--sf-rule);padding-top:18px}
+.sf-prayer .supplementary-times h2{margin-bottom:9px}
+.sf-prayer .schedule-windows .window-row+.window-row{border-color:var(--sf-rule)}
+.sf-prayer .schedule-windows :is(small,dd span){color:var(--sf-muted)}
+:root .sf-prayer>a.cream{border-radius:0;background:none;padding-inline:3px;border-block:1px solid var(--sf-rule);color:var(--spruce);font-weight:600}
+:root .sf-prayer select.cream{background:transparent;border:1px solid var(--sf-rule);border-radius:10px}
+:root .sf-month .overflow-hidden:has(table){border-radius:10px;border-width:0;background:none}
+:root .sf-month thead{background:var(--leaf)}
+:root .sf-month tr[aria-current=date]{background:var(--leaf);color:var(--spruce)}
+:root .sf-qibla>.cream{border-radius:0;background:radial-gradient(circle at 50% 42%,var(--leaf),transparent 65%);border-block:1px solid var(--sf-rule)}
+
+:root .sf-tool :is(.tool-card,.tool-group,.guide-step,.care-grid article){background:none;border:0;border-radius:0;box-shadow:none;padding-inline:2px}
+:root .sf-tool :is(.tool-card,.tool-group,.guide-step,.care-grid article){border-top:1px solid var(--sf-rule)}
+:root .sf-tool .tool-group{border-bottom:1px solid var(--sf-rule)}
+:root .sf-tool :is(.tool-link,.tool-group summary,.tool-group details p){padding-inline:4px}
+:root .sf-tool .tool-note{border-radius:11px;background:var(--leaf);border:0;color:var(--sf-ink);padding:15px}
+:root .sf-tool :is(.tool-note,.guide-tip)>svg{color:var(--spruce)}
+:root .sf-tool .tool-switch{background:none;border-radius:0;padding:0;border-bottom:1px solid var(--sf-rule);overflow:auto}
+:root .sf-tool .tool-switch button{background:none;color:var(--sf-muted);border-radius:0;border-bottom:2px solid transparent;padding:9px 4px}
+:root .sf-tool .tool-switch button[aria-pressed=true]{color:var(--spruce);border-color:currentColor}
+:root .sf-tool .guide-step{margin:0;padding-block:20px}
+:root .sf-tool .guide-step.faq{padding-block:0}
+:root .sf-tool .step-number{background:var(--leaf);color:var(--spruce);border-radius:11px}
+:root .sf-tool .guide-tip{background:none;border-inline-start:3px solid #bad6c7;border-radius:0}
+:root .sf-tool .cal-month{border:0;background:var(--leaf);border-radius:12px;padding:12px 8px}
+:root .sf-tool .cal-days{border:none;padding:0}
+:root .sf-tool .cal-days [aria-pressed=true] small{color:#d9f5e9}
+:root .sf-tool .z-amount{border-width:0 0 1px;background:none;border-radius:0;margin:0;padding:14px 0}
+:root .sf-tool .z-amount:focus-within{border-color:var(--spruce)}
+:root .sf-tool .z-icon{background:var(--leaf)}
+@media(max-width:740px){
+ :root :is(.sf-ask,.sf-qibla,.sf-tool,.sf-prayer,.sf-month){padding-top:3px}
+ :root .qr .qr-heading{border-radius:10px;padding:13px 14px 14px}
+ :root .qr .qr-heading .qr-flex{margin-top:13px}
+ :root .qr .qr-heading-title{gap:6px}
+ :root .sf-prayer .sf-title{padding:14px}
+ :root .sf-prayer .day-strip button{flex-basis:calc((100% - 24px)/5);padding-block:6px}
+ :root .sf-prayer .sf-title p{font-size:12px}
+ :root .sf-next strong{font-size:18px}
+ :root .sf-kicker{font-size:10px}
+ :root .sf-ask .sf-composer{padding:10px}
+ :root .sf-ask .sf-composer textarea{min-height:58px}
+ :root .sf-ask section.cream{margin-top:23px}
+ :root .sf-ask section.cream button{padding-block:12px}
+}
+@media(max-width:360px){
+ :root .sf-next strong{font-size:16px}
+ :root .sf-prayer .sf-title{padding:11px 9px}
+ :root .sf-month .page-heading h1{font-size:19px}
+}
+
+:root .sf-qibla>.cream>.relative{overflow:clip;max-width:100%;max-height:calc(100vw - 48px)}
+@media(max-width:740px){
+ :root .sf-prayer .page-heading{margin-bottom:12px;min-height:40px}
+ :root .sf-prayer .sf-title{padding-block:11px;margin-bottom:7px}
+ :root .sf-prayer .prayer-list{margin:5px 0 16px}
+ :root .sf-prayer .prayer-list>div{padding:7px 1px}
+ :root .sf-prayer .prayer-list svg{width:35px;height:35px;padding:7px}
+}
+/* Preserve the original Names grid, including its card sizes. */
+:root .sf-names,
+:root body:has(.sf-names) [role="dialog"] {
+ --cream:var(--leaf);
+ --honey:color-mix(in srgb,var(--leaf) 92%,var(--spruce));
+}
+:root .sf-names>.grid>button:focus-visible{outline:2px solid var(--spruce);outline-offset:2px}
+
+/* Home uses the cool blue tint of the prayer timetable with the original tile layout. */
+:root .sf-home{--leaf:#e8f3f5}
+:root .sf-home .explore{
+ grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.4vw,14px);margin:0
+}
+:root .sf-home .explore a.cream{
+ position:relative;display:block;overflow:hidden;min-height:0;aspect-ratio:1.43;
+ border:0;border-radius:14px;background:var(--leaf);padding:16px;
+ color:var(--sf-ink);font-size:17px;line-height:1.25;font-weight:600;letter-spacing:-.018em
+}
+:root .sf-home .explore a.cream img{
+ position:absolute;bottom:0;right:0;width:53%;height:auto;max-width:none;object-fit:contain
+}
+:root .sf-home .explore a.cream:is(:hover,:focus-visible){
+ background:color-mix(in srgb,var(--leaf) 92%,var(--spruce));box-shadow:inset 0 0 0 1px #24745825
+}
+:root .sf-home .daily.cream{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 14px;
+ padding:20px 22px;margin-top:12px;line-height:1.5
+}
+:root .sf-home .daily.cream>svg{
+ position:static;float:none;grid-column:2;grid-row:1/3;align-self:center;
+ margin:0;width:25px;height:25px;padding:0;color:var(--spruce)
+}
+:root .sf-home .daily.cream>span{grid-area:1/1}
+:root .sf-home .daily.cream>small{
+ grid-area:2/1;display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--spruce);font-weight:600
+}
+:root .sf-home .daily.cream>small svg{flex:none;margin:0}
+@media(max-width:740px){
+ :root .sf-home .explore a.cream{padding:9% 8%;font-size:clamp(13px,3.75vw,16px);border-radius:12px}
+ :root .sf-home .daily.cream{padding:16px 18px;column-gap:11px}
+ :root .sf-home .daily.cream>svg{width:23px;height:23px}
+}

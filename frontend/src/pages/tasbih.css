@@ -1,0 +1,86 @@
+.tasbih {
+  position: relative; isolation: isolate; display: flex; flex-direction: column;
+  align-items: center; background: var(--sky); min-height: 100dvh; overflow: hidden;
+  color: #fffdf5; padding: max(16px,env(safe-area-inset-top)) 16px max(140px,18dvh);
+}
+.tasbih-art { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
+.tasbih-art svg { position: absolute; width: 100%; bottom: 0; height: auto; max-height: 45dvh; }
+.tasbih-art i { width: 2px; height: 2px; background: white; border-radius: 50%; position: absolute; }
+.tasbih > header { display: flex; justify-content: space-between; width: min(100%,980px); align-items: center; gap: 12px; }
+.tasbih > header h1 { margin-right: auto; font-size: 20px; font-weight: 600; }
+.tasbih button, .tasbih-panel button { transition: background .18s, transform .15s; }
+.tasbih :focus-visible, .tasbih-panel :focus-visible { outline-color: var(--gold); }
+.tasbih > header button, .tasbih-tools button, .tasbih .dhikr-picker {
+  display: inline-flex; gap: 8px; justify-content: center; align-items: center; min-height: 44px;
+  padding-inline: 15px; border: 1px solid #ffffff40; border-radius: 32px;
+  background: #ffffff10; font-size: 14px; font-weight: 550;
+}
+.tasbih > header button:first-child { padding: 0; width: 44px; }
+.tasbih-body { display: flex; flex-direction: column; align-items: center; width: min(100%,580px); margin: auto; padding-top: clamp(20px,4vh,48px); text-align: center; }
+.dhikr-text { margin: 18px 0 24px; text-shadow: 0 2px 6px #0003; }
+.dhikr-text [lang=ar] { color: var(--gold); font-size: clamp(29px,6vw,38px); line-height: 1.65; }
+.dhikr-text p:nth-child(1) { font-size: 17px; font-weight: 600; }
+.dhikr-text p:nth-child(2) { margin-block: 6px; font-size: 14px; }
+.tasbih-ring { width: clamp(194px,32dvh,314px); max-width: 74vw; position: relative; border-radius: 50%; aspect-ratio: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; background: radial-gradient(circle, #ffffff0b, #0002); touch-action: manipulation; user-select: none; box-shadow: 0 15px 60px #0001; }
+.tasbih-ring:active { transform: scale(.96); background: #ffffff20; }
+.tasbih-ring svg { position: absolute; inset: 0; width: 100%; color: var(--gold); }
+.tasbih-ring strong { font-size: clamp(52px,8dvh,76px); letter-spacing: -.035em; line-height: 1.15; font-weight: 550; font-variant-numeric: tabular-nums; }
+.tasbih-ring span { font-size: 13px; }
+.tasbih-tools { margin-top: 24px; display: flex; align-items: center; justify-content: center; gap: clamp(10px,4vw,26px); font-size: 14px; background: color-mix(in srgb,var(--land) 63%, transparent); border-radius: 30px; padding: 4px; backdrop-filter: blur(10px); }
+.tasbih-tools button { border: none; padding-inline: 12px; }
+.tasbih header button:hover, .tasbih-tools button:hover,.dhikr-picker:hover { background: #ffffff24; }
+.tasbih-panel[role=dialog] { background: linear-gradient(160deg,var(--middle), var(--land) 55%); color: white; border: 1px solid #ffffff29; max-height: 83dvh; }
+.tasbih-panel > h2 { border-color: #ffffff22; }
+.tasbih-panel .sheet-reader { padding: 16px; font-size: 14px; }
+.search-dhikr { display: flex; align-items: center; gap: 10px; margin: 14px 16px 0; background: #0002; padding: 0 14px; border-radius: 15px; }
+.search-dhikr input { background: transparent; width: 100%; min-height: 46px; font-size: 16px; }
+.search-dhikr:focus-within { box-shadow: 0 0 0 1px var(--gold); }
+.dhikr-dropdown .search-dhikr input:focus-visible { outline: none; }
+.search-dhikr input::placeholder { color: #fffd; }
+.dhikr-choice { display: block; width: 100%; border-top: 1px solid #ffffff1a; padding: 16px 12px; text-align: left; }
+.dhikr-choice small { color: var(--gold); display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.dhikr-choice span { display: block; }
+.dhikr-choice [lang=ar] { font-size: 24px; line-height: 1.8; text-align: right; }
+.dhikr-choice:hover,.dhikr-choice[aria-pressed=true],.target-grid button { background: #ffffff12; border-radius: 14px; }
+.target-grid, .scene-grid { display: grid; gap: 12px; grid-template-columns: repeat(3,1fr); }
+.target-grid button { padding: 14px; }
+.target-grid [aria-pressed=true] { color: var(--land); background: var(--gold); }
+.scene-grid { grid-template-columns: 1fr 1fr; }
+.scene-grid button { position: relative; isolation: isolate; background: var(--sky); border-radius: 14px; overflow: hidden; aspect-ratio: 1.35; border: 2px solid transparent; background-clip: padding-box; }
+.scene-grid [aria-pressed=true] { border-color: var(--gold); }
+.scene-grid span { position: absolute; inset: 8px 10px auto; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+@media(max-width:380px) {
+  .tasbih-tools button { font-size: 13px; padding-inline: 9px; gap: 3px; }
+  .tasbih-tools { font-size: 13px; }
+}
+@media(max-height:720px) {
+  .tasbih-body { padding-top: 12px; }
+  .dhikr-text { margin: 10px 0 14px; }
+  .tasbih-tools { margin-top: 14px; }
+}
+
+
+.tasbih .dhikr-picker {border-radius:18px;width:min(100%,410px);min-height:60px;padding:8px 16px;background:#ffffff14}
+.tasbih .dhikr-picker>span {font-size:clamp(24px,6vw,30px);flex:1;line-height:1.75;font-weight:400;max-height:5.25em;overflow:auto}
+.dhikr-picker svg {flex:none}
+.dhikr-picker[aria-expanded=true] svg {transform:rotate(180deg)}
+.dhikr-dropdown {display:flex;flex-direction:column;z-index:90;width:var(--radix-popover-trigger-width);max-height:min(52dvh,440px,var(--radix-popover-content-available-height));border-radius:18px;background:color-mix(in srgb,var(--land) 85%,var(--middle));border:1px solid #ffffff38;box-shadow:0 18px 38px #0004;overflow:hidden;color:white}
+.dhikr-dropdown .search-dhikr {margin:0;border-radius:0;border-bottom:1px solid #ffffff20}
+.dhikr-options {overflow:auto;overscroll-behavior:contain;padding:6px 8px;font-size:14px;scrollbar-width:thin}
+.dhikr-option {padding:9px 10px;border-bottom:1px solid #ffffff20}
+.dhikr-option:has([aria-pressed=true]) {background:#ffffff12;border-radius:11px}
+.dhikr-option .dhikr-choice {border:none;padding:0 0 4px}
+.dhikr-option .dhikr-choice[aria-pressed=true] {background:none}
+.dhikr-option .dhikr-choice [lang=ar] {font-size:21px;white-space:normal}
+.dhikr-option .dhikr-choice small {font-size:12px}
+.dhikr-option > small a {display:block;padding:3px 0;color:var(--gold);text-decoration:underline;text-underline-offset:3px;font-size:12px}
+
+main.tasbih[data-mint="true"]{background:linear-gradient(180deg,#fffefa 14%,#f4f9f6 65%,#daeee4);--gold:#106050!important;color:#0a473f}
+.tasbih[data-mint="true"] .tasbih-art{opacity:.14}
+.tasbih[data-mint="true"] .dhikr-text{text-shadow:none}
+.tasbih[data-mint="true"] :is(header button,.tasbih-tools,.dhikr-picker){background:#fffefa;border:1px solid #cfdfd6}
+.tasbih[data-mint="true"] .tasbih-ring{background:#0b5146;color:white;box-shadow:0 0 0 10px #dceee5,0 15px 40px #1c72571c}
+.tasbih[data-mint="true"] .tasbih-ring svg{color:#9edcc0}
+
+.scene-grid button[data-mint="true"]{color:#0a473f}
+.scene-grid button[data-mint="true"] .tasbih-art{opacity:.14}

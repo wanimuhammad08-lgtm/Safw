@@ -1,0 +1,16 @@
+@font-face {
+  font-family:"Hadith Naskh";
+  src:url("./hadith/fonts/noto-naskh-arabic.woff2") format("woff2");
+  font-weight:400 700;
+  font-display:swap;
+}
+@font-face {
+  font-family:"Hadith Sans";
+  src:url("./hadith/fonts/dm-sans.woff2") format("woff2");
+  font-weight:400 700;
+  font-display:swap;
+}
+:root {
+  --reading-arabic:"KFGQPC Uthman Taha Naskh","Hadith Naskh","Noto Naskh Arabic",serif;
+  --reading-latin:"Akzidenz Roman","Hadith Sans","DM Sans",Arial,sans-serif;
+}

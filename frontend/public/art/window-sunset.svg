@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-width="1.5">
+  <defs><clipPath id="sky"><circle cx="16" cy="16" r="16"/></clipPath></defs>
+  <g clip-path="url(#sky)"><circle cx="16" cy="16" r="16" fill="#f6dddf"/>
+  <circle cx="17" cy="16.5" r="6.5" fill="#db765f"/>
+  <path stroke="#955066" d="M8 8h4m-2-2v4M23 6.5v2m-1-1h2"/>
+  <path fill="#95728c" d="M1 21q5-1 9-4l7 5 7-5 7 3v10H1Z"/>
+  <path fill="#574868" d="M1 22Q11 26 18 22T31 21V32H1Z"/></g>
+</svg>

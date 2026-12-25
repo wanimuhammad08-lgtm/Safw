@@ -1,0 +1,26 @@
+@import "./reading.css";
+
+.dua-translation, .dua-latin {
+  font:400 var(--dua-translation,16px)/1.66 var(--reading-latin);
+  overflow-wrap:anywhere;
+}
+.dua-latin {font-size:var(--dua-latin,15px)}
+.dua-settings-shade {position:fixed;inset:0;background:#0e252352;backdrop-filter:blur(2px);z-index:60}
+.dua-settings {
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:61;
+  background:hsl(var(--background));color:hsl(var(--foreground));
+  width:min(440px,94vw);max-height:85dvh;overflow:auto;
+  padding:clamp(16px,4vw,22px);border-radius:20px;box-shadow:0 16px 90px #001f1a25;
+  font:15px/1.5 var(--reading-latin);
+}
+.dua-settings .step,.dua-settings .controls {display:flex;align-items:center;gap:5px}
+.dua-settings .step {justify-content:space-between;flex-wrap:wrap;border-top:1px solid hsl(var(--border));padding:14px 0}
+.dua-settings .controls {margin-left:auto}
+.dua-settings .icon {display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:hsl(var(--accent));color:hsl(var(--primary))}
+.dua-settings .icon:disabled {opacity:.45;cursor:default}
+.dua-settings .icon svg {width:19px;height:19px}
+.dua-settings .controls b {width:52px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:375px) {
+  .dua-settings .step {flex-direction:column;align-items:flex-start;gap:8px}
+  .dua-settings .controls {width:100%;justify-content:space-between}
+}

@@ -1,0 +1,60 @@
+name: DeenGuide CI / Validation Gate
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  backend-validation:
+    name: Backend Tests & Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements-dev.txt
+          pip check
+      - name: Run Backend Tests
+        run: |
+          PYTHONPATH="$PWD/backend" python -m pytest backend/tests/ -v \
+            --ignore=backend/tests/test_deenguide_api.py \
+            --ignore=backend/tests/test_v2_features.py \
+            --ignore=backend/tests/test_rag_hadith_ai.py
+      - name: Run API integration tests against a configured staging host
+        if: vars.SAFW_TEST_API_URL != ''
+        env:
+          REACT_APP_BACKEND_URL: ${{ vars.SAFW_TEST_API_URL }}
+        run: |
+          PYTHONPATH="$PWD/backend" python -m pytest backend/tests/test_deenguide_api.py backend/tests/test_v2_features.py backend/tests/test_rag_hadith_ai.py
+
+  frontend-validation:
+    name: Frontend Build & Bundle Budget Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: |
+          cd frontend
+          npm ci
+      - name: Run UI tests and audit runtime dependencies
+        working-directory: frontend
+        run: |
+          npm test -- --watchAll=false --runInBand
+          npm audit --omit=dev --audit-level=high
+      - name: Build and check production bundle
+        working-directory: frontend
+        run: npm run build

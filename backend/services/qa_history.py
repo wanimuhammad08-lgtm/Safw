@@ -1,0 +1,118 @@
+"""Private Q&A storage shared by the two API entry points."""
+import asyncio
+import hashlib
+import logging
+import os
+import re
+from typing import Optional
+
+import requests
+from bson import ObjectId
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from motor.motor_asyncio import AsyncIOMotorClient
+from pymongo.errors import PyMongoError
+
+from core.models import AskResponse
+
+router = APIRouter(prefix="/ai")
+PAGE_SIZE = 20
+_url = os.getenv("MONGO_URL")
+_client = AsyncIOMotorClient(
+    _url, serverSelectionTimeoutMS=3000, connectTimeoutMS=3000, socketTimeoutMS=5000
+) if _url else None
+collection = _client[os.getenv("DB_NAME", "deenguide")].qa_history if _client is not None else None
+
+
+@router.on_event("startup")
+async def prepare_history():
+    if collection is None:
+        logging.warning("MongoDB is not configured. Q&A history is disabled.")
+        return
+    try:
+        await collection.create_index([("owner", 1), ("_id", -1)])
+    except PyMongoError:
+        logging.warning("Could not prepare Q&A history index.")
+
+
+@router.on_event("shutdown")
+async def close_history():
+    if _client is not None:
+        _client.close()
+
+
+async def history_owner(request: Request) -> Optional[str]:
+    """Never use a client-provided user ID, session ID or URL parameter for access."""
+    authorization = request.headers.get("authorization")
+    if authorization:
+        url, key = os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_KEY")
+        if not url or not key:
+            raise HTTPException(503, "Account verification is unavailable")
+        if not authorization.startswith("Bearer "):
+            raise HTTPException(401, "Please sign in again")
+        try:
+            result = await asyncio.to_thread(
+                requests.get, f"{url.rstrip('/')}/auth/v1/user",
+                headers={"apikey": key, "Authorization": authorization},
+                timeout=5, allow_redirects=False,
+            )
+            if result.status_code in (401, 403):
+                raise HTTPException(401, "Please sign in again")
+            result.raise_for_status()
+            return "account:" + result.json()["id"]
+        except (requests.RequestException, KeyError, TypeError, ValueError):
+            raise HTTPException(503, "Account verification is unavailable") from None
+
+    guest = request.headers.get("x-history-key")
+    if guest is None:
+        return None
+    if not re.fullmatch(r"[0-9a-f]{64}", guest):
+        raise HTTPException(401, "Invalid history key")
+    return "guest:" + hashlib.sha256(guest.encode()).hexdigest()
+
+
+def require_owner(owner: Optional[str] = Depends(history_owner)) -> str:
+    if not owner:
+        raise HTTPException(401, "A history key or sign-in is required")
+    if collection is None:
+        raise HTTPException(503, "History is unavailable")
+    return owner
+
+
+async def save_answer(owner, answer):
+    if not owner or collection is None:
+        return False
+    try:
+        await collection.insert_one({"owner": owner, **answer.model_dump(exclude={"history_saved"})})
+        return True
+    except PyMongoError:
+        logging.warning("Unable to save Q&A history.")
+        return False
+
+
+@router.get("/history")
+async def read_history(response: Response, before: Optional[str] = None,
+                       owner: str = Depends(require_owner)):
+    response.headers["Cache-Control"] = "private, no-store"
+    query = {"owner": owner}
+    if before:
+        if not ObjectId.is_valid(before):
+            raise HTTPException(400, "Invalid history cursor")
+        query["_id"] = {"$lt": ObjectId(before)}
+    try:
+        rows = await collection.find(query).sort("_id", -1).to_list(length=PAGE_SIZE + 1)
+    except PyMongoError:
+        raise HTTPException(503, "History is unavailable") from None
+    cursor = str(rows[PAGE_SIZE - 1]["_id"]) if len(rows) > PAGE_SIZE else None
+    return {
+        "items": [AskResponse(**row, history_saved=True) for row in reversed(rows[:PAGE_SIZE])],
+        "before": cursor,
+    }
+
+
+@router.delete("/history", status_code=204)
+async def clear_history(owner: str = Depends(require_owner)):
+    try:
+        await collection.delete_many({"owner": owner})
+    except PyMongoError:
+        raise HTTPException(503, "History could not be cleared") from None
+    return Response(status_code=204)

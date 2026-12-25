@@ -1,0 +1,202 @@
+@import "../reading.css";
+.safw-hadith {
+  --forest:#093f37;
+  --teal:#106558;
+  --line:#dfe5df;
+  --text:#192f2a;
+  --sub:#52665f;
+  --pale:#e9f3ef;
+  --gold:#956322;
+  --paper:#fff4df;
+  --wash:#eaf3ed;
+  --highlight:#0b7768;
+  --naskh:var(--reading-arabic);
+  background:hsl(var(--background));
+  color:var(--text);
+  font:15px/1.5 "Hadith Sans","DM Sans",Arial,sans-serif;
+  overflow-wrap:anywhere;
+}
+main > .safw-hadith { margin:-32px auto 0; max-width:1034px; }
+.dark .safw-hadith {
+  --forest:#bde6d5; --teal:#91d5bc; --text:#f6f5ed; --sub:#b2c6bd;
+  --line:#31453c; --pale:#1e372e; --wash:#1c342a; --gold:#e8c58e; --paper:#332d20; --highlight:#8fd8c0;
+}
+.safw-hadith :is(button,a) {
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
+  gap:8px; transition:background-color .15s,color .15s; text-decoration:none;
+}
+.safw-hadith :is(button,a):hover {color:var(--teal)}
+.safw-hadith button:disabled {opacity:.45;cursor:default}
+.safw-hadith svg {width:19px;height:19px;flex:none;stroke-width:1.75}
+.safw-hadith :is(h1,h2,h3) {font:700 21px/1.25 "Hadith Sans","DM Sans",sans-serif;letter-spacing:-.035em}
+.safw-hadith [lang=ar] {font-family:var(--naskh);direction:rtl;letter-spacing:0;text-align:right;font-weight:500}
+.safw-hadith :is(.row,.crumb,.modes,.chapter,.actions,.labels,.title,.meta,.ref,.col,.num,.controls,.search,.line,.step) {
+  display:flex;align-items:center;min-width:0;
+}
+.safw-hadith :is(.row,.title,.meta,.line,.step) {justify-content:space-between;gap:12px}
+.safw-hadith .icon {width:40px;height:40px;border-radius:50%;flex:none;color:var(--forest)}
+.safw-hadith .icon:hover,.safw-hadith .num,.safw-hadith .step .icon {background:var(--pale);color:var(--forest)}
+.safw-hadith .controls {gap:5px;flex:none}
+.safw-hadith .bar {
+  min-height:74px;border-bottom:1px solid var(--line);position:sticky;top:77px;
+  background:hsl(var(--background));z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.safw-hadith .crumb {gap:10px;color:var(--sub);font-size:14px;font-weight:550;flex:1}
+.safw-hadith .crumb > svg {width:15px;color:var(--sub)}
+.safw-hadith .crumb :is(button,a) {min-height:40px;flex:none}
+.safw-hadith .crumb a:hover,.safw-hadith .meta :is(a,button):hover {text-decoration:underline}
+.safw-hadith .crumb button {color:var(--forest);font-weight:700}
+.safw-hadith .crumb button svg {width:15px}
+.safw-hadith .crumb .collectionName {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:28px;line-height:40px}
+.safw-hadith .title {padding:29px 0 24px}
+.safw-hadith .title h1 {font-size:clamp(22px,2.15vw,29px);font-weight:650;line-height:1.3;max-width:720px;text-wrap:balance}
+.safw-hadith .title [lang=ar] {font-size:34px;line-height:1.5;color:var(--forest);min-width:23%;max-width:38%}
+.safw-hadith .eyebrow {color:var(--teal);font-size:12px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;margin-bottom:6px}
+.safw-hadith .chapter {padding:16px 22px;background:var(--wash);border-radius:12px;color:var(--forest);gap:16px;justify-content:space-between}
+.safw-hadith .chapter .en {font-size:17px;line-height:1.45;font-weight:650;letter-spacing:-.02em;max-width:62%;flex:1}
+.safw-hadith .chapter [lang=ar] {font-size:23px;line-height:1.5;max-width:49%}
+.safw-hadith .chapter .eyebrow {margin:0 0 3px;font-size:11px}
+.safw-hadith article {border-bottom:1px solid var(--line);padding:22px 8px 25px;overflow-anchor:none}
+.safw-hadith article+.chapter {margin-top:24px}
+.safw-hadith .labels {gap:11px}
+.safw-hadith .labels h2 {font-size:17px;letter-spacing:-.02em;color:var(--forest)}
+.safw-hadith .star {width:28px;height:28px;color:var(--gold);stroke-width:1.2}
+.safw-hadith .actions {gap:3px;flex:none}
+.safw-hadith .actions button {color:var(--sub)}
+.safw-hadith .actions button[aria-pressed=true] {color:var(--forest);background:var(--pale)}
+.safw-hadith .actions button[aria-pressed=true] svg {fill:var(--forest)}
+.safw-hadith .pair {padding:19px 0 23px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.safw-hadith .english {padding:3px 32px 0 0;line-height:1.66;font-size:var(--en);font-family:var(--reading-latin);white-space:pre-line}
+.safw-hadith .english b {font-size:.94em;display:block;margin-bottom:9px;font-weight:650}
+.safw-hadith .arabic {border-left:1px solid var(--line);padding-left:32px;line-height:1.93;font-size:var(--ar);white-space:pre-line;font-weight:400}
+.safw-hadith .name {color:var(--highlight)}
+.safw-hadith [data-mode=English] .arabic,.safw-hadith [data-mode=Arabic] .english {display:none}
+.safw-hadith [data-mode]:not([data-mode=English]) .arabic-only .notice {display:none}
+.safw-hadith [data-mode]:not([data-mode=Both]) .pair,.safw-hadith .pair.arabic-only {display:block}
+.safw-hadith [data-mode]:not([data-mode=Both]) :is(.english,.arabic),.safw-hadith .arabic-only .arabic {max-width:760px;margin:auto;padding:0;border:0}
+.safw-hadith .meta {flex-wrap:wrap;color:var(--sub);font-size:13px;gap:8px 16px}
+.safw-hadith .ref {gap:3px 14px;flex-wrap:wrap}
+.safw-hadith .ref button+span {border-left:1px solid var(--line);padding-left:14px}
+.safw-hadith .grade {font-weight:650;gap:5px;text-align:left;min-height:32px;color:var(--teal);max-width:570px}
+.safw-hadith .grade svg,.safw-hadith .meta a svg {width:15px;height:15px}
+.safw-hadith .grade.other {color:var(--gold)}
+.safw-hadith .ref button:only-child {min-height:32px}
+.safw-hadith .grade bdi,.hadith-modal .step bdi {white-space:pre-line}
+.safw-hadith .meta a {font-weight:600;color:var(--teal);gap:5px;min-height:32px;white-space:nowrap}
+.safw-hadith .end {padding-top:22px}
+.safw-hadith .earlier {padding:2px 0 9px}
+.safw-hadith .link {color:var(--teal);font-weight:600;font-size:14px;min-height:40px}
+.safw-hadith .library {max-width:830px;margin:auto;padding-top:30px}
+.safw-hadith .library .title {padding-top:15px}
+.safw-hadith .library .title h1 {font-size:32px}
+.safw-hadith .search {background:hsl(var(--card));padding:0 15px;gap:11px;border:1px solid var(--line);border-radius:13px;min-height:51px;color:var(--sub)}
+.safw-hadith .search input {min-width:0;flex:1;border:0;background:transparent;outline:none;color:var(--text)}
+.safw-hadith .search:focus-within {outline:2px solid var(--teal)}
+.safw-hadith .resume {display:flex;background:var(--paper);border-radius:14px;padding:17px 20px;margin:20px 0 28px;text-align:left;gap:14px;justify-content:flex-start;color:var(--forest)}
+.safw-hadith .resume>svg:first-child {width:27px;height:27px;color:var(--gold)}
+.safw-hadith .resume>svg:last-child {margin-left:auto}
+.safw-hadith .resume strong {display:block;font-size:17px}
+.safw-hadith .resume .eyebrow {color:var(--gold);font-size:11px;margin:0 0 2px}
+.safw-hadith .resume small {display:block;margin-top:3px}
+.safw-hadith .line {margin:27px 0 8px}
+.safw-hadith .line h2 {font-size:18px;letter-spacing:-.02em}
+.safw-hadith .line span,.safw-hadith small {font-size:13px;color:var(--sub);flex:none}
+.safw-hadith .col {width:100%;border-bottom:1px solid var(--line);justify-content:flex-start;padding:17px 9px;gap:18px;text-align:left;min-height:78px}
+.safw-hadith .col:hover,.safw-hadith .selected {background:var(--wash)}
+.safw-hadith .col b {font-weight:600;font-size:17px;letter-spacing:-.02em;display:block;line-height:1.36}
+.safw-hadith .col small {display:block;margin-top:2px}
+.safw-hadith .col [lang=ar] {font-size:23px;color:var(--forest);margin-left:auto;max-width:40%}
+.safw-hadith .col>svg {width:16px;color:var(--sub)}
+.safw-hadith .num {justify-content:center;width:42px;height:42px;border-radius:12px;flex:none;font-weight:650}
+.safw-hadith .num svg {width:21px;height:21px}
+.safw-hadith .txt {flex:1;min-width:0}
+.safw-hadith .selected .num {background:var(--forest);color:var(--wash)}
+.safw-hadith .excerpt {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px}
+.safw-hadith .notice {padding:20px 0;color:var(--sub);font:15px/1.6 "DM Sans",sans-serif}
+.hadith-shade {position:fixed;inset:0;background:#0e252352;backdrop-filter:blur(2px);z-index:60}
+.hadith-modal {position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(440px,94vw);border-radius:20px;padding:22px;box-shadow:0 16px 90px #001f1a25;max-height:80dvh;overflow:auto;z-index:61}
+.hadith-modal .search {margin:15px 0}
+.hadith-modal .step {border-top:1px solid var(--line);padding:14px 0}
+.hadith-modal p {color:var(--sub);margin:12px 0}
+.hadith-modal h3 {font-size:15px;margin:15px 0 8px}
+.hadith-modal .modes {background:var(--pale);padding:4px;border-radius:24px;gap:2px;margin:0 0 20px}
+.hadith-modal .modes button {flex:1;font-weight:550;font-size:14px;padding:7px 10px;border-radius:19px;min-height:38px}
+.hadith-modal .modes button[aria-pressed=true],.hadith-modal .primary {background:var(--forest);color:var(--wash)}
+.hadith-modal .primary {padding:11px 22px;border-radius:12px;font-weight:600}
+.hadith-modal .step b {width:52px;text-align:center}
+.hadith-modal .col {min-height:58px;padding:12px 3px}
+.hadith-modal .col b {font-size:15px}
+.hadith-modal .col>[lang=ar] {display:none}
+.hadith-modal .txt [lang=ar] {max-width:none;display:block;font-size:19px}
+.hadith-modal .copyText {user-select:all;white-space:pre-line}
+@media(max-width:1023px) {
+  .safw-hadith .bar {top:65px}
+  .safw-hadith .title h1 {font-size:23px}
+}
+@media(max-width:639px) {
+  main > .safw-hadith {margin-top:-20px}
+}
+@media(max-width:740px) {
+  .safw-hadith .bar {min-height:57px;gap:4px}
+  .safw-hadith .bar .icon {width:36px}
+  .safw-hadith .controls {gap:0}
+  .safw-hadith .crumb {font-size:13px;gap:5px}
+  .safw-hadith .crumb button {gap:2px}
+  .safw-hadith .crumb>svg {width:12px}
+  .safw-hadith .title {padding:14px 0 10px;align-items:flex-start;flex-direction:column;gap:1px}
+  .safw-hadith .title [lang=ar] {align-self:flex-end;font-size:25px;max-width:100%}
+  .safw-hadith .title h1 {font-size:21px}
+  .safw-hadith .title .eyebrow {font-size:11px;margin-bottom:4px}
+  .safw-hadith .chapter {padding:10px 14px;align-items:flex-start;flex-direction:column;gap:3px;border-radius:10px}
+  .safw-hadith .chapter .en {font-size:15px;max-width:100%;line-height:1.4}
+  .safw-hadith .chapter [lang=ar] {font-size:21px;align-self:flex-end;max-width:100%}
+  .safw-hadith .chapter .eyebrow {font-size:10px}
+  .safw-hadith .pair {display:flex;flex-direction:column;gap:11px;padding:7px 0 9px}
+  .safw-hadith .arabic {padding:0;border:0;font-size:calc(var(--ar) - 1px);line-height:1.82}
+  .safw-hadith .english {padding:0;font-size:calc(var(--en) - 1px);line-height:1.62}
+  .safw-hadith .english b {margin-bottom:5px}
+  .safw-hadith .labels {gap:7px}
+  .safw-hadith .star {width:22px;height:22px}
+  .safw-hadith .labels h2 {font-size:15px}
+  .safw-hadith .actions {gap:0}
+  .safw-hadith .actions button {width:36px}
+  .safw-hadith .actions svg {width:17px;height:17px}
+  .safw-hadith .meta {font-size:12px;gap:0 3px;padding-bottom:2px}
+  .safw-hadith .ref {gap:6px}
+  .safw-hadith .ref button+span {padding-left:8px}
+  .safw-hadith .meta a {min-height:36px}
+  .safw-hadith article {padding:10px 0 13px}
+  .safw-hadith .library {padding-top:14px}
+  .safw-hadith .library .title {flex-direction:row;align-items:center;gap:14px;padding:10px 0 17px}
+  .safw-hadith .library .title h1 {font-size:23px}
+  .safw-hadith .library .title [lang=ar] {font-size:22px;max-width:45%}
+  .safw-hadith .col {padding:14px 0;gap:10px;min-height:72px}
+  .safw-hadith .col b {font-size:15px}
+  .safw-hadith .col [lang=ar] {font-size:20px;line-height:1.55;max-width:38%}
+  .safw-hadith small {font-size:12px}
+  .safw-hadith .num {width:35px;height:35px;border-radius:10px;font-size:14px}
+  .safw-hadith .num svg {width:18px}
+  .safw-hadith .col>svg {width:14px}
+  .safw-hadith .resume {margin:16px 0 22px;padding:15px 14px;gap:11px}
+  .safw-hadith .resume strong,.safw-hadith .line h2 {font-size:16px}
+  .safw-hadith .line span {font-size:12px}
+  .safw-hadith .search {min-height:47px;font-size:14px}
+  .safw-hadith .end {flex-wrap:wrap}
+  .safw-hadith .end a,.safw-hadith .earlier .link {font-size:13px}
+}
+@media(max-width:420px) {
+  .safw-hadith .crumb a:first-child,.safw-hadith .crumb>svg:first-of-type {display:none}
+  .safw-hadith .line span {font-size:11px}
+  .safw-hadith .collectionName {font-weight:600}
+}
+@media(max-width:375px) {
+  .safw-hadith .col {gap:7px}
+  .safw-hadith .labels h2,.safw-hadith .col b {font-size:14px}
+  .safw-hadith .actions button,.safw-hadith .bar .icon {width:32px}
+  .safw-hadith .col [lang=ar] {font-size:18px}
+  .safw-hadith .library .title h1 {font-size:21px}
+  .safw-hadith .ref {gap:4px}
+  .safw-hadith .ref button+span {padding-left:5px}
+  .safw-hadith .step b {width:42px}
+  .safw-hadith .step .icon {width:34px}
+}

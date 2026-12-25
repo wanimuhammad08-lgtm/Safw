@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: safw-backend
+    healthCheckPath: /api/health
+    env: python
+    buildCommand: "pip install -r backend/requirements.txt"
+    startCommand: "cd backend && uvicorn server:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: CORS_ORIGINS
+        sync: false
+      - key: SUNNAH_API_KEY
+        sync: false
+      - key: MONGO_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: QURAN_FOUNDATION_CLIENT_ID
+        sync: false
+      - key: QURAN_FOUNDATION_CLIENT_SECRET
+        sync: false
+      - key: PYTHON_VERSION
+        value: 3.13.7

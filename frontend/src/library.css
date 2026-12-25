@@ -1,0 +1,108 @@
+@import "./components/reading.css";
+:root{
+ --sf-ink:#093f37;--sf-muted:#556b62;--sf-rule:#dde7e1;--sf-tint:#e9f3ef;
+ --sf-number:42px;--sf-space:18px;--sf-header:32px;--sf-item:17px;--sf-note:13px;--sf-py:17px;--sf-px:9px
+}
+:root :is(.sf-quran,.sf-duas,.dg-more,.sf-home){
+ color:hsl(var(--foreground));font-family:"Hadith Sans","DM Sans",sans-serif
+}
+:root :is(.sf-quran,.sf-duas,.dg-more){max-width:830px;margin:auto;padding-top:13px}
+:root .sf-library-heading{display:flex;align-items:center;gap:20px;color:var(--sf-ink);width:100%;margin-bottom:16px;min-height:48px}
+:root .sf-library-heading h1{font:700 var(--sf-header)/1.22 "Hadith Sans","DM Sans",sans-serif;letter-spacing:-.035em;margin:0}
+:root .sf-library-heading [lang=ar]{margin-left:auto;font:500 31px/1.5 var(--reading-arabic);white-space:nowrap}
+:root .sf-library-heading button{position:relative;display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;color:var(--sf-ink)}
+:root .sf-library-heading button::before{content:"";position:absolute;left:-10px;top:10px;height:24px;border-left:1px solid var(--sf-rule)}
+:root .sf-library-heading button svg{width:21px;height:21px;stroke-width:1.75}
+:root .sf-library-heading button:is(:hover,[aria-expanded=true]){background:var(--sf-tint)}
+:root .safw-hadith .library:has(.sf-library-heading){padding-top:45px}
+:root .safw-hadith .library .resume{border-block:1px solid var(--sf-rule);border-radius:0;background:none;padding:15px 4px;margin:0 0 20px}
+:root .safw-hadith .library .resume :is(.eyebrow,svg){color:var(--sf-ink)}
+:root .safw-hadith .library .search{margin:4px 0 20px}
+:root .sf-quran .dg-textlink{color:var(--sf-ink);font-size:14px;margin:0 0 10px}
+:root .sf-quran input,:root .sf-duas label:has(input),:root .dg-more .page-heading .cream{
+ min-height:51px;border:1px solid var(--sf-rule);border-radius:13px;background:transparent;box-shadow:none;font-size:15px
+}
+:root .sf-quran input{padding-block:12px}
+:root .sf-quran input:focus,:root .sf-duas label:focus-within,:root .dg-more .page-heading .cream:focus-within{outline:2px solid var(--sf-ink)}
+:root :is(.library-tabs,.dua-filters){
+ display:flex;flex-flow:row nowrap;gap:24px;justify-content:flex-start;border-bottom:1px solid var(--sf-rule);margin:0;overflow:auto;scrollbar-width:none
+}
+:root :is(.library-tabs,.dua-filters) button{
+ color:var(--sf-muted);background:none;text-align:center;padding:12px 2px;min-height:46px;
+ font-size:15px;line-height:1.3;font-weight:550;white-space:nowrap;border:0;border-bottom:2px solid transparent;border-radius:0
+}
+:root :is(.library-tabs,.dua-filters) button[aria-pressed=true]{color:var(--sf-ink);border-color:currentColor;font-weight:700}
+:root :is(.library-tabs,.dua-filters) button:hover{color:var(--sf-ink)}
+:root :is(.sf-sort,.sf-duas .sf-title){display:flex;align-items:center;justify-content:space-between;margin:24px 0 7px}
+:root :is(.sf-sort,.sf-duas .sf-title,.sf-home .sf-title,.dg-more section) h2{font:700 18px/1.32 "Hadith Sans",sans-serif;color:var(--sf-ink);letter-spacing:-.025em}
+:root .sf-sort h2 small{margin-left:4px}
+:root :is(.sf-sort,.sf-duas .sf-title) small,:root .sf-sort button{
+ font-size:var(--sf-note);color:var(--sf-muted);font-weight:500;text-transform:none;letter-spacing:0
+}
+:root .sf-sort button{padding:6px 2px}
+:root .sf-quran .sf-juz{padding:18px 0;background:none}
+:root .sf-surahs{display:block}
+:root :is(.surah-row,.dua-topic,.dg-more section a){border-radius:0;background:none;border-bottom:1px solid var(--sf-rule)}
+:root :is(.surah-row>a,.dua-topic>button,.dg-more section a){gap:var(--sf-space);padding:var(--sf-py) var(--sf-px);min-height:78px}
+:root :is(.surah-row>a>span,.dua-topic>button .dg-round,.dg-more section .dg-round){
+ width:var(--sf-number);height:var(--sf-number);display:grid;place-items:center;border-radius:12px;background:var(--sf-tint);color:var(--sf-ink);font-size:15px;font-weight:650
+}
+:root :is(.surah-row h3,.dua-topic>button>span:nth-child(2),.dg-more section h3){
+ font-size:var(--sf-item);font-weight:600;line-height:1.36;letter-spacing:-.02em
+}
+:root :is(.surah-row p:not([lang]),.dua-topic small,.dg-more section p){
+ font-size:var(--sf-note);font-weight:400;letter-spacing:0;color:var(--sf-muted);margin-top:2px;line-height:1.45
+}
+:root .surah-row [lang=ar]{font-size:23px;font-weight:500;line-height:1.35;color:var(--sf-ink)}
+:root .surah-row button{color:var(--sf-ink);background:none}
+:root .surah-row button svg{stroke-width:1.6}
+:root .sf-duas .sf-section{margin:0}
+:root .dua-topic>button>svg{color:var(--sf-muted)}
+:root .dua-topic>button[aria-expanded=true]{background:none}
+:root .dua-topic>button[aria-expanded=true] .dg-round{color:hsl(var(--background));background:var(--sf-ink)}
+:root .dua-topic a{padding-right:8px}
+:root .dg-more .page-heading{margin:0;gap:0}
+:root .dg-more .page-heading .cream{max-width:none}
+:root .dg-more>.grid{margin-top:0;column-gap:44px;row-gap:28px}
+:root .dg-more section.cream{padding:0;background:none;border-radius:0}
+:root .dg-more section .divide-y a{border-top:0}
+:root .dg-more section a{padding:14px 4px;gap:14px}
+:root .dg-more section h2{padding:9px 0}
+:root .dg-more section h3{font-size:16px}
+:root .dg-more section p{font-size:13px}
+:root .city{background:none;border-radius:0;color:var(--sf-ink);padding-inline:4px}
+:root .sf-home{--cream:var(--leaf);--honey:#d9eced}
+:root .sf-home .prayer-track [data-ahead=true] i,
+:root .sf-home .prayer-track [data-ahead=true]+[data-ahead=true]::before{background:#badad9}
+:root .sf-home .forbidden :is(small,dd span){color:var(--sf-muted)}
+:root .sf-home .window-row+.window-row{border-color:var(--sf-rule)}
+:root :is(.surah-row,.dua-topic>button,.dg-more section a,.safw-hadith .library .resume):hover{background:color-mix(in srgb,var(--sf-tint) 60%,transparent)}
+@media(max-width:740px){
+ :root{--sf-number:35px;--sf-space:10px;--sf-header:23px;--sf-item:15px;--sf-note:12px;--sf-py:14px;--sf-px:0px}
+ :root .safw-hadith .library:has(.sf-library-heading){padding-top:24px}
+ :root :is(.sf-quran,.sf-duas,.dg-more){padding-top:4px}
+ :root .sf-library-heading{gap:14px;margin-bottom:8px;min-height:40px}
+ :root .sf-library-heading [lang=ar]{font-size:22px}
+ :root .sf-library-heading button{height:38px;width:38px}
+ :root .sf-library-heading button::before{left:-5px;top:9px;height:20px}
+ :root .sf-library-heading button svg{width:19px;height:19px}
+ :root :is(.library-tabs,.dua-filters){gap:16px}
+ :root .library-tabs{justify-content:space-between;gap:8px}
+ :root :is(.library-tabs,.dua-filters) button{padding:10px 0;font-size:13px}
+ :root :is(.sf-sort,.sf-duas .sf-title){margin:18px 0 4px}
+ :root :is(.sf-sort,.sf-duas .sf-title,.sf-home .sf-title,.dg-more section) h2{font-size:16px}
+ :root :is(.surah-row>a,.dua-topic>button,.dg-more section a){min-height:72px}
+ :root :is(.surah-row>a>span,.dua-topic>button .dg-round,.dg-more section .dg-round){border-radius:10px;font-size:14px}
+ :root .surah-row [lang=ar]{font-size:20px}
+ :root .surah-row button{width:30px;margin-left:8px}
+ :root .surah-row button svg{width:16px}
+ :root :is(.dua-topic,.dg-more section) .dg-round svg{width:18px;height:18px}
+ :root .dg-more section h3{font-size:15px}
+ :root .dg-more section p{font-size:12px}
+}
+@media(max-width:375px){
+ :root{--sf-header:21px;--sf-item:14px}
+ :root .sf-library-heading [lang=ar]{font-size:19px}
+ :root .sf-library-heading{gap:10px}
+ :root .library-tabs button{font-size:12px}
+}

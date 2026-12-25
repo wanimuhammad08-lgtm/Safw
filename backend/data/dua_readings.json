@@ -1,0 +1,506 @@
+{
+  "source": "sunnah-api",
+  "version": "v1",
+  "collection": "hisn",
+  "checked": "2026-12-24",
+  "entries": {
+    "22": {
+      "raw_sha256": "cb9f5321a97af91319f2c4146c4df0d20df118978074c36080bc3beb94cd06b9",
+      "english_urn": 1420230,
+      "body_sha256": "1b729a3282e4c3b0bfed4b9f6a62a2d8b110abe22985dffd1c3f2b0a77b204de",
+      "transliteration": "Hayya 'alas-Salāh / Hayya 'alal-Falāh\nLā ḥawla wa lā quwwata 'illā billāh.",
+      "translation": "‘One repeats just as the mu-aththin (one who calls to prayer) says, except when he says: ‘come to prayer, come to success’ instead, one should say: ‘There is no might nor power except with Allah.’"
+    },
+    "23": {
+      "raw_sha256": "7425197091ee8467d80bd95d561ea33875238dd786ed19c2d97ac69721751aa8",
+      "english_urn": 1420240,
+      "body_sha256": "d5bf8e5ffd2769724a9413562e5b2ae950a174b363d6501fa3823d517ab512ae",
+      "transliteration": "Wa 'anā 'ash-hadu 'an lā 'ilāha 'illallāhu\nwaḥdahu lā sharīka lahu\nwa 'anna Muḥammadan 'abduhu wa rasūluhu,\nraḍītu billāhi rabban,\nwa bi Muḥammadin rasūlan\nwa bi 'l-islāmi dīnan.",
+      "translation": "I bear witness that none has the right to be worshipped but Allah alone, Who has no partner, and that Muhammad is His slave and His Messenger. I am pleased with Allah as my Lord, with Muhammad as my Messenger and with Islam as my religion. [To be recited in Arabic after the mu'adh-dhin's tashahhud or the words of affirmation of Faith]"
+    },
+    "24": {
+      "raw_sha256": "d059d811e1289952b124ccfd1034a898dce4e84603d7b2a1e0e7bf1a07f17f3d",
+      "english_urn": 1420251,
+      "body_sha256": "4ec9301cbeca752777858afe58a9e47eb5b5cd74cc18e0aa12198a49c95773a8",
+      "guidance": true,
+      "translation": "After replying to the call of Mu'adh-dhin. you should recite in Arabic Allah's blessings on the Prophet (ﷺ)."
+    },
+    "26": {
+      "raw_sha256": "ec2747be3399c5ff669f953ec75c35aac6d6a97fe7110c986e9d12b938f09421",
+      "english_urn": 1420261,
+      "body_sha256": "f567f4b637fb8843a375884ab2429031af3ef9dbaa749784114683c1610ae6db",
+      "guidance": true
+    },
+    "30": {
+      "raw_sha256": "67fc67836e91beecb3bb720eb633fcca3787c484c7cc16c0a78247193ac49211",
+      "english_urn": 1420304,
+      "body_sha256": "1a4fe8d75d2dafeb44aeaca7f3427333b49d61bd2863434e25773b59598fa299",
+      "translation": "O Allah, Lord of Jibraīl, Mīkaīl and Israfīl (great angels), Creator of the heavens and the Earth, Knower of the seen and the unseen. You are the arbitrator between Your servants in that which they have disputed. Guide me to the truth by Your leave, in that which they have differed, for verily You guide whom You will to a straight path.\""
+    },
+    "35": {
+      "raw_sha256": "bfbacd6d0dc4b4431c273d8613a406af3ff345358306a78792e6d50b3a69e749",
+      "english_urn": 1420340,
+      "body_sha256": "e904ff5805c09adbdbf19eaae362037f9a8019bd75730fc21242738c6277b4e4",
+      "translation": "Glory (to You) , Most Holy (are You) , Lord of the angels and the Spirit."
+    },
+    "43": {
+      "raw_sha256": "d8bdf0384465ab5e6f40465fee1713cad79c762c6c8dd47c4aa7b7033a7d8309",
+      "english_urn": 1420420,
+      "body_sha256": "d7580065c77332de725a2c00688ef8ae5f18ca1026714faaadd0077acdc1776e",
+      "translation": "Glory (to You), Most Holy (are You), Lord of the angels and the Spirit."
+    },
+    "66": {
+      "raw_sha256": "3aeacdec538ce2bd25483f02dd735f33471c3c6dbcde40c25ef7b2b6223a98be",
+      "english_urn": 1420650,
+      "body_sha256": "f52b5e01d0b2c79f5ccf3af78cace474912d5e5ba2df1635dcd4a5c368b6f98a",
+      "transliteration": "Astaghfirullāh\nAllāhumma antas-salām,\nwa minkas-salām,\ntabārakta yā dhal-Jalāli wal-'Ikrām.",
+      "translation": "I seek the forgiveness of Allah (three times). O Allah, You are Peace and from You comes peace. Blessed are You, O Owner of majesty and honor."
+    },
+    "69": {
+      "raw_sha256": "815d2b23df56b70eaf8c22b93b19d77ff5b161322a1b90a6474dc49d709d1d47",
+      "english_urn": 1420680,
+      "body_sha256": "47a04488ce9d699c6e7d6b4e25d1579c7104780de229c39c7166e3fe131c7756",
+      "transliteration": "Subḥānallāh,\nwalḥamdu lillāh,\nwallāhu 'akbar,\nLā 'ilāha 'illallāh\nwaḥdahu lā sharīka lahu,\nlahul-mulku wa lahul-ḥamd\nwa huwā`lā kulli shay'in qadīr.",
+      "translation": "Glory is to Allah, and praise is to Allah, and Allah is the Most Great. (each said thirty-three times) None has the right to be worshiped but Allah alone, He has no partner, His is the dominion and His is the praise and He is Able to do all things.",
+      "partial_repeat": true
+    },
+    "73": {
+      "raw_sha256": "5f5726ddabc885017548ad8bde47ff4e0acca150e297e741fa4ace7c90d19cef",
+      "english_urn": 1420741,
+      "body_sha256": "9b3cb7f7f643618cc7b6cbd594098508d7dafb6a22d337ac7169f582c09f1edc",
+      "transliteration": "Allāhumma innī as'aluka `ilman nāfi`an,\nwa rizqan ṭayyiban, wa `amalam-mutaqabbala."
+    },
+    "74": {
+      "raw_sha256": "1ef733687bf41e829930ac053a0dcf1ae96d3fddc014f2543c3c6044fbac94e5",
+      "english_urn": 1420742,
+      "body_sha256": "99a061dedb48c75b4c9fd1f2b6b1e5e2b250869673e490962d7b0c24ed0fcf31",
+      "transliteration": "Allāhumma innī astakhīruka bi `ilmik,\nwa astaqdiruka biqudratik,\nwa as'aluka min faḍlika ‘l-`Aẓīm,\nfa'innaka taqdiru wa lā aqdir,\nwa ta`lamu wa lā a`lam,\nwa anta `allāmu ‘l-ghuyūb,\nAllāhumma in kunta ta`lamu anna hādha ‘l-amra - [then mention the thing to be decided]\nKhayrun lī fī dīnī wa ma`āshī wa `āqibati amrī - [or say] `ājilihi wa ājilih -\nfaqdurhu lī wa yassirhu lī\nthumma bārik lī fīh,\nwa in kunta ta`lamu anna hādha ‘l-amra\nsharrun lī fī dīnī wa ma`āshī wa `āqibati 'amrī - [or say] `ājilihi wa 'ājilihi -\nfaṣrifhu `annī waṣrifnī `anh,\nwaqdur liya ‘l-khayra ḥaythu kān,\nthumma arḍinī bih.\n\nwashawirhum fee al-amri fa-itha AAazamta fatawakkal AAala Allah"
+    },
+    "75": {
+      "raw_sha256": "9228fe2cbdc83ef9c17eb2444f3ed51d412707242288a58161d1c44695864f83",
+      "english_urn": 1420760,
+      "body_sha256": "7ffa22cbe4ff0d1522309ef876ecd8d0734686dadef393b92394b5b05e6c33be",
+      "transliteration": "(A`ūdhu billāhi min ash-shaytāni 'r-rajīm)\nAllāhu lā ilāha illā huwa ‘l-Ḥayyul-Qayyūm,\nlā ta'khudhuhu sinatun wa lā nawm,\nlahu mā fis-samāwāti wa māfil-arḍ,\nman dhal-ladhī yashfa`u `indahu illā bi'idhnih,\nya`lamu mā bayna aydīhim wa mā khalfahum,\nwa lā yuḥīṭūna bishay'im-min `ilmihi illā bimā shā',\nwasi`a kursiyyuhus-samāwāti wal-arḍ,\nwa lā ya'ūduhu hifẓuhumā,\nwa huwal-`Aliyyu‘l-`Aẓīm."
+    },
+    "76": {
+      "raw_sha256": "c56e4d1c8bd0e86cca108fd9660734dc1a8d7ab61eb7f35d74909e272d53ce2d",
+      "english_urn": 1420770,
+      "body_sha256": "313fd048490e42e6389fdd326e981ec2038beabf3defd6cb1fd2bf5bd363d31f",
+      "transliteration": "Bismillāhir-Raḥmānir-Raḥīm.\nQul huwallāhu aḥad.\nAllāhuṣ-ṣamad.\nLam yalid wa lam yūlad.\nWa lam yakun lahu kufuwan aḥad.\nBismillāhir-Raḥmānir-Raḥīm.\nQul a`ūdhu birabbil-falaq.\nMin sharri mā khalaq.\nWa min sharri ghāsiqin idhā waqab.\nWa min sharrin-naffāthāti fil-`uqad.\nWa min sharri ḥāsidin idhā ḥasad.\nBismillāhir-Raḥmānir-Raḥīm.\nQul a`ūdhu birabbin-nās.\nMalikin-nās.\n'Ilāhin-nās.\nMin sharri ‘l-waswāsil-khannās.\nAlladhī yuwaswisu fī ṣudūrin-nās.\nMinal-jinnati wannās."
+    },
+    "77": {
+      "raw_sha256": "7ce3a3b2e43e380321671ebce731d078e90f9564924e43072e1d1dddc2eda132",
+      "english_urn": 1420780,
+      "body_sha256": "3e335fa71d970ce265c296ce84a9652da69607465f3bd278d42f32729e70b571",
+      "transliteration": "Aṣbaḥnā wa aṣbaḥal-mulku lillāh, walḥamdu lillāh,\nlā ilāha illallāhu waḥdahu lā sharīka lah,\nlahul-mulku wa lahul-ḥamd, wa huwa `alā kulli shay'in Qadīr.\nRabbi as'aluka khayra mā fī hādha ‘l-yawmi wa khayra mā ba`dahu\nwa a`ūdhu bika min sharri mā fī hātha ‘l-yawmi wa sharri mā ba`dahu,\nRabbi a`ūdhu bika minal-kasali, wa sū'il-kibar,\nRabbi a`ūdhu bika min `adhābin fin-nāri wa `adhābin fil-qabr.",
+      "evening_transliteration": "Amsaynā wa amsal-mulku lillāh\nRabbi as'aluka khayra mā fī hāthihil-laylati, wa khayra mā ba`dahā, wa a`ūthu bika min sharri mā fī hāthihil-laylati wa sharri mā ba`dahā",
+      "evening_translation": "We have ended another day and with it, all dominion is Allah's.\nI ask You for the good things of this night and of the nights that come after it and I seek refuge in You from the evil of this night and of the nights that come after it.",
+      "translation": "‘We have reached the morning and at this very time unto Allaah, belongs all sovereignty , and all praise is for Allaah. None has the right to be worshipped except Allaah, alone, without any partner, to Him belong all sovereignty and praise and He is over all things omnipotent. My Lord, I ask You for the good of this day and the good of what follows it and I take refuge in You from the evil of this day and the evil of what follows it . My Lord, I take refuge in You from laziness and senility. My Lord, I take refuge in You from torment in the Fire and punishment in the grave.’"
+    },
+    "78": {
+      "raw_sha256": "df27d9e0a95d8fa703ea3580deb5af4edf389e008b6768e4ae1abdbb7644316d",
+      "english_urn": 1420790,
+      "body_sha256": "595337cc3b8c3f49aad381161ce5eed9dd13f8e49752da8c2e53fb4dd511085f",
+      "evening_transliteration": "Allāhumma bika amsaynā wa bika aṣbaḥnā, wa bika naḥyā, wa bika namūt, wa ilaykal-maṣīr",
+      "transliteration": "Allāhumma bika aṣbaḥnā,\nwa bika amsaynā,\nwa bika naḥyā, wa bika namūt,\nwa ilaykan-nushūr.",
+      "translation": "(O Allah, by your leave we have reached the morning and by Your leave we have reached the evening, by Your leave we live and die and unto You is our resurrection.)",
+      "evening_translation": "(O Allah, by Your leave we have reached the evening and by Your leave we have reached the morning, by Your leave we live and die and unto You is our return.)"
+    },
+    "80": {
+      "raw_sha256": "560eccd1b984eefc82170519c27f971b1a8c205b679e8ee9060449ad3afa7cd3",
+      "english_urn": 1420810,
+      "body_sha256": "c644803a9df080859dd31fe0c7cd4afe9f1089f42e38bb78d187a4991e580b58",
+      "transliteration": "Allāhumma innī aṣbaḥtu ush-hiduka\nwa ush-hidu ḥamalata `arshik,\nwa malā'ikataka wajamī`a khalqik,\nannaka antallāhu lā ilāha illā ant,\nwaḥdaka lā sharīka lak,\nwa anna Muḥammadan `abduka wa rasūluk.",
+      "evening_transliteration": "Allāhumma innī amsaytu. . . .",
+      "evening_translation": "O Allah, I have ended another day...",
+      "translation": "O Allah, I have entered a new morning and call upon You and upon the bearers of Your Throne, upon Your angels and all creation to bear witness that surely You are Allah, there is none worthy of worship but You alone, You have no partners, and that Muhammad is Your slave and Your Messenger."
+    },
+    "81": {
+      "raw_sha256": "a6f9abdd503c74da6ee5197542e39317c765cd7ce43c84569fd39292887a06c5",
+      "english_urn": 1420820,
+      "body_sha256": "cd5c3e758fbc9e7e6b081497a6321fa7fc23baa391ea01adf0d8c25709af5ac8",
+      "transliteration": "Allāhumma mā aṣbaha bī min ni`matin\naw bi aḥadin min khalqik,\nfa minka waḥdaka lā sharīka lak,\nfalaka ‘l-ḥamdu wa lakash-shukr.",
+      "evening_transliteration": "Allāhumma mā 'amsā bī...",
+      "evening_translation": "O Allah, as I... enter this evening...",
+      "translation": "(O Allah, what blessing I or any of Your creation have risen upon, is from You alone, without partner, so for You is all praise and unto You all thanks.)(…whoever says this in the morning has indeed offered his day’s thanks and whoever says this in the evening has indeed offered his night’s thanks.)"
+    },
+    "82": {
+      "raw_sha256": "8795647b9779395330e3da65cafb054d76a044950ed1c67eb5db13675ee5577b",
+      "english_urn": 1420830,
+      "body_sha256": "26555ffe1d624fadcaef2a35a476a0ac6fb974c6dca254b8398adc65327230ac",
+      "transliteration": "Allāhumma `āfinī fī badanī,\nAllāhumma `āfinī fī sam`ī,\nAllāhumma `āfinī fī baṣarī,\nlā ilāha illā ant.\nAllāhumma innī a`ūdhu bika mina ‘l-kufri, wa ‘l-faqr,\nwa a`ūdhu bika min `adhābi ‘l-qabr,\nlā ilāha illā ant."
+    },
+    "86": {
+      "raw_sha256": "02d331313e275f039405da9cc1d8ca4a6221810098b87523bf5d962a40e3c796",
+      "english_urn": 1420870,
+      "body_sha256": "225bde2392f573e15ee91b0d6ce73058a33f0071689472c0ab1c9d6e586da627",
+      "transliteration": "Bismillāhi ‘l-ladhī lā yaḍurru ma`a-smihi\nshay'un fil-'arḍi wa lā fis-samā'\nwa huwas-Samī `ul-`Alīm.",
+      "translation": "In the Name of Allah, Who with His Name nothing can cause harm in the earth nor in the heavens, and He is the All-Hearing, the All-Knowing. (Recite three times in Arabic)."
+    },
+    "87": {
+      "raw_sha256": "d621c5c3a4a00b80b7a965cf2d3b468021a1c6edd84dd7aa0f353dbd7e225e2f",
+      "english_urn": 1420880,
+      "body_sha256": "94bd272b41076fe691b1d2ac9070350b047602b22fa27b20afaa8cbcf8aa258a",
+      "transliteration": "Raḍītu billāhi Rabba,\nwa bil-Islāmi dīna,\nwa bi-Muḥammadin (ṣallallāhu `alayhi wa sallama) nabiyya."
+    },
+    "91": {
+      "raw_sha256": "a1f12d06b195c16092c54bbb838ad71c0cb13385a00b559a030ceece6d1cf2ce",
+      "english_urn": 1420920,
+      "body_sha256": "830a004eec3c9dd14ff19fd86adc4220b6d599c913e644e793865dbb91c7941a",
+      "transliteration": "Subḥānallāhi wa biḥamdih."
+    },
+    "93": {
+      "raw_sha256": "1dced57c1bac8925d47edfc2f4ce34e7ce0afc908efd56afa4990d90d478f529",
+      "english_urn": 1420940,
+      "body_sha256": "3d300eca9c6bf59b096c85044af918d7efb771d4c46789f58c4e04c43b29d8d4",
+      "transliteration": "Lā ilāha illallāhu waḥdahu lā sharīka lah,\nlahu ‘l-mulku walahu ‘l-ḥamd,\nwa huwa `alā kulli shay'in qadīr."
+    },
+    "94": {
+      "raw_sha256": "6015f0a3fcf8770e91a0875309cda0453adbe4834e0c185beb4fe65227a3984d",
+      "english_urn": 1420950,
+      "body_sha256": "d0cf20ea8e1f8b72d452f7d21368025fc0779ef0e16ecbf50b6ad5d668189aec",
+      "transliteration": "Subḥānallāhi wa biḥamdih:\n`adada khalqih,\nwa riḍā nafsih,\nwa zinata `arshih,\nwa midāda kalimātih."
+    },
+    "96": {
+      "raw_sha256": "4c5d8a794a92d0f527c7472d3bc3c67ae7c5f4361a2f41a8c5bbaa5abd6f74c4",
+      "english_urn": 1420970,
+      "body_sha256": "f35ba801a6758d18e5ad3667276074fab8c48d70c9b30d5d0ffcfceaa2dab211",
+      "transliteration": "Astaghfirullāha wa atūbu ilayh."
+    },
+    "97": {
+      "raw_sha256": "aaa15a40223016c142768438f767c950092ffec142ea755cebec78c97ee69974",
+      "english_urn": 1420980,
+      "body_sha256": "bba0edae1d6964b6d247699d8a5c22409cbc100ab4610e87fa8b8696c9f2b963",
+      "transliteration": "A`ūdhu bikalimāti-llāhit-tāmmāti min sharri mā khalaq."
+    },
+    "99": {
+      "raw_sha256": "18dfbe4a69e8a611586b18d52f9de246f7f44872f7deea335b31e72d116861bc",
+      "english_urn": 1421000,
+      "body_sha256": "92cfa232037984bea9609ee1fb6205febbf0fd4cb242aa64514b98b2c273d453",
+      "transliteration": "Bismillāhir-Raḥmānir-Raḥīm.\nQul huwallāhu aḥad.\nAllāhuṣ-ṣamad.\nLam yalid wa lam yūlad.\nWa lam yakun lahu kufuwan aḥad.\nBismillāhir-Raḥmānir-Raḥīm.\nQul a`ūdhu birabbil-falaq.\nMin sharri mā khalaq.\nWa min sharri ghāsiqin idhā waqab.\nWa min sharrin-naffāthāti fil-`uqad.\nWa min sharri ḥāsidin idhā ḥasad.\nBismillāhir-Raḥmānir-Raḥīm.\nQul a`ūdhu birabbin-nās.\nMalikin-nās.\n'Ilāhin-nās.\nMin sharri ‘l-waswāsil-khannās.\nAlladhī yuwaswisu fī ṣudūrin-nās.\nMinal-jinnati wannās.",
+      "translation": "Hold the palms together, blow (with a little spittle) into them, and recite: \"With the Name of Allah, the Most Gracious, the Most Merciful. Say: He is Allah (the) One. The Self-Sufficient Master, Whom all creatures need, He begets not nor was He begotten, and there is none equal to Him. With the Name of Allah, the Most Gracious, the Most Merciful. Say: I seek refuge with (Allah) the Lord of the daybreak, from the evil of what He has created, and from the evil of the darkening (night) as it comes with its darkness, and from the evil of those who practice witchcraft when they blow in the knots, and from the evil of the envier when he envies. With the Name of Allah, the Most Gracious, the Most Merciful. Say: I seek refuge with (Allah) the Lord of mankind, the King of mankind, the God of mankind, from the evil of the whisperer who withdraws, who whispers in the breasts of mankind, of jinns and men.\" (Then pass your hands over as much of your body as you can reach, beginning with the head and the face, then the entire front of your body. Do this three times.)"
+    },
+    "100": {
+      "raw_sha256": "c6e64b7333ca08e697a23085bc41f8b4ba73a28528f7fef8373b5a5a87692671",
+      "english_urn": 1421010,
+      "body_sha256": "9bec18819f774a7ec3333de3de4b88ea8461c6bd82ffef49b6e7ce35abe16ffa",
+      "transliteration": "Allāhu lā ilāha illā huwa ‘l-Ḥayyul-Qayyūm,\nlā ta'khudhuhu sinatun wa lā nawm,\nlahu mā fis-samāwāti wa māfil-ardh,\nman dhal-ladhī yashfa`u `indahu illā bi'idhnih,\nya`lamu mā bayna aydīhim wa mā khalfahum,\nwa lā yuḥītūna bishay'im-min `ilmihi illā bimā shā',\nwasi`a kursiyyuhus-samāwāti wal-ardh,\nwa lā ya'ūduhu hifẓuhumā,\nwa huwal-`Aliyyu‘l-`Aẓīm."
+    },
+    "101": {
+      "raw_sha256": "3152ffa10cd2a6ec77a87a132347f1b8126c6824e1eddc822c1d1c5edf43e28d",
+      "english_urn": 1421020,
+      "body_sha256": "62b90fe34f1ec5c1515aa162da58c496f94f6934c2bec432a25b329382dba60c",
+      "transliteration": "Āmanar-Rasūlu bimā unzila ilaihi mir-Rabbihi wa ‘l-mu'minūn,\nkullun āmana billāhi wa malā'ikatihi wa kutubihi wa rusulih,\nlā nufarriqu bayna aḥadim-mir-rusulih,\nwa qālū sami`nā wa aṭa`nā,\nghufrānaka Rabbanā wa ilayka ‘l-maṣīr.\nLā yukallifu ‘llāhu nafsan illā wus`ahā,\nlahā mā kasabat wa `alayhā mak-tasabat,\nRabbanā lā tu'ākhidhnā in nasīnā aw akhta'nā,\nRabbanā wa lā taḥmil `alaynā iṣran kamā ḥamaltahu `alal-ladhīna min qablinā,\nRabbanā wa lā tuḥammilnā mā lā ṭāqata lanā bih,\nwa`fu `annā, waghfir lanā, warḥamnā,\nAnta mawlānā fanṣurnā `ala ‘l-qawmi ‘l-kāfirīn."
+    },
+    "106": {
+      "raw_sha256": "8100736b72c9814a3e48783a11d4c8edc1727d58bc6e25b492c20b34757d8e65",
+      "english_urn": 1421070,
+      "body_sha256": "cd665ef9b7a70e339f1d4c4bfb055e740b5df8dc35b063f6e069134aae57d75a",
+      "transliteration": "Subḥānallāh,\nWa ‘l-ḥamdu lillāh,\nWallāhu Akbar.",
+      "translation": "Glory is to Allah (thirty-three times in Arabic), Praise is to Allah (thirty-three times), Allah is the Most Great (thirty-four times)"
+    },
+    "115": {
+      "raw_sha256": "8765bff150efb74d655a262c430d5cacc13ba34200379cec97bfefdd1603afe0",
+      "english_urn": 1421153,
+      "body_sha256": "c06cd439f17f18d00e3a5da6327bec685d3dfb9b5f7d02b2cf1214c511bf7dd7",
+      "guidance": true
+    },
+    "119": {
+      "raw_sha256": "e525d0f909ec7256ebee7614f6c6e103d0b63ce36122abf7bcae2cca9a69499f",
+      "english_urn": 1421200,
+      "body_sha256": "7bd6e4204b320f289f05a7cac0659838f4d76401dae4d33ba8da843b1aa996bd",
+      "transliteration": "Subḥāna ‘l-Maliki ‘l-Quddūs.\nRabbi ‘l-Malā'ikati war-rūh.",
+      "translation": "Glory is to the King, the Holy. [Recite three times in Arabic, and raise and extend the voice on the third time and say...] Lord of the angels and the Spirit."
+    },
+    "134": {
+      "raw_sha256": "694f7459e8a6a6350f9f9f85c12ae330792323bea7cc854b0169976c7be61f33",
+      "english_urn": 1421350,
+      "body_sha256": "aa457b0ed41240eccfba9606028d01248ee1b8069dee08ecd2c56f04d0747525",
+      "transliteration": "Āmantu billāhi wa Rusulih.",
+      "translation": "(Say:) I believe in Allah and His Messengers."
+    },
+    "135": {
+      "raw_sha256": "d594181d266410f5009dfde271e6f7c6f711ffb7e379e657ed23ddec33feffab",
+      "english_urn": 1421360,
+      "body_sha256": "7c90d517bda0f2f687feea7d42885c39486bfeae3189f2eb51572f8af5728176",
+      "transliteration": "Huwa ‘l-Awwalu wa ‘l-Ākhir,\nwaẓ-Ẓāhiru wal-Bāṭin,\nwa huwa bikulli shay'in `Alīm."
+    },
+    "138": {
+      "raw_sha256": "e12f3e3f056f643605c9702b5127dafe475938eea5cb66eeafd7957611f5ffe6",
+      "english_urn": 1421390,
+      "body_sha256": "a8fa6d876ca329f47c094899e277304a8ff7c81cc0cc1b9fc70e5b490f27da8b",
+      "transliteration": "A`ūdhu billāhi minash-shayṭānir-rajīm.",
+      "translation": "(Say:) I seek refuge in Allah from Satan the outcast (then blow with a little spittle to your left). (Do this three times reciting in Arabic.)"
+    },
+    "140": {
+      "raw_sha256": "6bf1ade215666518183069907d50c84e156ac5da25d9d1a95d3a2dc4b26cfabe",
+      "english_urn": 1421410,
+      "body_sha256": "503a591c593c13458f6ef61f65bdc93a8afa02f534ca19a4b9a0afb1b9c51787",
+      "guidance": true
+    },
+    "142": {
+      "raw_sha256": "4d13cd9e836eb2173bb6a941470b1097c221eb23e58ae9638f2d4109644ee243",
+      "english_urn": 1421430,
+      "body_sha256": "f195580a9b27d710c4b9c95fa1503102ea124a6d1bd0eaf64f00977d06e609e0",
+      "transliteration": "Adhaan",
+      "translation": "call to prayer"
+    },
+    "146": {
+      "raw_sha256": "07139ffd4940ea91aa1648a02091f20953c4f1f763803e5944516f55c069c994",
+      "english_urn": 1421470,
+      "body_sha256": "df90479c4d66df5d06d9b1d2f68eb419921bc493dd0d5c0e3ad818235dc5aef6",
+      "transliteration": "U`īthukumā bikalimāti ‘llāhit-tāmmati\nmin kulli shayṭānin wa hāmmah,\nwa min kulli `aynin lāmmah"
+    },
+    "148": {
+      "raw_sha256": "f4c5a4bdc2f1c171fce9cad11abe8a8c31d73795181b535a53fcb4da462a0c34",
+      "english_urn": 1421490,
+      "body_sha256": "c37436d3c3d9e7ed9264b4d7cb01ab949a1e7451a4ead137c01e7ffb52b30ece",
+      "transliteration": "As'alullāha ‘l-`Aẓīma Rabba ‘l-`Arshil-`Aẓīmi an yashfiyak."
+    },
+    "149": {
+      "raw_sha256": "6d557ccb7f1173b3c30e9831d10a6ef65e0bc2fed4bc8c9715859a0980f9716f",
+      "english_urn": 1421500,
+      "body_sha256": "44c8c9d6e90003243629365ec101d78d07c2a1de467958f4c33d5550dcfd35db",
+      "guidance": true,
+      "translation": "When a man goes to visit his sick Muslim brother, he walks along a path of Paradise until he sits, and when he sits he is cloaked in mercy. If he comes in the morning, seventy thousand angels pray for him until evening, and if he comes in the evening, seventy thousand angels pray for him until morning."
+    },
+    "151": {
+      "raw_sha256": "023641d2e87f377c1888c28f22c8651f155eb352f8280ccd4538fe6b559ff41e",
+      "english_urn": 1421520,
+      "body_sha256": "a1aaafdbc48f689d266f7cd77aab488434a27383b3ec6575c8c2db44c862ba04",
+      "transliteration": "Lā ilāha illallāh\ninna li ‘lmawti la’sakarāt.",
+      "translation": "There is none worthy of worship but Allah, surely death has agonies."
+    },
+    "153": {
+      "raw_sha256": "786f8d67eed5e7a9ff83241485fa68646f2989f1ac50d81511d2542aee92f3a3",
+      "english_urn": 1421540,
+      "body_sha256": "c7a74fa4055f56b71b64bcad3a350106f94a9957b1d12d03fe7e0294dad481c1",
+      "transliteration": "Lā ilāha illallāh",
+      "translation": "Whoever dies with the last words (whose meaning is): \"There is none worthy of worship but Allah\" will enter Paradise."
+    },
+    "184": {
+      "raw_sha256": "eb367cc58d5a55c7878b459339e3b4cbe16d4a465fcef3bd39613270d7e1562e",
+      "english_urn": 1421850,
+      "body_sha256": "604aa13075a2b814f97a03ce48c90a2c291d4e7d8bd52c9a960794fff0d9c276",
+      "translation": "With you, those who are fasting have broken their fast, you have fed those who are righteous, and the angels recite their prayers upon you."
+    },
+    "188": {
+      "raw_sha256": "b81836dc9fc0627e06ffb40f24f83d10381d500000cc2c95b076ee9eba1590a8",
+      "english_urn": 1421890,
+      "body_sha256": "058dcd50db78caaa9edb7c346be087e762c82ee229fbf97816b954b49f5b9766",
+      "transliteration": "Alḥamdulillāh\nYarḥamukallāh\nYahdīkumu ‘llāhu wa yuṣliḥu bālakum.",
+      "translation": "When you sneeze, then say: All praises and thanks are to Allah. Your companion should say: May Allah have mercy upon you. Then you should say: May Allah guide you and set your affairs in order."
+    },
+    "195": {
+      "raw_sha256": "4b0e7cce0325bc46fd93f2f2e6a11cd4a29a364328aaa2d26d5a0db4d26e20ce",
+      "english_urn": 1421960,
+      "body_sha256": "9ad8f730ba427318b0e1f51712fa0d6049137e2c01ef497abe6d6c735fed5576",
+      "transliteration": "Rabbigh’fir lī\nwa tub `alayy\ninnaka antat-Tawwābu ‘l-Ghafūr."
+    },
+    "198": {
+      "raw_sha256": "f905eb5c8b701c8059602650a5cc609eb978eaca6ad5c77fdfd89b1a5369b387",
+      "english_urn": 1421990,
+      "body_sha256": "9533f5a74e66e9574fcec2d6ee265e3e5bcc195335e5def613f4370d2c510310",
+      "transliteration": "Jazākallāhu khayra."
+    },
+    "214": {
+      "raw_sha256": "5617c3967eb37cc0d0ecf2aacabfde54ebf9eee9a6068cedc9f85c2d07075ebc",
+      "english_urn": 1422150,
+      "body_sha256": "b146f0fba17a91ccddfe192a2ff6aa57aad768810597623b9ea2858ab759cbc8",
+      "translation": "Jabir (ra), said: Whenever we went up a hill we would say “Allah is the Most Great” and when we descended we would say “Glory is to Allah”.",
+      "transliteration": "Allāhu Akbar\nSubḥānallāh"
+    },
+    "217": {
+      "raw_sha256": "3b338dee608db734e9cc601c4e65ff029a1398fcddb1b6ec66f59ea42ebde600",
+      "english_urn": 1422180,
+      "body_sha256": "dab524a898f5f0a5bfe2b816207b737ef5a47e45f647385b32f8c210b01ef2d0",
+      "transliteration": "Allāhu Akbar\nLā ilāha illallāh\nwaḥdahu lā sharīka lah,\nlahu ‘l-mulku, walahu ‘l-ḥamd,\nwa Huwa `alā kulli shay'in Qadīr,\nā'ibūna, tā'ibūna,`ābidūn,\nli Rabbinā ḥāmidūn,\nsadaqallāhu wa`dah,\nwa nasara `abdah,\nwa hazama ‘l-'aḥzāba waḥdah."
+    },
+    "219": {
+      "raw_sha256": "f3de04b2b715b4847535c6450bf891f172ba348a79a855ef3e1161d303ca86f0",
+      "english_urn": 1422200,
+      "body_sha256": "a60ac2625f07cfb5f2057c0f232a2a5e675ab6310d0489ba9a484c11ae75179a",
+      "guidance": true
+    },
+    "220": {
+      "raw_sha256": "d473933b86ff49b71ef348ce497e8588d744583a0bf1f7f3ee0fcfa98c090f28",
+      "english_urn": 1422210,
+      "body_sha256": "aebd01973026dcd62d76fd1cf28c20c4254a8b92f2aeb9845339b555036a9021",
+      "guidance": true
+    },
+    "222": {
+      "raw_sha256": "fb9bf9ebd32a40c7fce283cc8733238cd4a79e75807986a76c427712f3b38fb4",
+      "english_urn": 1422230,
+      "body_sha256": "911ade4c1fe2b81f80deb03504d30ff71ec946eb8efc4c5f6d52352043c15fe7",
+      "guidance": true
+    },
+    "223": {
+      "raw_sha256": "7e8a286490b8eb1ce602336879baac902f687b49b6def3f75db2be80a9f95338",
+      "english_urn": 1422240,
+      "body_sha256": "9d160771dc251a58795238039f9fc9111e9779dbff28032016655aad5ce26cb2",
+      "guidance": true
+    },
+    "228": {
+      "raw_sha256": "5f8419cbf79b2b96a39bc6ef74e00f5112d2ee762630713185030e7ea378c73d",
+      "english_urn": 1422290,
+      "body_sha256": "9bdacde87a6b926caf572f52931b26e678ec2d33ace47fb8536b9b07f2e32772",
+      "guidance": true
+    },
+    "229": {
+      "raw_sha256": "98e8dd6df9d1f162bc5c7060ba4d4a78838c6a07aaa297100300726eccaca376",
+      "english_urn": 1422300,
+      "body_sha256": "f970b6ad6e4080de68d57949d8140871275f4d55c2c5bd12fa6413a3260a720d",
+      "guidance": true
+    },
+    "234": {
+      "raw_sha256": "42a64bf47ccf47a72cc24db935ef0bb943ca67fb658b2a39a2f5bcdd8b7da551",
+      "english_urn": 1422350,
+      "body_sha256": "5e366354f161d500ceaa46c152ed305aceec083329af1217530888cdd027a951",
+      "translation": "The Prophet (ﷺ) performed Tawaf riding a camel. Every time he passed the corner (containing the Black Stone), he would point to it with something that he was holding and say: “Allah is the Most Great”!",
+      "transliteration": "Allāhu Akbar"
+    },
+    "235": {
+      "raw_sha256": "f8ef1441bf4793ef2e983683066eeb02df7c89ac284c70fcd01e78614cb38ea7",
+      "english_urn": 1422360,
+      "body_sha256": "c9aaf1d3d29eb1f37a34275dc903b8c9d412de8152117cb5635d9c0363ddcb92",
+      "transliteration": "Rabbanā ātinā fid-dunyā ḥasanah\nwa fi ‘l-ākhirati ḥasanah\nwa qinā `adhāban-nār."
+    },
+    "236": {
+      "raw_sha256": "cf1f4908df9d4676cd28a6b9459fc81d5621080b3b43bc3470ecb3c4e76ae386",
+      "english_urn": 1422370,
+      "body_sha256": "92e6d7f2c69782e49239aabdaa9765690f49b0ce69b439d9611957ff55f570f4",
+      "transliteration": "Innaṣ-Ṣafā wa ‘l-Marwata min sha`ā'irillāh.\nAbda'u bimā bada'allāhu bih.\nLā ilāha illallāh, Allāhu Akbar\nLā ilāha 'illallāh\nwaḥdahu lā sharīka lah,\nLahu ‘l-mulku wa lahu ‘l-ḥamd\nwa Huwa `alā kulli shay'in Qadīr,\nlā 'ilāha illallāhu waḥdahu,\nanjaza wa`dahu, wa naṣara `abdahu,\nwa hazama ‘l 'aḥzāba waḥdah.",
+      "translation": "Whenever the Prophet (ﷺ) approached Mount Safa, he would recite: Surely Safa and Marwah are among the signs of Allah. I begin by that which Allah began. He began (his Sa'y) at Mount Safa climbing it until he could see the House. He then faced the Qiblah repeating the words: There is none worthy of worship but Allah, and Allah is the Most Great. Then he said: None has the right to be worshipped but Allah alone, Who has no partner, His is the dominion and His is the praise, and He is Able to do all things. None has the right to be worshipped but Allah alone, He fulfilled His Promise, He aided His slave, and He alone defeated Confederates. Then he would ask Allah for what he liked, repeating the same thing like this three times. He did at Mount Marwah as he did at Mount Safa."
+    },
+    "237": {
+      "raw_sha256": "00ece158f12304f1967e71717d774bc0ae2d63290330bf043949014ced71cfee",
+      "english_urn": 1422380,
+      "body_sha256": "13f6a3c955887d368b59c6f29061c63e8a8a7deb7af6ae03a025e21b9b9acb45",
+      "transliteration": "Lā 'ilāha 'illallāhu\nwaḥdahu lā sharīka lahu,\nlahul-mulku wa lahul-ḥamdu\nwa huwa `alā kulli shay'in qadīr."
+    },
+    "238": {
+      "raw_sha256": "ea4edd1716604834dfdedc02d7118cf9c9a12bcff1bc489190ca781bc971fc45",
+      "english_urn": 1422390,
+      "body_sha256": "257a72db1ec40dc130ec9022ace4d8246450fbf96f25cd421f4b9be4c0e4b8ea",
+      "transliteration": "Allaahu Akbar\nAllaahu Ahad\nLaa ilaaha illallaah",
+      "translation": "The Prophet rode his camel, Al-Qaswa, until he reached the sacred area (Al-Mash aril Haraam). Then he faced the Qiblah and invoked Allah, and repeatedly said the words: “Allah is the Most Great”, “Allah is One” and “There is none worthy of worship but Allah”. He remained stationary until the sky became yellow with the dawn, and then pressed on before sunrise."
+    },
+    "239": {
+      "raw_sha256": "eac8a0bc94af8f785f07407d85c91e06550298236cecc3e4734646e0f470212d",
+      "english_urn": 1422400,
+      "body_sha256": "f05e44ebd9f30189fc213f59a0a1c7920ef9843302b936313e52adac271cd28c",
+      "translation": "The Prophet (ﷺ) said “Allah is the Most Great” with each pebble he threw at the three pillars. Then he went forward, stood facing the Qiblah, and raised his hands and called upon Allah. That was after (stoning) the first and second pillars. As for the third, he stoned it and called out “Allah is the Most Great” with every pebble he threw, but when he was finished he left without standing at it (for supplications).",
+      "transliteration": "Allāhu Akbar"
+    },
+    "243": {
+      "raw_sha256": "7a4335a4d27667ade7a15fe7235028913dd594416a6e060fba840b97707fa5f4",
+      "english_urn": 1422440,
+      "body_sha256": "9b32ec7af181aebb36ae002f2200d9194d8bcfbc9ccfb8b1d8a39f82562bec6d",
+      "transliteration": "Bismillāh\nA`ūdhu billāhi wa qudratihi min sharri mā ajidu wa uḥādhir.",
+      "translation": "Put your hand on the place where you feel pain and say: With the Name of Allah (three times). Then say seven times: I seek refuge in Allah and in His Power from the evil of what I find and of what I guard against."
+    },
+    "248": {
+      "raw_sha256": "83b7da1e58471d5cc5ee454f027609e267fef0e15132b3b4683896a1805483f6",
+      "english_urn": 1422490,
+      "body_sha256": "0a1d9854844c90a29c1425d75a4c17f3b5b4a4d438b68668702613ee07575c82",
+      "guidance": true
+    },
+    "249": {
+      "raw_sha256": "636a74edf2dd4e7a7b38975699643d263833242b944d719981631b908364acb3",
+      "english_urn": 1422500,
+      "body_sha256": "7fa52bb156c5b8f7a26a27fc99c7c7afe1a3f2f93054a30795c8b7a351f887cd",
+      "guidance": true
+    },
+    "250": {
+      "raw_sha256": "653e03351d7d3044df6fc753b075d1bae45529cd20625b9e2a8fde4e9f92e1fc",
+      "english_urn": 1422510,
+      "body_sha256": "c63dcbc8f6b6da43a3c21673833c3004104f0a6b72338aa18324026c18303b8c",
+      "transliteration": "Astaghfirullāha ‘l-'Aẓīm\nalladhi lā ilāha illā huwa ‘l-ḥayyul-Qayyūm\nwa atūbu ilayh."
+    },
+    "251": {
+      "raw_sha256": "969fb39d059cf85a61383083bc31fbebf528fd4c3173b059a75d32ad56043902",
+      "english_urn": 1422520,
+      "body_sha256": "5553cea72c049da2519b9a8effd56acea96853053e7924c7a88ab487668fc3c4",
+      "guidance": true
+    },
+    "252": {
+      "raw_sha256": "ed491e8d2299c45eaac31e6a76cd1eea00155814abb98557829a8949472051ba",
+      "english_urn": 1422530,
+      "body_sha256": "874a4d831186299d93fccfec3d835f165e58f7eb856367a5a9325ce9578d6ea4",
+      "guidance": true
+    },
+    "253": {
+      "raw_sha256": "81336484c6b1719a5905265a4d1f2e80696af21b0b3e2c72135ad553ea2953ad",
+      "english_urn": 1422540,
+      "body_sha256": "da5fb932c9f33f259100bd361d2ba843fdbcaf88d6264701155d649f609f77ee",
+      "guidance": true
+    },
+    "254": {
+      "raw_sha256": "ce2314b6870209beebedcf27fc5e1337046c38799616523884ac18e0cbbb4528",
+      "english_urn": 1422550,
+      "body_sha256": "06464482d50878fd966384355bb118326b626714258e153a047c9dd242f653b9",
+      "transliteration": "Subḥānallāhi wa biḥamdihi."
+    },
+    "256": {
+      "raw_sha256": "58a1ca3d493a0ce0d075f72a7653908c26056c527aa4da572f740c0f5b89d39a",
+      "english_urn": 1422570,
+      "body_sha256": "63fcf1faa15fc60dad07ca82c87f9d517f875f1b9678ae7c5617177ccb4a7ed4",
+      "transliteration": "Subḥānallāhi wa biḥamdih,\nSubḥānallāhi ‘l-`Aẓīm."
+    },
+    "257": {
+      "raw_sha256": "eb06ecc84082e85454c165c5a82a22ff73c7010be8ad6751319a27628ba821b8",
+      "english_urn": 1422580,
+      "body_sha256": "9ac370fac1541ddac3f8cb146db3f55a995e54aa61bd0a296f020489a884b6da",
+      "transliteration": "Subḥānallāh,\nwalḥamdu lillāh,\nwa lā ilāha illallāh,\nwallāhu 'Akbar"
+    },
+    "258": {
+      "raw_sha256": "abffc01d51a721d6ca6ebe1c407c2e1ff1b8689a369f120611ffdabfcb9bb120",
+      "english_urn": 1422590,
+      "body_sha256": "2495f366cdf152a10dba3416830fa2595e5458a0531512340f8c90f81af872b1",
+      "transliteration": "Subhanal-lah."
+    },
+    "260": {
+      "raw_sha256": "54af1c82b1e6d0636e034b80e909749eaee36d858b7730cceeb2f1228deaa310",
+      "english_urn": 1422610,
+      "body_sha256": "79064208a120850973c07ff02582bb9212703c63eca3b622d7ff8349802556f0",
+      "transliteration": "Lā ḥawla wa lā quwwata 'illā billāh."
+    },
+    "261": {
+      "raw_sha256": "83b99e2b27ce8d16e89a83b707e0839c2aaa1e7a78ad710ab358d9826033492d",
+      "english_urn": 1422620,
+      "body_sha256": "1b8c2b3df5a0e906d505544be9c394d370237f4f5ad4a99ff24f20dd275078d8",
+      "transliteration": "Subḥānallāh\nWalḥamdu lillāh.\nWa lā ilāha illallāh\nWallāhu Akbar."
+    },
+    "262": {
+      "raw_sha256": "7907660f057edd4bbe128ab63b503c0f49d3d65451d4513f9e4c4237728f793b",
+      "english_urn": 1422630,
+      "body_sha256": "ff6f140dbe31ea4e97bf030f56343af520f3c3f82c5c4a0cae9c30d475b0e2a7",
+      "transliteration": "Lā ilāha illallāh\nwaḥdahu lā sharīka lah,\nAllāhu Akbaru kabīra,\nwalḥamdu lillāhi kathīra,\nSubḥānallāhi Rabbil-`ālamīn,\nLā ḥawla wa lā quwwata illā billāhi ‘l-`Azīzil-Hakīm.\nAllāhummaghfir lī, warḥamnī, waḥdinī warzuqnī."
+    },
+    "263": {
+      "raw_sha256": "6dcb87e47923d79e7bade0eb15689d6881e472de92c922e181efe2dd1ff719a6",
+      "english_urn": 1422640,
+      "body_sha256": "b9e139359d022d81c60bb15873d47a7f2ce2cbe740d111d1012ebbc27934b532",
+      "transliteration": "Allāhummaghfir lī, warḥamnī, waḥdinī, wa `āfinī warzuqnī."
+    },
+    "264": {
+      "raw_sha256": "ea854886d94ef0c0fa23aa9493362486ae2b6df0e004d53fbd4aca97502b1a44",
+      "english_urn": 1422650,
+      "body_sha256": "707a50f7eb0ef43a2c9ddc2545695448de03c8168ff2f1057da027f08d16c743",
+      "transliteration": "Alḥamdulillāh\nLā ilāha illallāh."
+    },
+    "265": {
+      "raw_sha256": "a7904c7a28f9ae47b8bf0febe5652555373bbaaca0baba9b1c57df7af7bf0421",
+      "english_urn": 1422660,
+      "body_sha256": "387fa1ff0000fb4b7d0f4ed37c45edbda227d269c6730475d9e93c646df14a24",
+      "transliteration": "Subḥānallāh.\nWalḥamdu lillāh.\nWa lā ilāha illallāh\nWallāhu Akbar\nWa lā ḥawla wa lā quwwata illā billāh."
+    },
+    "267": {
+      "raw_sha256": "edac43b7922e026ae27efe588e3629cdc1b59c63ff6d98e951f9c3581bd9f48e",
+      "english_urn": 1422672,
+      "body_sha256": "870ada2e35b0113352e2a959017ea6b15b5fdfb9cbf9a91ccda07f0110ae077a",
+      "guidance": true,
+      "translation": "When night falls, restrain your children (from going out) because at such time the devils spread about. After a period of time has passed, let them be. Shut your doors and mention Allah’s name, for verily the devil does not open a shut door, tie up your water-skins and mention Allah’s name, cover your vessels with anything and mention Allah’s name and put out your lamps."
+    }
+  }
+}
