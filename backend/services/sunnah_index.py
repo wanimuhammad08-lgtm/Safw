@@ -35,6 +35,27 @@ class Unavailable(Exception):
 
 
 def fetch(path="", page=1):
+    """Pace all bulk requests, including multi-page collection catalogs."""
+    if not getattr(_session, "syncing", False):
+        return _request(path, page)
+    for retry in range(3):
+        delay = getattr(_session, "next_request", 0) - time.monotonic()
+        if delay > 0:
+            time.sleep(delay)
+        _session.next_request = time.monotonic() + 1.35
+        try:
+            return _request(path, page)
+        except Unavailable as error:
+            if error.status not in (429, 502, 503, 504) or retry == 2:
+                raise
+            wait = max(65 * (retry + 1), getattr(error, "retry_after", 0))
+            if wait > 300:
+                raise
+            print("Provider unavailable", error.status, "retrying in", wait, "seconds", flush=True)
+            time.sleep(wait)
+
+
+def _request(path, page):
     key = os.getenv("SUNNAH_API_KEY")
     if not key:
         raise Unavailable(503)
@@ -44,7 +65,10 @@ def fetch(path="", page=1):
         response = _session.client.get(API + path, params={"limit": 100, "page": page},
                                        headers={"X-API-Key": key}, timeout=(5, 25), allow_redirects=False)
         if response.status_code != 200:
-            raise Unavailable(response.status_code)
+            error = Unavailable(response.status_code)
+            after = response.headers.get("Retry-After", "")
+            error.retry_after = int(after) if after.isdecimal() else 0
+            raise error
         return response.json()
     except (requests.RequestException, ValueError):
         raise Unavailable(502) from None
@@ -151,6 +175,14 @@ def load_page(slug, book, page, refresh=False):
 
 def sync(refresh=False):
     """Cache only API-published pages. Stop on quota errors and resume from completed pages."""
+    _session.syncing = True
+    try:
+        _sync(refresh)
+    finally:
+        _session.syncing = False
+
+
+def _sync(refresh):
     init()
     catalog = metadata(refresh=refresh)
     books = {}
@@ -159,8 +191,6 @@ def sync(refresh=False):
         if not c.get("totalAvailableHadith") or slug == "forty":
             continue
         books[slug] = metadata(slug, refresh)
-        if refresh:
-            time.sleep(1.3)
     queue = []
     for slug, rows in books.items():
         for i, b in enumerate(rows):
@@ -173,24 +203,11 @@ def sync(refresh=False):
     for index, (_, slug, book, page) in enumerate(sorted(queue)):
         if not refresh and (slug,book,page) in done:
             continue
-        started = time.monotonic()
-        try:
-            for wait in [0, 65, 130]:
-                time.sleep(wait)
-                try:
-                    load_page(slug, book, page, refresh)
-                    break
-                except Unavailable as error:
-                    if error.status != 429 or wait == 130:
-                        raise
-                    print("Rate limited, pausing", flush=True)
-        except Unavailable as error:
-            print("Unavailable", slug, book, page, error.status, flush=True)
-            if error.status in (401, 403, 429, 503):
-                break
+        load_page(slug, book, page, refresh)
         if index % 40 == 0:
             print("Progress", index+1, len(queue), flush=True)
-        time.sleep(max(0, 1.35 - (time.monotonic()-started)))
+    with db() as conn:
+        print("Indexed", conn.execute("SELECT COUNT(*) FROM records").fetchone()[0], "records", flush=True)
 
 
 if __name__ == "__main__":
