@@ -85,7 +85,7 @@ export default function ZakatCalculator() {
       <h2 className="flex items-center gap-2 font-semibold"><Scale size={18} className="text-primary"/>Nisab & currency settings</h2>
       <label className="mt-5 block text-sm font-medium">Currency
         <select value={currency} onChange={e=>{if(clear())setCurrency(e.target.value);}}>
-          {CURRENCIES.map(c=><option key={c.code} value={c.code}>{c.symbol}　{c.code} — {c.label}</option>)}
+          {CURRENCIES.map(c=><option key={c.code} value={c.code}>{c.symbol}{"\u3000"}{c.code} — {c.label}</option>)}
         </select>
       </label>
       <fieldset className="my-4">

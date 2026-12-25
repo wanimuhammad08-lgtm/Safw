@@ -1,6 +1,6 @@
 import { supplement } from "../../lib/qurancom";
 import { quran } from "../../lib/api";
-jest.mock("../../lib/api",()=>({quran:{readerTranslations:jest.fn()}}));
+vi.mock("../../lib/api",()=>({quran:{readerTranslations:vi.fn()}}));
 
 test("translations use exact verse keys and keep the requested edition order",async()=>{
   const rows=[1,2].map(n=>({verse_key:"1:"+n,translations:[{resource_id:20,text:"original"}]}));

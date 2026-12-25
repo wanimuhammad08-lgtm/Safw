@@ -1,8 +1,8 @@
 import { importGuestNotes } from "./useVerseNotes";
 import { quran } from "../../lib/api";
 
-jest.mock("../../lib/api",()=>({quran:{saveNote:jest.fn()}}));
-jest.mock("../../context/AuthContext",()=>({useAuth:jest.fn()}));
+vi.mock("../../lib/api",()=>({quran:{saveNote:vi.fn()}}));
+vi.mock("../../context/AuthContext",()=>({useAuth:vi.fn()}));
 const key="safw:verse-notes";
 
 test("only retire a legacy guest note when Mongo confirms the same text",async()=>{

@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { supabase } from "../../lib/supabase";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, LineChart, Line, AreaChart, Area
+  PieChart, Pie, Cell, AreaChart, Area
 } from "recharts";
 
 const COLORS = ["#0d9488","#14b8a6","#2dd4bf","#5eead4","#99f6e4","#0891b2","#0284c7","#7c3aed"];

@@ -107,13 +107,13 @@ Start with the [deployment checklist](#deployment) for a new installation.
 - **Lucide React** icons
 - **React Markdown** for AI response rendering
 - **Recharts** for analytics
-- **CRACO** build configuration
+- **Vite** builds and **Vitest** tests
 - **PWA** with manifest.json and cross-platform icons
 
 ### Backend
 - **FastAPI** (Python)
 - **Groq API** (Llama 3.3 70B) — primary AI provider
-- **Google Gemini** (2.0 Flash + 1.5 Flash) — fallback AI
+- **Google Gemini** — fallback AI
 - **Supabase** — authentication and user data
 - **SlowAPI** — rate limiting (100 req/min)
 - **Motor** — async MongoDB driver (optional persistence)
@@ -122,7 +122,7 @@ Start with the [deployment checklist](#deployment) for a new installation.
 - [AlQuran.cloud](https://alquran.cloud) — Quran text and translations
 - [Quran.com API v4](https://api.quran.com) — Word-by-word, Tajweed, audio
 - [Aladhan](https://aladhan.com) — Prayer times and Hijri calendar
-- [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) — Hadith corpus
+- [Sunnah.com](https://sunnah.com/developers) — bilingual Hadith, grades and attribution
 - [HisnMuslim](https://hisnmuslim.com) — Dua audio
 - [Islamic Network CDN](https://cdn.islamic.network) — Quran audio recitations
 - [EveryAyah](https://everyayah.com) — Translation audio
@@ -132,9 +132,9 @@ Start with the [deployment checklist](#deployment) for a new installation.
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 22.13+
 - Python 3.13
-- npm or yarn
+- npm
 
 ### Backend Setup
 
@@ -215,7 +215,7 @@ This flag controls visibility only. Credentials and token requests stay on the s
 
 ```bash
 cd frontend
-npm install
+npm ci
 ```
 
 Create `frontend/.env`:
@@ -236,18 +236,19 @@ App opens at `http://localhost:3000`
 ## Deployment
 
 ### Render (Backend)
-The backend is configured for Render deployment via `render.yaml`:
-- Auto-deploys from `main` branch
-- Starts with `uvicorn server:app --host 0.0.0.0 --port $PORT`
+The [Safw API](https://safw-backend.onrender.com/api/health) uses the public Git repository on `main`. For backend updates, open `safw-backend` in the Render dashboard and choose **Manual Deploy → Deploy latest commit**. Confirm the commit in the build log.
+- Use the `backend` root and the build and start commands in `render.yaml`.
 - Set backend secrets in the Render dashboard. Configure `CORS_ORIGINS` with the exact HTTPS frontend origins, separated by commas.
-- Configure MongoDB for private notes and history and Supabase for account access. Verify the Sunnah.com index on persistent storage as described above.
+- Set `MONGO_URL` and `DB_NAME` for a hosted MongoDB database. Localhost on Render cannot reach a developer database. Configure Supabase for the same project as the frontend.
+- The free service builds a snapshot of the Sunnah.com index during the build. Runtime file changes are temporary. A full rebuild can take over 20 minutes. Reuse the current build for runtime environment changes.
+- Verify `/api/health`, `/api/hadith/v2/books` and `/api/hadith/v2/search?q=prayer`. Check collection totals, references and grades. Test saving and reopening a private note with a test account.
 - Set `SAFW_TEST_API_URL` in GitHub Actions variables to run API integration tests against a staging service.
 
 ### Vercel (Frontend)
-Import the Safw repository into Vercel. Set the root directory to `frontend` and use the public frontend variables listed above. Keep all provider secrets on the backend.
+[Safw](https://safw.vercel.app/) uses the `frontend` root. Vercel builds `main` from GitHub. Use the public frontend variables listed above. Keep all provider secrets on the backend.
 - Build command: `npm run build`
 - Output directory: `build`
-- Set `REACT_APP_BACKEND_URL` to your Render backend URL
+- Set `REACT_APP_BACKEND_URL` to `https://safw-backend.onrender.com` without a trailing path. Rebuild after changing client variables.
 
 ---
 
@@ -296,7 +297,7 @@ deen/
 | `/api/quran/tafsir/{s}/{a}` | GET | Tafsir for specific ayah |
 | `/api/quran/search` | GET | Search Quran translations |
 | `/api/quran/reciters` | GET | Available audio reciters |
-| `/api/quran/token` | GET | Quran.com OAuth token |
+| `/api/health` | GET | API health and indexed Hadith count |
 | `/api/hadith/v2/books` | GET | List hadith collections |
 | `/api/hadith/v2/{book}/{n}` | GET | Specific hadith detail |
 | `/api/hadith/v2/{book}/chapters` | GET | Chapter index |
@@ -315,9 +316,7 @@ deen/
 - Input validation on all endpoints (empty, too short, too long)
 - CORS configured for production domains
 - No API keys exposed in responses
-- Supabase Row Level Security for user data
-- SQL injection safe (no raw SQL queries)
-- XSS safe (no script injection in responses)
+- Before launch, verify row-level policies for bookmarks, profiles and analytics. Check cross-account isolation for notes and history with test accounts.
 
 ---
 
@@ -336,7 +335,7 @@ All rights reserved. This project is not open-source.
 ## Credits
 
 - Quran data: [AlQuran.cloud](https://alquran.cloud) & [Quran.com](https://quran.com)
-- Hadith data: [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api)
+- Hadith data: [Sunnah.com](https://sunnah.com/developers)
 - Dua content: [Hisnul Muslim](https://hisnmuslim.com)
 - Prayer calculations: Based on established astronomical algorithms
 - AI: Powered by Groq (Llama 3.3) and Google Gemini

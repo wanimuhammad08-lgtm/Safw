@@ -5,8 +5,8 @@ import { Layout } from "./components/Layout";
 import { AIProvider, useAI } from "./context/AIContext";
 import { ai } from "./lib/api";
 
-jest.mock("./lib/api", () => ({ ai: { ask: jest.fn(), history: jest.fn(), clear: jest.fn() } }));
-jest.mock("./context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
+vi.mock("./lib/api", () => ({ ai: { ask: vi.fn(), history: vi.fn(), clear: vi.fn() } }));
+vi.mock("./context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
 
 let container, root;
 beforeEach(() => {
@@ -16,7 +16,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   act(() => root.unmount());
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 test("renders Safw brand", () => {
@@ -45,7 +45,7 @@ test("restores a guest answer after remount and clears it after confirmation", a
   await mount("reload");
   expect(chat.history).toEqual([{ q: record.question, a: record }]);
   expect(ai.ask.mock.calls[0][1]).toEqual(ai.history.mock.calls[1][0]);
-  const confirm = jest.spyOn(window, "confirm").mockReturnValue(false);
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
   await act(async () => chat.clearHistory());
   expect(ai.clear).not.toHaveBeenCalled();
   confirm.mockReturnValue(true);

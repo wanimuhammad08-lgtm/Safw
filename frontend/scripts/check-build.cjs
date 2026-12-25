@@ -6,11 +6,25 @@ const { parse } = require("dotenv");
 
 const root = resolve(__dirname, "..");
 const build = resolve(root, process.env.BUILD_PATH || "build");
-const manifest = JSON.parse(readFileSync(join(build, "asset-manifest.json"), "utf8"));
-const main = readFileSync(join(build, manifest.files["main.js"]));
-const compressed = gzipSync(main).length;
-console.log("Main JS", main.length, "bytes,", compressed, "bytes gzip");
-if (main.length >= 1000000 || compressed >= 200000) throw new Error("Main JS exceeds its budget");
+const manifest = JSON.parse(readFileSync(join(build, ".vite/manifest.json"), "utf8"));
+const initial = new Set();
+function include(id) {
+  if (initial.has(id)) return;
+  initial.add(id);
+  for (const dependency of manifest[id].imports || []) include(dependency);
+}
+include("index.html");
+const scripts = [...initial].map(id => manifest[id].file).filter(name => name.endsWith(".js"));
+if (!scripts.length) throw new Error("No entry script found");
+let raw = 0;
+let compressed = 0;
+for (const file of scripts) {
+  const script = readFileSync(join(build, file));
+  raw += script.length;
+  compressed += gzipSync(script).length;
+}
+console.log("Initial JS", raw, "bytes,", compressed, "bytes gzip");
+if (raw >= 1000000 || compressed >= 200000) throw new Error("Initial JS exceeds its budget");
 
 const keys = /^(?:QURAN_FOUNDATION_CLIENT_SECRET|SUPABASE_SERVICE_ROLE_KEY|SUNNAH_API_KEY|GROQ_API_KEY|GEMINI_API_KEY|MONGO_URL|TABITOKEN_API_KEY)$/;
 const secrets = new Set();

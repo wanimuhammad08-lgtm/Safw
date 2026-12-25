@@ -1,26 +1,26 @@
 import { Recitation } from "./Recitation";
 import { qurancom } from "../../lib/qurancom";
 
-jest.mock("../../lib/qurancom",()=>({qurancom:{chapterAudio:jest.fn(),verseAudio:jest.fn()}}));
+vi.mock("../../lib/qurancom",()=>({qurancom:{chapterAudio:vi.fn(),verseAudio:vi.fn()}}));
 
 const file = {
   audio_url:"https://verses.quran.com/test.mp3",
   timestamps:[{verse_key:"1:1",timestamp_from:0,segments:[[1,0,90]]},{verse_key:"1:2",timestamp_from:100,segments:[[1,100,160]]}]
 };
 function make(reciter=7) {
-  const audio = { play:jest.fn().mockResolvedValue(), pause:jest.fn(), readyState:4, duration:0.2, currentTime:0 };
-  const opts = { number:1, prefs:{speed:1,volume:1,reciter},verses:file.timestamps,error:jest.fn() };
+  const audio = { play:vi.fn().mockResolvedValue(), pause:vi.fn(), readyState:4, duration:0.2, currentTime:0 };
+  const opts = { number:1, prefs:{speed:1,volume:1,reciter},verses:file.timestamps,error:vi.fn() };
   const status = {};
   const engine = new Recitation(audio,()=>opts,patch=>Object.assign(status,patch));
   return {engine,audio,status};
 }
 
 beforeEach(()=>{
-  jest.clearAllMocks();
-  jest.spyOn(window.HTMLMediaElement.prototype,"pause").mockImplementation(()=>{});
+  vi.clearAllMocks();
+  vi.spyOn(window.HTMLMediaElement.prototype,"pause").mockImplementation(()=>{});
   qurancom.chapterAudio.mockResolvedValue(file);
 });
-afterEach(()=>jest.restoreAllMocks());
+afterEach(()=>vi.restoreAllMocks());
 
 test("gapless playback crosses a verse boundary without starting another audio file",async()=>{
   const {engine,audio,status} = make();

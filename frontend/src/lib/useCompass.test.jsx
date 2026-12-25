@@ -51,7 +51,7 @@ test("an Android heading updates the turn, alignment and north crossing", () => 
 
 test("only explicitly selected device positions follow GPS and the watch is released",async () => {
   let send;
-  const gps = {watchPosition: jest.fn(fn => {send=fn;return 42;}),clearWatch:jest.fn()};
+  const gps = {watchPosition: vi.fn(fn => {send=fn;return 42;}),clearWatch:vi.fn()};
   Object.defineProperty(navigator,"geolocation",{configurable:true,value:gps});
   Object.defineProperty(navigator,"permissions",{configurable:true,value:{query:async()=>({state:"granted"})}});
   await act(async () => root.render(<Probe place={city}/>));
@@ -66,7 +66,7 @@ test("only explicitly selected device positions follow GPS and the watch is rele
 });
 
 test("iOS can grant compass access from Home after a denial", async () => {
-  const request = jest.fn().mockResolvedValueOnce("denied").mockResolvedValueOnce("granted");
+  const request = vi.fn().mockResolvedValueOnce("denied").mockResolvedValueOnce("granted");
   window.DeviceOrientationEvent.requestPermission = request;
   act(() => root.render(<Probe place={city}/>));
   expect(request).not.toHaveBeenCalled();

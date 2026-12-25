@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { Layout } from "@/components/Layout";
@@ -36,76 +36,50 @@ const UserProfile = lazy(() => import("@/pages/UserProfile"));
 const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
 
 function ServerWakeup() {
-  const toastId = useRef(null);
-  const isLocalhost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-
   useEffect(() => {
-    // On localhost the server is always running — skip the wakeup ping
-    if (isLocalhost || phonePreview) return;
+    if (phonePreview || ["localhost", "127.0.0.1"].includes(window.location.hostname)) return;
 
-    // Check if server was recently confirmed alive (within 14 minutes)
-    const lastAlive = parseInt(sessionStorage.getItem("dg_server_alive") || "0");
-    if (Date.now() - lastAlive < 14 * 60 * 1000) return; // Server was alive recently
-
-    let timer;
-    let done = false;
-
-    // Only show toast after 8 seconds (most requests finish faster)
-    timer = setTimeout(() => {
-      if (!done) {
-        toastId.current = "server-wake";
-        toast.loading(
-          "Loading content… Please wait a moment.",
-          { duration: Infinity, id: "server-wake" }
-        );
-      }
+    let cancelled = false;
+    let loading = false;
+    let retry;
+    let request;
+    const id = "server-wake";
+    const notice = setTimeout(() => {
+      loading = true;
+      toast.loading("Connecting to Safw…", { duration: Infinity, id });
     }, 8000);
 
-    // Ping /api/ to wake the server — with retry
-    const ping = (attempt = 0) => {
-      fetch(`${API}/`, { method: "GET" })
-        .then((r) => {
-          if (r.ok) {
-            done = true;
-            clearTimeout(timer);
-            sessionStorage.setItem("dg_server_alive", String(Date.now()));
-            if (toastId.current) {
-              toast.success("Connected!", { id: "server-wake", duration: 1500 });
-              toastId.current = null;
-            }
-          } else if (attempt < 2) {
-            setTimeout(() => ping(attempt + 1), 5000);
-          }
-        })
-        .catch(() => {
-          if (attempt < 2) {
-            setTimeout(() => ping(attempt + 1), 5000);
-          } else {
-            done = true;
-            clearTimeout(timer);
-            if (toastId.current) {
-              toast.error("Server is starting up. Content will load shortly.", {
-                id: "server-wake",
-                duration: 5000,
-              });
-              toastId.current = null;
-            }
-          }
-        });
+    async function connect(attempt) {
+      request = new AbortController();
+      const deadline = setTimeout(() => request.abort(), 60000);
+      try {
+        const response = await fetch(API + "/", { signal: request.signal });
+        if (!response.ok) throw new Error("API unavailable");
+        if (cancelled) return;
+        clearTimeout(notice);
+        if (loading) toast.success("Connected!", { id, duration: 1500 });
+      } catch {
+        if (cancelled) return;
+        if (attempt < 2) {
+          retry = setTimeout(() => connect(attempt + 1), 5000);
+        } else {
+          clearTimeout(notice);
+          toast.error("Couldn’t reach Safw. Please try again shortly.", { id, duration: 5000 });
+        }
+      } finally {
+        clearTimeout(deadline);
+      }
+    }
+
+    connect(0);
+    return () => {
+      cancelled = true;
+      request?.abort();
+      clearTimeout(notice);
+      clearTimeout(retry);
+      if (loading) toast.dismiss(id);
     };
-    ping();
-
-    // Keep-alive: ping every 14 minutes to prevent Render from sleeping
-    const keepAlive = setInterval(() => {
-      fetch(`${API}/`, { method: "GET" })
-        .then(() => sessionStorage.setItem("dg_server_alive", String(Date.now())))
-        .catch(() => {});
-    }, 14 * 60 * 1000);
-
-    return () => { clearTimeout(timer); clearInterval(keepAlive); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
   return null;
 }
 

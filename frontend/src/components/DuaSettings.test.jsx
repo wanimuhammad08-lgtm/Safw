@@ -3,8 +3,8 @@ import { createRoot } from "react-dom/client";
 import DuaSettings, { useDuaReading } from "./DuaSettings";
 import { DuaCard } from "./DuaCard";
 
-jest.mock("@/lib/bookmarks", () => ({
-  useBookmarks: () => ({ isBookmarked: () => false, toggle: jest.fn() }),
+vi.mock("@/lib/bookmarks", () => ({
+  useBookmarks: () => ({ isBookmarked: () => false, toggle: vi.fn() }),
 }));
 
 function Reader({ mobile = true }) {

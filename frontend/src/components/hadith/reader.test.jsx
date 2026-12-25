@@ -5,12 +5,12 @@ import Hadith from "@/pages/Hadith";
 import { hadith } from "@/lib/api";
 import { gradeLabel, href, linkTo, preferences, SETTINGS, searchParams, sourceGrades } from "./reader";
 
-jest.mock("@/lib/api", () => ({
-  hadith: { books: jest.fn(), chapters: jest.fn(), chapter: jest.fn(), detail: jest.fn() },
+vi.mock("@/lib/api", () => ({
+  hadith: { books: vi.fn(), chapters: vi.fn(), chapter: vi.fn(), detail: vi.fn() },
 }));
-jest.mock("@/lib/analytics", () => ({ trackEvent: jest.fn() }));
-jest.mock("@/lib/bookmarks", () => ({
-  useBookmarks: () => ({ isBookmarked: () => false, toggle: jest.fn() }),
+vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
+vi.mock("@/lib/bookmarks", () => ({
+  useBookmarks: () => ({ isBookmarked: () => false, toggle: vi.fn() }),
 }));
 
 const collection = {
@@ -48,7 +48,7 @@ beforeEach(() => {
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
-  jest.spyOn(window, "scrollTo").mockImplementation(() => {});
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   hadith.books.mockResolvedValue({ books: [collection] });
   hadith.chapters.mockResolvedValue({ chapters: [volume] });
   hadith.chapter.mockResolvedValue({ results: [record], total: volume.count, sections: [] });
@@ -58,8 +58,8 @@ afterEach(() => {
   act(() => root.unmount());
   host.remove();
   localStorage.clear();
-  jest.clearAllMocks();
-  jest.restoreAllMocks();
+  vi.clearAllMocks();
+  vi.restoreAllMocks();
 });
 async function mount(path) {
   await act(async () =>

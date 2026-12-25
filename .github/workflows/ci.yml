@@ -50,11 +50,12 @@ jobs:
         run: |
           cd frontend
           npm ci
-      - name: Run UI tests and audit runtime dependencies
+      - name: Run UI tests and audit all dependencies
         working-directory: frontend
         run: |
-          npm test -- --watchAll=false --runInBand
-          npm audit --omit=dev --audit-level=high
+          npm run lint
+          npm test
+          npm audit --audit-level=low
       - name: Build and check production bundle
         working-directory: frontend
         run: npm run build

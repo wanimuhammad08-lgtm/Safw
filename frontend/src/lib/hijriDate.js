@@ -62,7 +62,7 @@ export function getAutoRegionOffset(lat = null, lng = null, ignoreManual = false
             checkLng = parsedLoc.lng;
           }
         }
-      } catch {}
+      } catch { /* Ignore invalid stored coordinates. */ }
     }
 
     if (checkLat !== null && checkLng !== null && !isNaN(checkLat) && !isNaN(checkLng)) {

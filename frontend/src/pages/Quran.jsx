@@ -66,7 +66,7 @@ export default function Quran() {
         refreshLocal();
         return; // Skip network fetch — data is fresh enough
       }
-    } catch {}
+    } catch { /* Treat an unreadable cache as a miss. */ }
 
     // 2. No valid cache — fetch from backend
     quran
@@ -77,7 +77,7 @@ export default function Quran() {
         try {
           localStorage.setItem(SURAH_CACHE_KEY, JSON.stringify(d));
           localStorage.setItem(SURAH_CACHE_TS_KEY, String(Date.now()));
-        } catch {}
+        } catch { /* The list is still available in memory. */ }
       })
       .catch((e) => setError(e?.response?.data?.detail || e.message))
       .finally(() => setLoading(false));

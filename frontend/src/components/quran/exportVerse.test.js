@@ -8,7 +8,7 @@ const v={verse_key:"1:1",text_uthmani:"one",text_indopak:"two",translations:[
 const opts={script:"indopak",ids:[20],footnotes:true,reference:true};
 
 test("copy uses selected script, credits, and de-duplicated footnotes",async()=>{
-  const get=jest.fn(async()=>"<p>content</p>");
+  const get=vi.fn(async()=>"<p>content</p>");
   const notes=await loadFootnotes([v,v],[20],get,new AbortController().signal);
   expect(get).toHaveBeenCalledTimes(1);
   const result=formatVerse(v,opts,{englishName:"Chapter"},[],"",notes);
