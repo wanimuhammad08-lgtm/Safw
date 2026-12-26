@@ -1,65 +1,41 @@
-import { useEffect, useState, useCallback } from "react";
-import { deleteRemoteBookmark, upsertRemoteBookmark } from "./syncBookmarks";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { deleteRemoteBookmark, upsertRemoteBookmark, snapshot, parseBookmarks, writeLocal } from "./syncBookmarks";
 import { useAuth } from "@/context/AuthContext";
 
-
-const KEY = "deenguide:bookmarks:v1";
-
-const read = () => {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return { ayahs: [], hadiths: [], duas: [], answers: [] };
-    const parsed = JSON.parse(raw);
-    return {
-      ayahs: parsed.ayahs || [],
-      hadiths: parsed.hadiths || [],
-      duas: parsed.duas || [],
-      answers: parsed.answers || [],
-    };
-  } catch {
-    return { ayahs: [], hadiths: [], duas: [], answers: [] };
-  }
-};
-
-const write = (data) => {
-  localStorage.setItem(KEY, JSON.stringify(data));
-  window.dispatchEvent(new Event("deenguide:bookmarks-update"));
-};
+function subscribe(sync) {
+  window.addEventListener("safw:bookmarks-update", sync);
+  window.addEventListener("storage", sync);
+  return () => {
+    window.removeEventListener("safw:bookmarks-update", sync);
+    window.removeEventListener("storage", sync);
+  };
+}
 
 export const useBookmarks = () => {
-  const [data, setData] = useState(read);
   const { user } = useAuth();
-
-
-  useEffect(() => {
-    const sync = () => setData(read());
-    window.addEventListener("deenguide:bookmarks-update", sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener("deenguide:bookmarks-update", sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
+  const owner = user?.id;
+  const raw = useSyncExternalStore(subscribe, () => snapshot(owner));
+  const data = useMemo(() => parseBookmarks(raw), [raw]);
 
   const toggle = useCallback((kind, item, idKey = "id") => {
-    const current = read();
+    const current = parseBookmarks(snapshot(owner));
     const list = current[kind] || [];
     const exists = list.find((x) => String(x[idKey]) === String(item[idKey]));
     const next = {
       ...current,
       [kind]: exists ? list.filter((x) => String(x[idKey]) !== String(item[idKey])) : [...list, item],
     };
-    write(next);
+    writeLocal(owner, next);
 
     // Optimistic background sync
-    if (user) {
+    if (owner) {
       if (exists) {
-        deleteRemoteBookmark(user.id, kind, item[idKey]);
+        deleteRemoteBookmark(owner, kind, item[idKey]);
       } else {
-        upsertRemoteBookmark(user.id, kind, item[idKey], item);
+        upsertRemoteBookmark(owner, kind, item[idKey], item);
       }
     }
-  }, [user]);
+  }, [owner]);
 
 
   const isBookmarked = useCallback(
@@ -71,18 +47,18 @@ export const useBookmarks = () => {
 
 
   const remove = useCallback((kind, id, idKey = "id") => {
-    const current = read();
-    write({ ...current, [kind]: (current[kind] || []).filter((x) => String(x[idKey]) !== String(id)) });
-    
-    if (user) {
-      deleteRemoteBookmark(user.id, kind, id);
+    const current = parseBookmarks(snapshot(owner));
+    writeLocal(owner, { ...current, [kind]: (current[kind] || []).filter((x) => String(x[idKey]) !== String(id)) });
+
+    if (owner) {
+      deleteRemoteBookmark(owner, kind, id);
     }
-  }, [user]);
+  }, [owner]);
 
 
   const clearAll = useCallback(() => {
-    write({ ayahs: [], hadiths: [], duas: [], answers: [] });
-  }, []);
+    writeLocal(owner, { ayahs: [], hadiths: [], duas: [], answers: [] });
+  }, [owner]);
 
   return { data, toggle, isBookmarked, remove, clearAll };
 };

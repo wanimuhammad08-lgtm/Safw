@@ -4,7 +4,6 @@ import { User, LogOut, LogIn, Trash, Shield, Eye, EyeOff } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
-import { syncBookmarks } from "../lib/syncBookmarks";
 import { useBookmarks } from "../lib/bookmarks";
 import { supabase } from "../lib/supabase";
 
@@ -35,7 +34,7 @@ export default function UserProfile() {
 
     setIsSubmitting(true);
     try {
-      const { data, error } = await signIn(email, password);
+      const { error } = await signIn(email, password);
       setIsSubmitting(false);
 
       if (error) {
@@ -60,9 +59,6 @@ export default function UserProfile() {
       }
 
       toast.success("Welcome back!");
-      if (data?.user?.id) {
-          syncBookmarks(data.user.id);
-      }
     } catch {
       setIsSubmitting(false);
 
@@ -104,15 +100,12 @@ export default function UserProfile() {
         return;
       }
 
-      // Supabase may return user without error but with identities=[] meaning user exists
-      if (data?.user && data.user.identities && data.user.identities.length === 0) {
-        toast.error("An account with this email already exists. Please sign in instead.");
-        return;
-      }
-
-      toast.success("Account created! Check your email to verify.");
-      if (data?.user?.id) {
-          syncBookmarks(data.user.id);
+      if (data?.session) {
+        toast.success("Welcome to Safw!");
+      } else {
+        setMode("login");
+        setPassword("");
+        toast.success("Check your email to confirm registration, then sign in.");
       }
     } catch {
       setIsSubmitting(false);
@@ -122,8 +115,9 @@ export default function UserProfile() {
   };
 
   const handleLogout = async () => {
-    await signOut();
-    toast.success("Logged out successfully. Local bookmarks preserved.");
+    const error = await signOut();
+    if (error) toast.error("Sign out failed. Please try again.");
+    else toast.success("Signed out on this device.");
   };
 
   const handleClearLocalData = () => {

@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
+import { syncBookmarks } from "../lib/syncBookmarks";
+
 const AuthContext = createContext({});
 
 export const useAuth = () => useContext(AuthContext);
@@ -15,14 +17,7 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
       return;
     }
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
-
-    // Listen for auth changes
+    // Supabase sends INITIAL_SESSION followed by sign-in and sign-out events.
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         setSession(session);
@@ -35,6 +30,11 @@ export const AuthProvider = ({ children }) => {
       subscription.unsubscribe();
     };
   }, []);
+
+  const owner = user?.id;
+  useEffect(() => {
+    if (owner) syncBookmarks(owner);
+  }, [owner]);
 
   const signIn = async (email, password) => {
     try {
@@ -59,7 +59,8 @@ export const AuthProvider = ({ children }) => {
     user,
     loading,
     signOut: async () => {
-      await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) return error;
       setSession(null);
       setUser(null);
     },
@@ -68,7 +69,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider key={owner || "guest"} value={value}>
       {!loading && children}
     </AuthContext.Provider>
   );
