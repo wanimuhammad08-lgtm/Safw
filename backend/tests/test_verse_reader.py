@@ -190,3 +190,30 @@ def test_reader_indopak_binds_positions_to_verse(monkeypatch):
         assert client.get(url).json()["verses"] == {"1:1": [[1, "test"]]}
         word["position"] = 2
         assert client.get(url).status_code == 502
+
+
+def test_reader_info_and_catalog_validate_source(monkeypatch):
+    app = FastAPI()
+    app.include_router(verse_study.router)
+    info = {"chapter_id": 2, "resource_id": 1030, "source": "test", "text": "test", "private": "omit"}
+
+    async def resource(path, params):
+        if path.endswith("/resources/tafsirs"):
+            return {"tafsirs": [{"id": 169, "name": "test", "language_name": "english",
+                                  "private": "omit"}, None, {"id": 42}]}
+        assert path.endswith("chapters/2/info")
+        return {"chapter_info": info}
+
+    monkeypatch.setattr(verse_study, "fetch", resource)
+    with TestClient(app) as client:
+        assert client.get("/quran/reader-tafsirs").json() == [
+            {"id": 169, "name": "test", "language_name": "english"}]
+        url = "/quran/reader-info/2"
+        assert client.get("/quran/reader-info/115").status_code == 422
+        assert client.get(url + "?language=unknown").status_code == 422
+        assert "private" not in client.get(url).json()
+        assert client.get(url + "?language=ur").status_code == 502
+        info["resource_id"] = 1051
+        assert client.get(url + "?language=ur").json()["language"] == "ur"
+        info["chapter_id"] = 1
+        assert client.get(url + "?language=ur").status_code == 502

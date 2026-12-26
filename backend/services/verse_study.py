@@ -312,6 +312,35 @@ async def reader_footnote(note_id: int):
     return {"text": value}
 
 
+@router.get("/reader-tafsirs")
+async def reader_tafsirs():
+    data = await fetch(CONTENT + "resources/tafsirs", {"language": "en"})
+    editions = data.get("tafsirs")
+    if not isinstance(editions, list):
+        raise provider_error()
+    return [{k: item[k] for k in ("id", "name", "language_name")}
+            for item in editions if isinstance(item, dict)
+            and isinstance(item.get("id"), int) and 1 <= item["id"] <= 99999
+            and all(isinstance(item.get(k), str) and item[k].strip()
+                    for k in ("name", "language_name"))]
+
+
+@router.get("/reader-info/{surah}")
+async def reader_info(surah: int, language: Literal["en", "ar", "ur"] = "en"):
+    verse_key(surah, 1)
+    data = await fetch(f"{CONTENT}chapters/{surah}/info", {"language": language})
+    item = data.get("chapter_info")
+    # The provider may silently fall back to English for an unavailable locale.
+    resources = {"en": 1030, "ar": 1028, "ur": 1051}
+    if (not isinstance(item, dict) or item.get("chapter_id") != surah
+            or item.get("resource_id") != resources[language]
+            or not all(isinstance(item.get(k), str) and item[k].strip()
+                       for k in ("source", "text"))):
+        raise provider_error()
+    return {"chapter_id": surah, "language": language, "resource_id": item["resource_id"],
+            "source": item["source"], "text": item["text"], "provider": "quran-foundation"}
+
+
 @router.get("/reader-tafsir/{edition}/{surah}/{ayah}")
 async def reader_tafsir(edition: int, surah: int, ayah: int):
     key = verse_key(surah, ayah)
