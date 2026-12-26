@@ -47,7 +47,7 @@ export const AuthProvider = ({ children }) => {
 
   const signUp = async (email, password) => {
     try {
-      const result = await supabase.auth.signUp({ email, password });
+      const result = await supabase.auth.signUp({ email: email.trim(), password });
       return result;
     } catch (err) {
       return { data: null, error: { message: "Network error. Please check your connection.", status: 0 } };

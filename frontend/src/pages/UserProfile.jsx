@@ -1,6 +1,6 @@
 import ToolPage from "@/components/ToolPage";
 import { useState, useEffect } from "react";
-import { User, LogOut, LogIn, Trash, Shield, Eye, EyeOff } from "lucide-react";
+import { User, LogOut, LogIn, Trash, Shield, Eye, EyeOff, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
@@ -15,6 +15,7 @@ export default function UserProfile() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [emailNotice, setEmailNotice] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -26,6 +27,32 @@ export default function UserProfile() {
       });
     }
   }, [user]);
+
+  const sendEmailLink = async (event) => {
+    const input = event.currentTarget.form.elements.email;
+    if (!input.reportValidity() || isSubmitting) return;
+    setEmailNotice("");
+    setIsSubmitting(true);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: { shouldCreateUser: mode === "register" },
+      });
+      if (error) {
+        if (error.status === 429) setEmailNotice("Too many email requests. Please wait before trying again.");
+        else setEmailNotice("We couldn’t send the link. Check your email address or try again later.");
+        return;
+      }
+      setPassword("");
+      setEmailNotice(mode === "register"
+        ? "Check your inbox. Open the Safw email link to confirm your account and sign in."
+        : "If this account is registered, check your inbox for a sign-in link.");
+    } catch {
+      setEmailNotice("Couldn’t connect. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -70,7 +97,7 @@ export default function UserProfile() {
     e.preventDefault();
     if (!email || !password) { toast.error("Please fill in all fields"); return; }
     if (!email.includes("@")) { toast.error("Please enter a valid email address"); return; }
-    if (password.length < 6) { toast.error("Password must be at least 6 characters"); return; }
+    if (password.length < 10) { toast.error("Choose a password of at least 10 characters"); return; }
 
     setIsSubmitting(true);
     try {
@@ -87,7 +114,7 @@ export default function UserProfile() {
         } else if (msg.includes("invalid email") || msg.includes("unable to validate")) {
           toast.error("Please enter a valid email address.");
         } else if (msg.includes("password") && (msg.includes("weak") || msg.includes("short"))) {
-          toast.error("Password is too weak. Use at least 6 characters.");
+          toast.error("Password is too weak. Use at least 10 characters.");
         } else if (msg.includes("signup_disabled") || msg.includes("signups not allowed")) {
           toast.error("Registration is currently disabled. Please try again later.");
         } else if (status === 429 || msg.includes("rate limit")) {
@@ -105,7 +132,7 @@ export default function UserProfile() {
       } else {
         setMode("login");
         setPassword("");
-        toast.success("Check your email to confirm registration, then sign in.");
+        setEmailNotice("Check your email to confirm registration, then sign in.");
       }
     } catch {
       setIsSubmitting(false);
@@ -185,13 +212,13 @@ export default function UserProfile() {
         {/* Toggle */}
         <div className="tool-switch">
           <button
-            onClick={() => setMode("login")}
+            disabled={isSubmitting} onClick={() => {setEmailNotice(""); setPassword(""); setMode("login");}}
             aria-pressed={mode === "login"}
           >
             Sign In
           </button>
           <button
-            onClick={() => setMode("register")}
+            disabled={isSubmitting} onClick={() => {setEmailNotice(""); setPassword(""); setMode("register");}}
             aria-pressed={mode === "register"}
           >
             Register
@@ -205,7 +232,7 @@ export default function UserProfile() {
             <input
               type="email" required id="email" autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              disabled={isSubmitting} onChange={(e) => {setEmail(e.target.value); setEmailNotice("");}}
               placeholder="your@email.com"
               className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
@@ -217,7 +244,7 @@ export default function UserProfile() {
                 id="password" required autoComplete={mode==="login"?"current-password":"new-password"} type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder={mode === "login" ? "••••••••" : "At least 10 characters"}
                 className="w-full rounded-xl border border-border bg-background px-4 py-3 pr-10 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
               <button
@@ -237,6 +264,12 @@ export default function UserProfile() {
             <LogIn className="mr-2 inline h-4 w-4" />
             {isSubmitting ? "Please wait..." : (mode === "login" ? "Sign In" : "Create Account")}
           </button>
+          <button type="button" onClick={sendEmailLink} disabled={isSubmitting}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-border py-3 text-sm font-semibold text-primary hover:bg-accent disabled:opacity-60">
+            <Mail size={17} />
+            {mode === "register" ? "Register with email link" : "Sign in with email link"}
+          </button>
+          {emailNotice && <p role="status" className="rounded-xl bg-accent p-3 text-sm">{emailNotice}</p>}
         </form>
       </div>
     </ToolPage>
