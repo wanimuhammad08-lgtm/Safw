@@ -310,3 +310,48 @@ async def reader_footnote(note_id: int):
     if not isinstance(value, str):
         raise provider_error()
     return {"text": value}
+
+
+@router.get("/reader-tafsir/{edition}/{surah}/{ayah}")
+async def reader_tafsir(edition: int, surah: int, ayah: int):
+    key = verse_key(surah, ayah)
+    if not 1 <= edition <= 99999:
+        raise HTTPException(422, "Invalid tafsir edition")
+    data = await fetch(f"{CONTENT}tafsirs/{edition}/by_ayah/{key}", {})
+    item = data.get("tafsir")
+    if not isinstance(item, dict) or item.get("resource_id") != edition:
+        raise provider_error()
+    refs = item.get("verses")
+    if (not isinstance(refs, dict) or key not in refs
+            or not all(k.startswith(f"{surah}:") for k in refs)
+            or not isinstance(item.get("text"), str) or not item["text"].strip()
+            or not isinstance(item.get("resource_name"), str)):
+        raise provider_error()
+    return {"resource_id": edition, "resource_name": item["resource_name"],
+            "verses": list(refs), "text": item["text"], "source": "quran-foundation"}
+
+
+@router.get("/reader-indopak/{surah}")
+async def reader_indopak(surah: int, page: int = Query(1, ge=1, le=6)):
+    verse_key(surah, (page - 1) * 50 + 1)
+    data = await fetch(CONTENT + "verses/by_chapter/" + str(surah), {
+        "words": "true", "word_fields": "text_indopak_nastaleeq",
+        "mushaf": 7, "page": page, "per_page": 50,
+    })
+    result = {}
+    try:
+        for i, verse in enumerate(data["verses"], start=(page - 1) * 50 + 1):
+            key = verse_key(surah, i)
+            if key != verse["verse_key"]:
+                raise provider_error()
+            words = []
+            for pos, word in enumerate(verse["words"], start=1):
+                glyph = word["text_indopak_nastaleeq"]
+                if (pos != word["position"] or not isinstance(glyph, str)
+                        or not glyph.strip() or not isinstance(word["id"], int)):
+                    raise provider_error()
+                words.append([word["id"], glyph])
+            result[key] = words
+    except (KeyError, TypeError, AttributeError):
+        raise provider_error() from None
+    return {"source": "quran-foundation", "verses": result}

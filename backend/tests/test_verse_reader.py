@@ -148,3 +148,45 @@ def test_catalog_supplement(monkeypatch):
         assert client.get(path+"/1?ids=1120&ayah=2").json()["verses"] == {"1:2": [{"resource_id": 1120, "text": "test"}]}
         assert client.get(path+"/1?ids=abc").status_code == 422
         assert client.get(path+"/1?ids=1120&ayah=8").status_code == 422
+
+
+def test_reader_tafsir_verifies_edition_and_ayah_group(monkeypatch):
+    app = FastAPI()
+    app.include_router(verse_study.router)
+    item = {"resource_id": 169, "resource_name": "test", "text": "test",
+            "verses": {"105:1": {}, "105:2": {}}, "private": "excluded"}
+
+    async def resource(path, params):
+        assert path.endswith("/tafsirs/169/by_ayah/105:2")
+        return {"tafsir": item}
+
+    monkeypatch.setattr(verse_study, "fetch", resource)
+    path = "/quran/reader-tafsir/169/105/"
+    with TestClient(app) as client:
+        assert client.get(path + "6").status_code == 422
+        result = client.get(path + "2").json()
+        assert result["verses"] == ["105:1", "105:2"] and "private" not in result
+        item["resource_id"] = 1
+        assert client.get(path + "2").status_code == 502
+        item["resource_id"] = 169
+        for refs in ({"104:9": {}, "105:2": {}}, {"105:1": {}}):
+            item["verses"] = refs
+            assert client.get(path + "2").status_code == 502
+
+
+def test_reader_indopak_binds_positions_to_verse(monkeypatch):
+    app = FastAPI()
+    app.include_router(verse_study.router)
+    word = {"position": 1, "id": 1, "text_indopak_nastaleeq": "test"}
+
+    async def resource(path, params):
+        assert params["word_fields"] == "text_indopak_nastaleeq"
+        return {"verses": [{"verse_key": "1:1", "words": [word]}]}
+
+    monkeypatch.setattr(verse_study, "fetch", resource)
+    with TestClient(app) as client:
+        url = "/quran/reader-indopak/1"
+        assert client.get(url + "?page=2").status_code == 422
+        assert client.get(url).json()["verses"] == {"1:1": [[1, "test"]]}
+        word["position"] = 2
+        assert client.get(url).status_code == 502
