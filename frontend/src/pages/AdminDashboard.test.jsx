@@ -45,7 +45,7 @@ test("role revocation clears previous counts when refreshed",async () => {
   expect(supabase.rpc).toHaveBeenCalledWith("safw_admin_summary");
   expect(host.textContent).toContain("Verified accounts");
   await act(async () => [...host.querySelectorAll("button")].find(b=>b.textContent==="Sign-ups").click());
-  expect(host.textContent).toContain("1 confirmed sign-ups");
+  expect(host.textContent).toContain("1 confirmed sign-up");
   await act(async () => host.querySelector('[aria-label="Refresh analytics"]').click());
   expect(host.textContent).toBe("Profile");
 });

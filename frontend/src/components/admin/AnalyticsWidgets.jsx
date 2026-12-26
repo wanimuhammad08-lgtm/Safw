@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const count = n => n.toLocaleString("en-US");
 const date = iso => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", {
@@ -40,21 +41,27 @@ export function ActivityChart({days, hours}) {
     value: metric === "signups" ? row.signups : row.events,
   }));
   const peak = Math.max(1,...points.map(p=>p.value));
-  const at = selected ?? (isHourly ? points.findIndex(p=>p.value===peak) : points.length-1);
+  const at = selected ?? (isHourly ? Math.max(0,points.findIndex(p=>p.value===peak)) : points.length-1);
   const current = points[at] ?? points[0];
-  const unit = metric === "signups" ? "confirmed sign-ups" : "events";
+  const unit = value => (metric === "signups" ? "confirmed sign-up" : "event") + (value === 1 ? "" : "s");
   return <section className="tool-card">
     <div className="tool-switch">
       {[["events","Activity"],["signups","Sign-ups"],["hours","Hours"]].map(([id,name]) =>
         <button key={id} aria-pressed={metric===id} onClick={()=>{setMetric(id);setSelected(null);}}>{name}</button>)}
     </div>
-    <p className="mb-4 text-sm" aria-live="polite">
-      <strong>{current.label}</strong> · {count(current.value)} {unit}
-    </p>
+    <div className="mb-4 flex items-center justify-between gap-1">
+      <button className="tool-icon disabled:opacity-40" aria-label={isHourly ? "Previous hour" : "Previous day"}
+        disabled={at===0} onClick={()=>setSelected(at-1)}><ChevronLeft size={18}/></button>
+      <p className="text-center text-sm" aria-live="polite">
+        <strong>{current.label}</strong> · {count(current.value)} {unit(current.value)}
+      </p>
+      <button className="tool-icon disabled:opacity-40" aria-label={isHourly ? "Next hour" : "Next day"}
+        disabled={at===points.length-1} onClick={()=>setSelected(at+1)}><ChevronRight size={18}/></button>
+    </div>
     <div className="flex h-36 items-end gap-1">
       {points.map((point,i) => <button key={point.label} type="button"
         className="flex h-full min-w-0 flex-1 items-end rounded-t-md focus-visible:outline-primary"
-        aria-label={point.label+" · "+count(point.value)+" "+unit}
+        aria-label={point.label+" · "+count(point.value)+" "+unit(point.value)}
         aria-pressed={current===point} onClick={()=>setSelected(i)} onFocus={()=>setSelected(i)}>
         <span aria-hidden className={"block w-full rounded-t-md "+(current===point?"bg-primary":"bg-primary/40")}
           style={{height:point.value ? Math.max(5,100*point.value/peak)+"%" : "2px"}} />

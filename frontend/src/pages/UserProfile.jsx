@@ -23,7 +23,7 @@ export default function UserProfile() {
   useEffect(() => {
     if (user) {
       supabase.from('profiles').select('role').eq('id', user.id).single().then(({ data }) => {
-        if (data?.role === 'admin') setIsAdmin(true);
+        setIsAdmin(data?.role === 'admin');
       });
     }
   }, [user]);
@@ -59,6 +59,7 @@ export default function UserProfile() {
     if (!email || !password) { toast.error("Please fill in all fields"); return; }
     if (!email.includes("@")) { toast.error("Please enter a valid email address"); return; }
 
+    setEmailNotice("");
     setIsSubmitting(true);
     try {
       const { error } = await signIn(email, password);
@@ -99,6 +100,7 @@ export default function UserProfile() {
     if (!email.includes("@")) { toast.error("Please enter a valid email address"); return; }
     if (password.length < 10) { toast.error("Choose a password of at least 10 characters"); return; }
 
+    setEmailNotice("");
     setIsSubmitting(true);
     try {
       const { data, error } = await signUp(email, password);
@@ -124,7 +126,7 @@ export default function UserProfile() {
         } else if (msg.includes("network") || msg.includes("fetch") || msg.includes("body stream")) {
           toast.error("Network error. Please check your connection and try again.");
         } else {
-          toast.error(error.message || "Registration failed. Please try again.");
+          toast.error("Registration failed. Please try again.");
         }
         return;
       }
