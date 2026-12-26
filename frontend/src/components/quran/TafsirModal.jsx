@@ -23,7 +23,8 @@ function Article({html,size}) {
 export default function TafsirModal({ panel, prefs, save, verses, tafsirs, editions, chapter, open }) {
   const { kind, n, id, edition } = panel;
   const v = verses[n-1];
-  const [result, set] = useState(null);
+  const [response, set] = useState(null);
+  const result = response?.edition === prefs.tafsir ? response.value : null;
   const [size, resize] = useState(prefs.translationSize);
   const [attempt,retry]=useState(0);
   const first=verses[0],last=verses.at(-1);
@@ -35,10 +36,10 @@ export default function TafsirModal({ panel, prefs, save, verses, tafsirs, editi
     let mounted = true;
     set(null);
     const request = tafsir ? qurancom.tafsir(prefs.tafsir,v.verse_key)
-      : kind === "info" ? qurancom.chapterInfo(chapter.number) : qurancom.footnote(id).then(text=>({text}));
-    request.then(value=>{ if (mounted) set(value || {}); }).catch(()=>{if (mounted) set({});});
+      : kind === "info" ? qurancom.chapterInfo(chapter.number) : qurancom.footnote(id,panel.source).then(text=>({text}));
+    request.then(value=>{ if (mounted) set({edition:prefs.tafsir,value:value || {}}); }).catch(()=>{if (mounted) set({edition:prefs.tafsir,value:{}});});
     return ()=>{mounted=false;};
-  },[kind,id,chapter.number,tafsir,prefs.tafsir,v.verse_key,attempt]);
+  },[kind,id,panel.source,chapter.number,tafsir,prefs.tafsir,v.verse_key,attempt]);
   return <>
     {tafsir && <select aria-label="Tafsir edition" value={prefs.tafsir} onChange={e=>save({...prefs,tafsir:+e.target.value})}>
       {tafsirs.map(t=><option key={t.id} value={t.id}>{t.name + " · " + t.language_name}</option>)}
@@ -57,13 +58,14 @@ export default function TafsirModal({ panel, prefs, save, verses, tafsirs, editi
         <dl className="qr-facts">{Object.entries(facts).map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
       </>}
       {tafsir && <>
+        {result?.verses?.length>1 && <small>Commentary on {result.verses[0]}–{result.verses.at(-1)}</small>}
         <div dir="rtl" lang="ar" className="qr-quote">{v.text_uthmani}</div>
         {v.translations.map(t=><div key={t.resource_id}><p dir="auto">{plain(t.text)}</p><small>{credit(editions,t.resource_id)}</small></div>)}
       </>}
       {!result ? <Loader2 aria-label="Loading text" className="animate-spin"/> :
         result.text || result.short_text ? <Article html={result.text || result.short_text} size={size}/> :
         <div role="status"><p>This resource is currently unavailable.</p><button className="qr-primary" onClick={()=>retry(a=>a+1)}>Retry</button></div>}
-      <small>Quran {kind==="info"?chapter.number:v.verse_key} · Quran Foundation · Content API v4</small>
+      <small>Quran {kind==="info"?chapter.number:v.verse_key} · Quran Foundation</small>
     </div>
     {tafsir && <div className="qr-flex qr-bottom">
       <button disabled={n===1} onClick={()=>open(kind,n-1)}><ChevronLeft/>Previous</button>

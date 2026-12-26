@@ -17,6 +17,7 @@ function reading(values, type = "deviceorientation") {
 }
 beforeEach(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
+  localStorage.removeItem("safw:compass");
   root = createRoot(document.createElement("div"));
   window.DeviceOrientationEvent = class {};
 });
@@ -65,6 +66,17 @@ test("only explicitly selected device positions follow GPS and the watch is rele
   expect(state.bearing).toEqual(original);
 });
 
+test("a remembered compass tries listening without another permission request",()=>{
+  localStorage.setItem("safw:compass","on");
+  window.DeviceOrientationEvent.requestPermission=vi.fn();
+  act(()=>root.render(<Probe place={city}/>));
+  expect(state.action).toBeNull();
+  expect(state.live).toBe(false);
+  reading({webkitCompassHeading:180,webkitCompassAccuracy:5});
+  expect(state.live).toBe(true);
+  expect(window.DeviceOrientationEvent.requestPermission).not.toHaveBeenCalled();
+});
+
 test("iOS can grant compass access from Home after a denial", async () => {
   const request = vi.fn().mockResolvedValueOnce("denied").mockResolvedValueOnce("granted");
   window.DeviceOrientationEvent.requestPermission = request;
@@ -75,6 +87,7 @@ test("iOS can grant compass access from Home after a denial", async () => {
   expect(state.action).toBe("Retry compass");
   await act(async () => state.enableCompass());
   expect(request).toHaveBeenCalledWith(true);
+  expect(localStorage.getItem("safw:compass")).toBe("on");
   reading({webkitCompassHeading:289,webkitCompassAccuracy:5});
   expect(state.instruction).toBe("Facing Qibla");
   reading({webkitCompassHeading:295,webkitCompassAccuracy:-1});

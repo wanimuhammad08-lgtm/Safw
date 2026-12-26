@@ -11,6 +11,7 @@ import { AdvancedCopy, ShareVerse } from "./ShareVerse";
 import { Places, Compare, QuranSearch } from "./ReaderLibrary";
 import VerseStudy from "./VerseStudy";
 import VerseNote from "./VerseNote";
+import WordDialog from "./WordDialog";
 import TafsirModal from "./TafsirModal";
 
 const titles = { Arabic:"Reading settings", Translation:"Reading settings", Words:"Reading settings", Audio:"Reading settings",
@@ -175,6 +176,7 @@ function VerseTools({ single, panel, open, prefs, save, verses, editions, chapte
 export default function ReaderPanels(props) {
   const { panel, close, chapter } = props;
   const { kind,n } = panel;
+  if (kind==="inspect") return <WordDialog key={n} {...props}/>;
   const settings = ["Arabic","Translation","Words","Audio"].includes(kind);
   const study=["reflections","lessons","related","study","answers","hadith","qiraat"].includes(kind);
   const Body = kind==="share" ? ShareVerse : kind==="places" ? Places : kind==="compare" ? Compare : study ? VerseStudy : kind==="note" ? VerseNote : settings ? SettingsSidebar : ["tafsir","info","footnote"].includes(kind) ? TafsirModal :

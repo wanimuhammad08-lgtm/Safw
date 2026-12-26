@@ -6,7 +6,7 @@ import {
   Search, ChevronDown, BookOpen,
   Layers, Calendar, Star, Bookmark, BookmarkCheck
 } from "lucide-react";
-import { quran } from "@/lib/api";
+import { qurancom } from "@/lib/qurancom";
 import { useBookmarks } from "@/lib/bookmarks";
 
 const TABS = [
@@ -19,22 +19,6 @@ const TABS = [
 const LAST_SEEN_KEY = "deenguide:last-seen-surah";
 
 const FAV_KEY = "deenguide:fav-surahs";
-
-// Standard Egyptian Chronological Order (Surah number to Revelation Order)
-const REVELATION_ORDER = {
-  1:5, 2:87, 3:89, 4:92, 5:112, 6:55, 7:39, 8:88, 9:113, 10:51,
-  11:52, 12:53, 13:96, 14:72, 15:54, 16:70, 17:50, 18:69, 19:44, 20:45,
-  21:73, 22:103, 23:74, 24:102, 25:42, 26:47, 27:48, 28:49, 29:85, 30:84,
-  31:57, 32:75, 33:90, 34:58, 35:43, 36:41, 37:56, 38:38, 39:59, 40:60,
-  41:61, 42:62, 43:63, 44:64, 45:65, 46:66, 47:95, 48:111, 49:106, 50:34,
-  51:67, 52:76, 53:23, 54:37, 55:97, 56:46, 57:94, 58:105, 59:101, 60:91,
-  61:109, 62:110, 63:104, 64:108, 65:99, 66:107, 67:77, 68:2, 69:78, 70:79,
-  71:71, 72:40, 73:3, 74:4, 75:31, 76:98, 77:33, 78:80, 79:81, 80:24,
-  81:7, 82:82, 83:86, 84:83, 85:27, 86:36, 87:8, 88:68, 89:10, 90:35,
-  91:26, 92:9, 93:11, 94:12, 95:28, 96:1, 97:25, 98:100, 99:93, 100:14,
-  101:30, 102:16, 103:13, 104:32, 105:19, 106:29, 107:17, 108:15, 109:18, 110:114,
-  111:6, 112:22, 113:20, 114:21
-};
 
 export default function Quran() {
   const [list, setList] = useState([]);
@@ -51,8 +35,8 @@ export default function Quran() {
 
   useBookmarks();
 
-  const SURAH_CACHE_KEY = "dg_surah_list_v2";
-  const SURAH_CACHE_TS_KEY = "dg_surah_list_ts";
+  const SURAH_CACHE_KEY = "safw_chapters_v3";
+  const SURAH_CACHE_TS_KEY = "safw_chapters_ts_v3";
   const CACHE_TTL = 86400000; // 24 hours in ms
 
   useEffect(() => {
@@ -68,9 +52,8 @@ export default function Quran() {
       }
     } catch { /* Treat an unreadable cache as a miss. */ }
 
-    // 2. No valid cache — fetch from backend
-    quran
-      .surahs()
+    // 2. Use the same metadata source as the reader
+    qurancom.chapters()
       .then((d) => {
         setList(d);
         // Save to localStorage for next visit
@@ -131,11 +114,7 @@ export default function Quran() {
     }
 
     if (tab === "revelation") {
-      base.sort((a, b) => {
-        const revA = REVELATION_ORDER[a.number] || 999;
-        const revB = REVELATION_ORDER[b.number] || 999;
-        return revA - revB;
-      });
+      base.sort((a, b) => a.revelationOrder - b.revelationOrder);
     } else {
       base.sort((a, b) => a.number - b.number);
     }
@@ -196,9 +175,11 @@ export default function Quran() {
 
       {/* Revelation Order Info */}
       {tab === "revelation" && (
-        <div className="mb-6 rounded-lg border border-[#2ca4ab]/20 bg-[#2ca4ab]/5 p-4 text-[13px] leading-relaxed text-foreground/80">
-          This view shows the chronological order of Surahs in the Quran based on when they were revealed to the Prophet Muhammad ﷺ. The chronology is a subject of scholarly opinion and some Surahs were revealed in parts at different times. The ordering here is based on the work of Tanzil.net. [Note: the compiled Mushaf order from al-Fatiha to al-Nas is a matter of consensus.]
-        </div>
+        <aside className="mb-5 rounded-xl bg-[#e8f3f5] px-4 py-3 text-sm leading-relaxed text-[#204c55]">
+          <strong>About this order</strong>
+          <p>This list follows the revelation order reported by Quran.com. Scholars differ on the chronology,
+            and parts of a surah may have been revealed at different times. The numbers here are the usual Mushaf numbers.</p>
+        </aside>
       )}
 
       {loading ? (

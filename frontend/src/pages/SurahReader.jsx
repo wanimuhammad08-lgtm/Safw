@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { BookOpen, List, BookMarked, Pin, ArrowLeft, ArrowRight, ChevronDown, Info, Languages, Loader2, Pause, Play, Settings2, Search, NotebookPen } from "lucide-react";
+import { BookOpen, List, BookMarked, Pin, ArrowLeft, ArrowRight, ChevronDown, PanelLeftOpen, Info, Languages, Loader2, Pause, Play, Settings2, Search, NotebookPen } from "lucide-react";
 import { toast } from "sonner";
 import { quran } from "../lib/api";
 import { qurancom } from "../lib/qurancom";
@@ -13,6 +13,7 @@ import { useVerseNotes } from "../components/quran/useVerseNotes";
 import Player from "../components/quran/Player";
 import "../components/quran/reader.css";
 
+const ReaderRail = lazy(()=>import("../components/quran/ReaderRail"));
 const ReaderPanels = lazy(()=>import("../components/quran/ReaderPanels"));
 
 const empty = [];
@@ -49,9 +50,18 @@ function useChapter(number, prefs) {
   return {chapter, verses, error, busy, retry:()=>retry(a=>a+1)};
 }
 
+// Share small public catalogs across chapter switches, never notes or user data.
+const catalogs = new Map();
 function useCatalog(fetch) {
-  const [list, set] = useState(empty);
-  useEffect(()=>{let live = true;fetch().then(items=>{if(live)set(items);}).catch(()=>{});return ()=>{live=false;};},[fetch]);
+  const [list, set] = useState(()=>catalogs.get(fetch) || empty);
+  useEffect(()=>{
+    let live = true;
+    if (!catalogs.has(fetch)) fetch().then(items=>{
+      if (items?.length) catalogs.set(fetch,items);
+      if (live) set(items || empty);
+    }).catch(()=>{});
+    return ()=>{live=false;};
+  },[fetch]);
   return list;
 }
 
@@ -81,6 +91,15 @@ function Reader({number}) {
   }
   const [status,setStatus] = useState({});
   useEffect(()=>{if(error) setStatus({});},[error]);
+  const [rail,setRail] = useState(()=>{
+    try { return localStorage.getItem("safw:quran:rail")!=="closed"; }
+    catch { return true; }
+  });
+  function toggleRail() {
+    setRail(!rail);
+    try { localStorage.setItem("safw:quran:rail",rail?"closed":"open"); }
+    catch { /* The current tab still works. */ }
+  }
   const [compact,compactBar]=useState(false);
   const [position, remember] = useState(1);
   const current = single || position;
@@ -146,6 +165,7 @@ function Reader({number}) {
   },[open,current,panel,status.active]);
 
   const ready = verses.length>0 && !error;
+  useEffect(()=>{ if (ready) trackEvent("quran_surah_opened"); },[ready,number]);
   useEffect(()=>{
     const n=location.state?.note;
     if (ready && Number.isInteger(n) && verses[n-1]) {
@@ -174,7 +194,7 @@ function Reader({number}) {
 
   useEffect(()=>{
     if (!chapter || error) return;
-    trackEvent("quran_surah_opened");
+
     const rows = area.current.getElementsByClassName("qr-anchor");
     let frame, previous, lastCompact;
     function measure() {
@@ -216,12 +236,12 @@ function Reader({number}) {
   },[chapter,number,prefs.mode,error,target,single]);
 
   function save(next) {
-    if (prefs.mode!==next.mode || prefs.script!==next.script || prefs.size!==next.size ||
+    if (prefs.mode!==next.mode || prefs.script!==next.script || prefs.size!==next.size || prefs.translationSize!==next.translationSize || prefs.layout!==next.layout ||
         prefs.font!==next.font || prefs.mushafLines!==next.mushafLines || prefs.meaning!==next.meaning || prefs.latin!==next.latin ||
         prefs.language!==next.language || prefs.translations.join()!==next.translations.join()) {
       const linked = area.current.querySelector('[data-ayah-row="'+target+'"]')?.getBoundingClientRect();
       const atLink = linked && Math.abs(linked.top - ((bar.current?.parentElement.offsetHeight || 80)+12)) < 23;
-      pending.current = status.playing ? status.verse : atLink ? target : current;
+      pending.current = status.playing ? status.verse : panel?.n || (atLink ? target : current);
     }
     setPrefs(next);
     try {localStorage.setItem(prefKey,JSON.stringify(next));}
@@ -269,21 +289,26 @@ function Reader({number}) {
     const verse=verses[n-1];
     if (word) {
       if (prefs.pronounce && src) player.current.sample(src);
+      open("inspect",n,{word:Number(word)});
     } else if (action==="play") {
       if (status.verse===n && status.active) player.current.toggle();
       else play(n);
     } else if (action==="bookmark") bookmark(verse);
     else if (action==="copy") copy([verse]);
     else if (action==="share") open("share",n);
-    else if (action) open(action,n,{id,edition:Number(edition)});
+    else if (action) open(action,n,{id,edition:Number(edition),source:button.dataset.source});
   }
   const here = verses[current-1] || verses[0];
-  if (!chapter || error) return <div className="qr-wait">
+  const navigatorRail = rail && <Suspense fallback={<div/>}>
+    <ReaderRail {...{chapters,verses,go}} chapter={chapter || {number}} here={here || {}} collapse={toggleRail}/>
+  </Suspense>;
+  const readerClass = "qr qr-reader"+(rail?" with-rail":"");
+  if (!chapter || error) return <div className={readerClass}>{navigatorRail}<div className="qr-wait">
     <Link to="/quran">← Quran</Link>
     {error ? <><p>Could not load the complete surah from Quran.com.</p><button onClick={retry}>Try again</button>
       <button onClick={()=>{save({...prefs,translations:[20],language:"en"});retry();}}>Use English defaults</button></> :
       <span role="status"><Loader2 className="animate-spin"/>Loading surah…</span>}
-  </div>;
+  </div></div>;
   async function pageBy(delta) {
     const page = here.page_number + delta;
     const first = verses.find(v=>v.page_number === page);
@@ -293,8 +318,10 @@ function Reader({number}) {
       go(...start.verse_key.split(":").map(Number));
     } catch {toast.error("Could not load this page");}
   }
-  const controls = {single,panel,chapter,chapters,verses,prefs,save,open,close,reciters,editions,tafsirs,go,play,player,notes,noteStore,saved,bookmark,copy,share,pinned,pin};
-  return <div className="qr qr-reader" style={{"--translation-size":prefs.translationSize+"px"}}>
+  const controls = {single,action,status,panel,chapter,chapters,verses,prefs,save,open,close,reciters,editions,tafsirs,go,play,player,notes,noteStore,saved,bookmark,copy,share,pinned,pin};
+  return <div className={readerClass} style={{"--translation-size":prefs.translationSize+"px"}}>
+    {navigatorRail}
+    <div className="qr-content">
     <div className={"qr-bar"+(compact?" compact":"")}>
       <div className="qr-place">
         <button aria-label="Reading bookmarks" title="Reading bookmarks" onClick={()=>open("places",current)}><BookMarked/></button>
@@ -307,6 +334,7 @@ function Reader({number}) {
         <button onClick={()=>open("navigate",current,{tab:"Hizb"})}>Hizb {here.hizb_number}</button>
       </div>
       <div className="qr-location">
+        {!rail && <button className="qr-expand-rail" aria-label="Open Quran navigator" onClick={toggleRail}><PanelLeftOpen/></button>}
         <Link aria-label="All surahs" to="/quran"><ArrowLeft/></Link>
         <button className="qr-chapter" onClick={()=>open("navigate",current)}><span>{number}. {chapter.englishName}</span><ChevronDown/></button>
       </div>
@@ -365,6 +393,7 @@ function Reader({number}) {
       {number<114 && <Link to={"/quran/"+(number+1)}>Next surah<ArrowRight/></Link>}
     </div>
 
+    </div>
     <Player single={single} onNext={()=>{if(number<114)navigate("/quran/"+(number+1),{state:{autoplay:true}});}} ref={player} area={area} status={setStatus} name={chapter.englishName} {...{prefs,verses,number,open,reciters,editions,tafsirs}}/>
     {panel && <Suspense fallback={<div className="qr-overlay" role="status">Loading…</div>}><ReaderPanels {...controls}/></Suspense>}
   </div>;

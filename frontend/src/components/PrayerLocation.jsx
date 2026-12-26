@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { LocateFixed, MapPin, Search } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { toast } from "sonner";
 import { scheduleAt } from "@/lib/prayerSchedule";
 
 const cities = [
@@ -25,7 +26,7 @@ function savedLocation() {
   try {
     const value = JSON.parse(localStorage.getItem("dg_location"));
     if (!validPlace(value)) return null;
-    const name = localStorage.getItem("dg_location_name") || "My location";
+    const name = value.name || localStorage.getItem("dg_location_name") || "My location";
     return {...cities.find(c => c.name === name), ...value, name};
   } catch { return null; }
 }
@@ -33,10 +34,31 @@ function savedLocation() {
 export function usePlace() {
   const [place, setPlace] = useState(savedLocation);
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    function sync(event) {
+      if (event.type === "storage" && event.key && event.key !== "dg_location") return;
+      const next = savedLocation();
+      setPlace(prev => JSON.stringify(prev) === JSON.stringify(next) ? prev : next);
+    }
+    window.addEventListener("storage", sync);
+    window.addEventListener("pageshow", sync);
+    window.addEventListener("safw-place", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("pageshow", sync);
+      window.removeEventListener("safw-place", sync);
+    };
+  }, []);
   function select(value) {
-    localStorage.setItem("dg_location", JSON.stringify(value));
-    localStorage.setItem("dg_location_name", value.name);
-    localStorage.setItem("dg_country_code", value.country || "");
+    if (!validPlace(value)) return;
+    try {
+      localStorage.setItem("dg_location", JSON.stringify(value));
+      localStorage.setItem("dg_location_name", value.name);
+      localStorage.setItem("dg_country_code", value.country || "");
+      window.dispatchEvent(new Event("safw-place"));
+    } catch {
+      toast.info("Location is temporary. Allow site storage to remember it.");
+    }
     setPlace(value);
     setOpen(false);
   }

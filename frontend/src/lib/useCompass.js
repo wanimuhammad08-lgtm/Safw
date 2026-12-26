@@ -19,8 +19,20 @@ export function readHeading(event, rotation = 0) {
   return (heading + rotation + 360) % 360;
 }
 
-// Reuse an explicit grant across routes, but never assume it survives a page reload.
-let granted = false;
+// A saved choice lets us listen silently. Only an actual heading confirms access.
+const compassKey = "safw:compass";
+let sessionGrant = false;
+function rememberCompass(on) {
+  sessionGrant = on;
+  try {
+    if (on) localStorage.setItem(compassKey, "on");
+    else localStorage.removeItem(compassKey);
+  } catch { /* Session only. */ }
+}
+function optedIn() {
+  try { return sessionGrant || localStorage.getItem(compassKey) === "on"; }
+  catch { return sessionGrant; }
+}
 
 function useCompass(enabled) {
   const [deviceHeading, setHeading] = useState(null);
@@ -33,10 +45,11 @@ function useCompass(enabled) {
       if (typeof window.DeviceOrientationEvent?.requestPermission === "function") {
         const permission = await window.DeviceOrientationEvent.requestPermission(true);
         if (permission !== "granted") {
+          rememberCompass(false);
           setStatus("denied");
           return;
         }
-        granted = true;
+        rememberCompass(true);
       }
       setAttempt(n => n + 1);
     } catch {
@@ -55,7 +68,7 @@ function useCompass(enabled) {
       setStatus("unsupported");
       return;
     }
-    if (typeof orientation?.requestPermission === "function" && !granted) {
+    if (typeof orientation?.requestPermission === "function" && !optedIn()) {
       setStatus("needsPermission");
       return;
     }
@@ -87,7 +100,9 @@ function useCompass(enabled) {
       setStatus("checking");
       window.addEventListener("deviceorientationabsolute", update);
       window.addEventListener("deviceorientation", update);
-      timer = setTimeout(() => setStatus("unavailable"), 4000);
+      timer = setTimeout(() => {
+        setStatus(typeof orientation?.requestPermission === "function" ? "needsPermission" : "unavailable");
+      }, 4000);
     }
     listen();
     document.addEventListener("visibilitychange", listen);

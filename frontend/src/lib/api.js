@@ -35,10 +35,12 @@ export const quran = {
       signal, params: {page}, timeout: 40000,
     }).then(r => r.data),
   readerEditions: () => http.get("/quran/reader-editions",{timeout:14000}).then(r=>r.data),
-  readerTranslations: (s,ids,page,ayah,signal) => http.get("/quran/reader-editions/"+s,{
-    params:{ids:ids.join(","),page,ayah},signal,timeout:20000
+  readerTranslations: (s,ids,page,ayah,signal,timeout=20000) => http.get("/quran/reader-editions/"+s,{
+    params:{ids:ids.join(","),page,ayah},signal,timeout
   }).then(r=>r.data),
   readerFootnote: id => http.get("/quran/reader-footnote/"+id,{timeout:14000}).then(r=>r.data.text),
+  readerTafsir: (id,key) => http.get("/quran/reader-tafsir/"+id+"/"+key.replace(":","/")).then(r=>r.data),
+  readerIndopak: (chapter,page) => http.get("/quran/reader-indopak/"+chapter,{params:{page}}).then(r=>r.data),
   wordMeanings: (s, lang, page, signal) => http.get("/quran/word-meanings/"+s+"/"+lang, {
     params:{page}, signal, timeout:30000,
   }).then(r=>r.data),

@@ -1,7 +1,8 @@
 import { useEffect, useState, useRef } from "react";
 import { qurancom } from "../../lib/qurancom";
-import { RotateCcw } from "lucide-react";
+import { Minus, Plus, RotateCcw, ChevronRight, AudioLines } from "lucide-react";
 import { defaults, credit, languages, reciterName } from "./reader";
+import useIndopak from "./useIndopak";
 import { usePageFont, Words, Translation } from "./Words";
 
 export function Choices({ choices, value, change, label }) {
@@ -14,6 +15,15 @@ function Range({ label, value, min, max, change, unit }) {
   return <label className="qr-control"><span>{label} <b>{value}{unit}</b></span>
     <input type="range" min={min} max={max} value={value} onChange={e=>change(+e.target.value)}/>
   </label>;
+}
+
+function TextSize({label,value,min,max,change}) {
+  return <div className="qr-size" role="group" aria-label={label}>
+    <span>{label}</span>
+    <button type="button" aria-label={"Decrease "+label} disabled={value<=min} onClick={()=>change(value-1)}><Minus/></button>
+    <output aria-live="polite">{value}</output>
+    <button type="button" aria-label={"Increase "+label} disabled={value>=max} onClick={()=>change(value+1)}><Plus/></button>
+  </div>;
 }
 
 export function Toggle({ label, checked, change, disabled }) {
@@ -33,7 +43,7 @@ function TranslationPreview({v,draft,editions}) {
     }).catch(()=>{if(!ac.signal.aborted)set([]);}).finally(()=>{if(!ac.signal.aborted)wait(false);});
     return ()=>ac.abort();
   },[missing,v.verse_key]);
-  return <div inert style={{fontSize:draft.translationSize}}>
+  return <div inert style={{"--translation-size":draft.translationSize+"px"}}>
     {draft.translations.map(id=>{
       const t=[...v.translations,...extra].find(item=>item.resource_id===id);
       return <div key={id} className="qr-trans">
@@ -51,24 +61,28 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
   const [search, filter] = useState("");
   const [lang, setLang] = useState("");
   const preview = useRef();
-  const v = verses[panel.n-1] || verses[0];
-  const font = usePageFont(v.page_number,draft,preview);
+  const [v] = useIndopak([verses[panel.n-1] || verses[0]],draft.script==="indopak" && tab!=="Audio");
+  const font = usePageFont(tab==="Audio" ? 0 : v.page_number,draft,preview);
+  const scroll = useRef();
+  const switchTab = key => { setTab(key); filter(""); scroll.current.scrollTop=0; };
   const change = key => value => set(prev=>({ ...prev,[key]:value }));
   const toggle = (key,label) => <Toggle label={label} checked={draft[key]} change={change(key)}/>;
-  const range = (key,label,min,max,unit="px") => <Range {...{label,min,max,unit}} value={draft[key]} change={change(key)}/>;
+  const size = (key,label,min,max) => <TextSize {...{label,min,max}} value={draft[key]} change={change(key)}/>;
   const choices = (key,label,options) => <><h3>{label}</h3><Choices choices={options} value={draft[key]} change={change(key)} label={label}/></>;
   const matches = str => str.toLowerCase().includes(search.trim().toLowerCase());
   const toggleId = (id,on) => change("translations")(on ? [...draft.translations,id] : draft.translations.filter(x=>x!==id));
 
   return <>
-    <Choices label="Settings sections" choices={tabs} value={tab} change={key=>{setTab(key);filter("");}}/>
-    <div className="qr-scroll">
+    <Choices label="Settings sections" choices={tabs} value={tab} change={switchTab}/>
+    <div className="qr-scroll" ref={scroll}>
       {tab !== "Audio" && <div ref={preview} className="qr-preview" aria-label={"Preview " + v.verse_key}>
-        {tab==="Translation" ? <TranslationPreview {...{v,draft,editions}}/> :
-          <div inert><Words verse={v} limit={5} prefs={draft} font={font}/></div>}
+        <div className="qr-preview-title">Preview <span>{v.verse_key}</span></div>
+        {tab==="Translation" ? <TranslationPreview key={v.verse_key} {...{v,draft,editions}}/> :
+          <div inert><Words verse={v} limit={v.words.length>10?6:undefined} prefs={draft} font={font}/></div>}
       </div>}
       {tab === "Arabic" && <>
         {choices("script","Script",{uthmani:"Uthmani",indopak:"IndoPak",tajweed:"Tajweed"})}
+        {size("size","Arabic size",20,60)}
         {draft.script === "uthmani" && <label>Font style
           <select value={draft.font} onChange={e=>change("font")(e.target.value)}>
             <option value="v2">King Fahd Complex V2</option><option value="v1">King Fahd Complex V1</option>
@@ -78,13 +92,15 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
         {draft.script === "tajweed" && <p className="qr-legend">
           <span className="rule ghunnah">Ghunnah</span> · <span className="rule qalaqah">Qalqalah</span> · <span className="rule ikhafa">Ikhfa</span> · <span className="rule idgham_ghunnah">Idgham</span> · <span className="rule madda_necessary">Madd</span>
         </p>}
-        {range("size","Arabic size",20,60)}
-        {toggle("mushafLines","Keep Mushaf line breaks in Arabic reading")}
-        <p>Long lines wrap on smaller screens. Under-word labels use a flowing layout.</p>
+        {toggle("mushafLines","Match Mushaf lines")}
+        <p>At sizes up to 32, Arabic reading follows the printed lines. Larger text and word labels wrap to fit your screen.</p>
         {draft.script === "uthmani" && /^v[12]$/.test(draft.font) && toggle("glyphCopy","Copy as glyphs for the selected page font")}
+        <button className="qr-voice" onClick={()=>switchTab("Audio")}>
+          <AudioLines/><span><small>Selected reciter</small>{reciterName(reciters,draft.reciter)}</span><ChevronRight/>
+        </button>
       </>}
       {tab === "Translation" && <>
-        {range("translationSize","Translation size",13,32)}
+        {size("translationSize","Translation size",13,32)}
         {choices("layout","Translation reading layout",{lines:"Line by line",text:"Text",justified:"Justified"})}
         <h3>Selected translations</h3>
         {draft.translations.map((id,i)=><div key={id} className="qr-flex qr-selected">
@@ -112,6 +128,12 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
         {toggle("playTip","Show word tooltip during recitation")}
       </>}
       {tab === "Audio" && <>
+        <h3>Reciter</h3>
+        <input type="search" placeholder="Search reciters" aria-label="Search reciters" value={search} onChange={e=>filter(e.target.value)}/>
+        <div className="qr-reciter-list">{reciters.filter(r=>matches(reciterName(reciters,r.id))).map(r=><label key={r.id} className="qr-toggle">
+          <input type="radio" name="reciter" checked={r.id === draft.reciter} onChange={()=>change("reciter")(r.id)}/>{reciterName(reciters,r.id)}
+        </label>)}</div>
+        {!reciters.length && <p>Reciter catalog unavailable</p>}
         <h3>Playback</h3>
         {toggle("autoNext","Continue to the next surah")}
         {toggle("follow","Auto-scroll with recitation")}{toggle("playTip","Show word tooltip during recitation")}
@@ -124,12 +146,6 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
         {draft.speakTafsir && <select aria-label="Tafsir for narration" value={draft.tafsir} onChange={e=>change("tafsir")(+e.target.value)}>
           {tafsirs.map(t=><option key={t.id} value={t.id}>{t.name + " · " + t.language_name}</option>)}
         </select>}
-        <h3>Reciter</h3>
-        <input type="search" placeholder="Search reciters" aria-label="Search reciters" value={search} onChange={e=>filter(e.target.value)}/>
-        {reciters.filter(r=>matches(reciterName(reciters,r.id))).map(r=><label key={r.id} className="qr-toggle">
-          <input type="radio" name="reciter" checked={r.id === draft.reciter} onChange={()=>change("reciter")(r.id)}/>{reciterName(reciters,r.id)}
-        </label>)}
-        {!reciters.length && <p>Reciter catalog unavailable</p>}
       </>}
     </div>
     <div className="qr-flex qr-bottom"><button onClick={()=>{set(defaults);filter("");setLang("");}}><RotateCcw/>Reset all</button>

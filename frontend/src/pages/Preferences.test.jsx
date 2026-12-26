@@ -59,3 +59,20 @@ test("an absent or unrecognized grade never becomes Sahih", () => {
   render(<AuthenticityBadge level="Hasan Sahih" />);
   expect(host.textContent).toBe("Hasan Sahih");
 });
+
+test("a saved city survives remount and stays synchronized across tabs",()=>{
+  const place={name:"Srinagar",lat:34.0837,lng:74.7973,timezone:"Asia/Kolkata"};
+  localStorage.setItem("dg_location", JSON.stringify(place));
+  localStorage.setItem("dg_location_name","old name");
+  render(<PrayerTimes />);
+  expect(host.textContent).toContain("Srinagar");
+  render(<PrayerTimes key="returning"/>);
+  expect(host.textContent).toContain("Srinagar");
+  localStorage.setItem("dg_location",JSON.stringify({...place,name:"Bengaluru",lat:12.9716,lng:77.5946}));
+  act(()=>window.dispatchEvent(new StorageEvent("storage",{key:"dg_location"})));
+  expect(host.textContent).toContain("Bengaluru");
+  act(()=>host.querySelector('[aria-label="About forbidden prayer times"]').click());
+  expect(Array.from(document.querySelectorAll('[role="dialog"] a'),el=>el.getAttribute("href"))).toEqual([
+    "/hadith?book=muslim&number=831","/hadith?book=bukhari&number=586","/hadith?book=bukhari&number=579"
+  ]);
+});

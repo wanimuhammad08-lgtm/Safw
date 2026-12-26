@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
 import { memo, useEffect, useRef, useState } from "react";
 import { Library, Network, MessageCircleQuestion, Bookmark, Play, Pause, Share2, Copy, PenLine, MoreHorizontal, BookOpen, Layers, GraduationCap, MessagesSquare } from "lucide-react";
+import useIndopak from "./useIndopak";
+import Mushaf from "./Mushaf";
 import ScrollActions from "./ScrollActions";
 import { Words, usePageFont, Translation } from "./Words";
 import { credit, plain } from "./reader";
 
-function Row({ v, saved, noted, active, font, prefs, editions, single }) {
+function Row({ v, selected, saved, noted, active, font, prefs, editions, single }) {
   const key = v.verse_key;
   return <article className="qr-row qr-anchor" data-ayah-row={v.verse_number}>
     <div className="qr-flex qr-actions">
@@ -18,7 +20,7 @@ function Row({ v, saved, noted, active, font, prefs, editions, single }) {
       <button data-action="note" aria-label={"Note for " + key} aria-pressed={noted}><PenLine/></button>
       <button data-action="more" aria-label={"More options " + key}><MoreHorizontal/></button>
     </div>
-    <Words verse={v} prefs={prefs} font={font}/>
+    <Words verse={v} prefs={prefs} font={font} selected={selected}/>
     {v.translations.map(t => <div key={t.resource_id} className="qr-trans">
       <Translation item={t} n={v.verse_number}/>
       <div className="qr-by">{credit(editions,t.resource_id)}</div>
@@ -35,7 +37,7 @@ function Row({ v, saved, noted, active, font, prefs, editions, single }) {
   </article>;
 }
 
-const VerseRow = memo(Row);
+export const VerseRow = memo(Row);
 // Mount interactive controls near the viewport. The distant pages retain
 // searchable text and verse anchors, so jumping never needs a scroll estimate.
 function useNearby(container) {
@@ -52,11 +54,12 @@ function useNearby(container) {
   },[container]);
   return visible;
 }
-export default memo(function VersePage({ list, prefs, editions, saved, notes, active, eager,single }) {
+export default memo(function VersePage({ list:source, prefs, editions, saved, notes, active, eager,single }) {
   const container = useRef();
-  const page = list[0].page_number;
+  const page = source[0].page_number;
   const font = usePageFont(page,prefs,container);
   const visible = useNearby(container);
+  const list = useIndopak(source, (visible || eager) && prefs.script==="indopak" && prefs.mode!=="translation");
   if (!visible && !eager && prefs.mode !== "translation") {
     const arabic = prefs.mode === "arabic";
     return <section ref={container} className={arabic ? "qr-mushaf" : "qr-page"} dir={arabic?"rtl":undefined}>
@@ -71,9 +74,7 @@ export default memo(function VersePage({ list, prefs, editions, saved, notes, ac
   return <section ref={container} className={"qr-page " + prefs.mode}>
     {prefs.mode === "verse" ? list.map(v => <VerseRow single={single} key={v.id} v={v} prefs={prefs} font={font} editions={editions}
       saved={saved.has(v.verse_key)} noted={!!notes[v.verse_key]} active={active === v.verse_number}/>) :
-    prefs.mode === "arabic" ? <div dir="rtl" className={"qr-mushaf " + (page < 3 || (prefs.mushafLines && !prefs.meaning && !prefs.latin) ? "opening" : "")}>
-      {list.map((v,i) => <span key={v.id} className="qr-anchor" data-ayah-row={v.verse_number}><Words inline previousLine={list[i-1]?.words.at(-1)?.line_number} verse={v} prefs={prefs} font={font}/>{" "}</span>)}
-    </div> :
+    prefs.mode === "arabic" ? <Mushaf {...{list, prefs, font, page, single, active}}/> :
     prefs.translations.map((id,i) => <div className={"qr-reading " + prefs.layout} key={id}>
       <h3>{credit(editions,id)}</h3>
       <div dir="auto">{list.map(v => {

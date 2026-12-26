@@ -1,3 +1,6 @@
+import { arrangeLines } from "./lines";
+import { applyIndopak } from "./useIndopak";
+import { pageWords } from "./pageMap";
 import { afterVerse, audioUrl, clock, formatVerses, plain, positionAt, timeline, verseTiming } from "./reader";
 
 const verses = [{ verse_key:"1:1" }, { verse_key:"1:2" }];
@@ -46,4 +49,29 @@ test("attribution helpers keep references and formatting out of copied prose",()
   expect(audioUrl("wbw/sample.mp3",true)).toBe("https://audio.qurancdn.com/wbw/sample.mp3");
   expect(audioUrl("//verses.quran.com/sample.mp3")).toBe("https://verses.quran.com/sample.mp3");
   expect(clock(125.2)).toBe("2:05");
+});
+
+test("a printed row can cross ayahs, while enlarged lines reserve space for markers",()=>{
+  const words=[{width:30,line:1},{width:20,line:1},{width:12,line:1,end:true},{width:15,line:2}];
+  expect(arrangeLines(words,80,1,true).map(l=>l.count)).toEqual([3,1]);
+  expect(arrangeLines(words,54,1,false).map(l=>l.count)).toEqual([1,3]);
+  for (const width of [32,40,100,320]) {
+    const rows=arrangeLines(words,width,0,false);
+    expect(rows.every(row=>row.width<=width)).toBe(true);
+    expect(rows.reduce((n,r)=>n+r.count,0)).toEqual(4);
+  }
+});
+test("Nastaleeq overlays require the same verse, word count and ordered word IDs",()=>{
+  const v={verse_key:"2:1",words:[{id:11},{id:12}]};
+  const data=[[11,"a"],[12,"b"]];
+  expect(applyIndopak([v],{"2:1":data})[0].words[1].text_indopak_nastaleeq).toBe("b");
+  for (const values of [{"1:1":data},{"2:1":data.slice(0,1)},{"2:1":[...data].reverse()}]) {
+    expect(applyIndopak([v],values)[0]).toBe(v);
+  }
+});
+test("a newer page map applies only to an exact original word on that page",()=>{
+  const word={id:83893,position:5,v2_page:27,code_v2:"\ufcc3",line_number:14};
+  expect(pageWords({verse_key:"2:181",words:[word]})[0].line_number).toBe(15);
+  expect(pageWords({verse_key:"2:182",words:[word]})[0]).toBe(word);
+  expect(pageWords({verse_key:"2:181",words:[{...word,id:99}]})[0].line_number).toBe(14);
 });

@@ -2,7 +2,7 @@ import { Sun, Bookmark, CircleHelp, UserRound } from "lucide-react";
 import ToolPage, { ToolLink } from "@/components/ToolPage";
 import { toast } from "sonner";
 
-const preferences = ["safw-appearance","dg_location","dg_location_name","dg_country_code","dg_hijri_offset","dg_calc_method","dg_juristic","dg_tasbih_preset","dg_tasbih_bg","safw:reader:1"];
+const preferences = ["safw:compass","safw-appearance","dg_location","dg_location_name","dg_country_code","dg_hijri_offset","dg_calc_method","dg_juristic","dg_tasbih_preset","dg_tasbih_bg","safw:reader:1"];
 
 export default function AppSettings() {
   function reset() {

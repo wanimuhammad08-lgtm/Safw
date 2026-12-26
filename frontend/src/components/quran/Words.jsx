@@ -3,8 +3,9 @@ import { plain } from "./reader";
 
 const fonts = new Map();
 export function usePageFont(page, prefs, ref) {
-  const version = prefs.font;
-  const name = prefs.script === "uthmani" && /^v[12]$/.test(version) && page ? "QCF_" + version + "_" + page : "";
+  // Quran.com's color Hafs edition uses the V2 character map and COLRv1 page fonts.
+  const version = prefs.script === "tajweed" ? "v4" : prefs.font;
+  const name = (prefs.script === "tajweed" || (prefs.script === "uthmani" && /^v[12]$/.test(version))) && page ? "QCF_" + version + "_" + page : "";
   const [loaded, setLoaded] = useState("");
   useEffect(() => {
     if (!name || !window.FontFace || !ref.current) return;
@@ -13,7 +14,7 @@ export function usePageFont(page, prefs, ref) {
       if (!entries.some(e => e.isIntersecting)) return;
       observer.disconnect();
       if (!fonts.has(name)) {
-        const url = "https://verses.quran.com/fonts/quran/hafs/" + version + "/woff2/p" + page + ".woff2";
+        const url = "https://verses.quran.com/fonts/quran/hafs/" + version + (version === "v4" ? "/colrv1" : "") + "/woff2/p" + page + ".woff2";
         const font = new FontFace(name, "url(" + url + ")");
         fonts.set(name, font.load().then(f => document.fonts.add(f)));
       }
@@ -35,30 +36,33 @@ function colored(word) {
     });
 }
 
-export const Words = memo(function Words({ verse, prefs, font, inline = false, limit, previousLine }) {
+export const Words = memo(function Words({ verse, selected, prefs, font, inline = false, limit, fitted = false }) {
   const below = prefs.meaning || prefs.latin;
-  const wrap = inline && prefs.mushafLines && !below;
+  const map = prefs.script === "tajweed" ? "v2" : prefs.font;
+  const family = prefs.script === "indopak" ? "SafwIndoPak, 'Noto Naskh Arabic', serif"
+    : prefs.font === "amiri" && prefs.script === "uthmani" ? "'Amiri Quran',serif"
+    : prefs.font === "naskh" && prefs.script === "uthmani" ? undefined : "QpcHafs, 'Noto Naskh Arabic', serif";
   const words = limit ? verse.words.slice(0,limit) : verse.words;
   return <span dir="rtl" lang="ar" className={"qr-words " + (inline ? "flow" : "") + (below ? " stacked" : "")}
-    style={{ "--qr-size":prefs.size+"px", fontFamily: font || (prefs.font==="qpc" && prefs.script==="uthmani" ? "QpcHafs, serif" : prefs.font === "amiri" && prefs.script === "uthmani" ? "'Amiri Quran',serif" : undefined) }}>
-    {words.map((w,i) => {
-      const prev = i ? words[i-1].line_number : previousLine;
-      const lineBreak = wrap && prev && w.line_number && w.line_number !== prev ? <br/> : null;
+    style={{ "--qr-size":prefs.size+"px", fontFamily: font || family }}>
+    {words.map(w => {
       const end = w.char_type_name === "end";
       const arabic = prefs.script === "indopak" ? w.text_indopak || w.text_uthmani : w.text_uthmani;
       const meaning = plain(w.translation?.text) || (end?"":"Meaning unavailable");
       const latin = w.transliteration?.text;
-      const glyph = font && w[prefs.font + "_page"] === verse.page_number && w["code_" + prefs.font];
-      const content = glyph || (prefs.script === "tajweed" ? colored(w) : arabic);
-      if (end) return <span key={w.position}>{lineBreak}<button className="qr-end" data-action="more" data-n={verse.verse_number}
-        aria-label={"Verse options " + verse.verse_key}>{glyph || "﴿" + arabic + "﴾"}</button></span>;
-      return <span key={w.position}>{lineBreak}<button type="button" data-n={verse.verse_number} data-word={w.position}
+      const glyph = font && w[map + "_page"] === verse.page_number && w["code_" + map];
+      const nastaleeq = prefs.script === "indopak" && w.text_indopak_nastaleeq;
+      const content = nastaleeq || glyph || (prefs.script === "tajweed" ? colored(w) : arabic);
+      if (end) return <span key={w.position} data-line={w.line_number}><button className="qr-end" data-action="more" data-n={verse.verse_number}
+        aria-label={"Verse options " + verse.verse_key}>{nastaleeq || glyph || "﴿" + arabic + "﴾"}</button></span>;
+      return <span key={w.position} data-line={w.line_number}><button type="button" data-n={verse.verse_number} data-word={w.position}
         data-meaning={meaning} data-latin={latin} data-src={w.audio_url} aria-label={[arabic,meaning,latin].filter(Boolean).join(" · ")}
-        className="qr-word">
+        className={selected===w.position?"qr-word selected-word":"qr-word"}
+        aria-pressed={selected ? selected===w.position : undefined}>
         <span aria-hidden="true">{content}</span>
         {prefs.latin && latin && <small dir="ltr" lang="en">{latin}</small>}
         {prefs.meaning && meaning && <small dir="auto" lang={prefs.language}>{meaning}</small>}
-      </button>{" "}</span>;
+      </button>{!fitted && " "}</span>;
     })}
   </span>;
 });
@@ -68,19 +72,24 @@ export function WordTip({ container, prefs }) {
   useEffect(() => {
     const area = container.current, bubble = tip.current;
     let target, timer;
+    const cancel = ()=>clearTimeout(timer);
     function hide() {
       clearTimeout(timer);
+      target?.classList.remove("pointed");
       target = null;
       bubble.hidden = true;
     }
     function show(button, playing = false) {
-      if (!button || button === target) return;
+      if (!button) return;
+      cancel();
+      if (button === target) return;
       hide();
       const { meaning, latin } = button.dataset;
       const text = [prefs.hoverMeaning && meaning, prefs.hoverLatin && latin].filter(Boolean);
       if (!text.length && playing && meaning) text.push(meaning);
       if (!text.length) return;
       target = button;
+      if (!playing) button.classList.add("pointed");
       bubble.textContent = text.join("\n");
       bubble.hidden = false;
       const { left, width, top, bottom } = button.getBoundingClientRect();
@@ -90,30 +99,48 @@ export function WordTip({ container, prefs }) {
       bubble.style.top = (y < 106 ? bottom + 8 : y) + "px";
     }
     function over(e) { show(e.target.closest("[data-word]")); }
-    function out(e) { if (target && !target.contains(e.relatedTarget)) hide(); }
+    function out(e) {
+      if (target && !target.contains(e.relatedTarget) && !bubble.contains(e.relatedTarget)) {
+        cancel();
+        timer=setTimeout(hide,170);
+      }
+    }
+    function inspect(e) {
+      e.stopPropagation();
+      const button = target;
+      hide();
+      button?.click();
+    }
     function tap(e) {
       const button = e.target.closest("[data-word]");
-      if (button) { show(button); timer = setTimeout(hide, 2700); } else hide();
+      if (button || !bubble.contains(e.target)) hide();
     }
     function playing(e) {
+      if (target?.classList.contains("pointed")) return;
       if (prefs.playTip && e.detail) {
-        target = null;
+        hide();
         show(e.detail,true);
       } else hide();
     }
     function key(e) { if (e.key === "Escape") hide(); }
     const listeners = { pointerover: over, pointerout: out, focusin: over, focusout: out, click: tap, keydown: key, reciting: playing };
     Object.entries(listeners).forEach(([type,fn]) => area.addEventListener(type,fn));
+    bubble.addEventListener("pointerenter",cancel);
+    bubble.addEventListener("pointerleave",out);
+    bubble.addEventListener("click",inspect);
     window.addEventListener("scroll",hide,true);
     window.addEventListener("resize",hide);
     return () => {
       hide();
       Object.entries(listeners).forEach(([type,fn]) => area.removeEventListener(type,fn));
+      bubble.removeEventListener("pointerenter",cancel);
+      bubble.removeEventListener("pointerleave",out);
+      bubble.removeEventListener("click",inspect);
       window.removeEventListener("scroll",hide,true);
       window.removeEventListener("resize",hide);
     };
   },[container,prefs]);
-  return <div hidden ref={tip} dir="auto" role="tooltip" className="qr-tip"/>;
+  return <button hidden ref={tip} dir="auto" tabIndex={-1} className="qr-tip"/>;
 }
 
 export function Translation({ item, n }) {
@@ -128,7 +155,7 @@ export function Translation({ item, n }) {
     if(!ref) return tag?<span key={i}>{text}<sup>{label}</sup></span>:text;
     const word=text.match(/\S+\s*$/u)?.[0] || "";
     return <span key={i}>{text.slice(0,text.length-word.length)}<span className="qr-footnote-word">{word.trimEnd()}<sup>
-      <button data-action="footnote" data-n={n} data-id={ref[1]} data-edition={item.resource_id}
+      <button data-action="footnote" data-n={n} data-id={ref[1]} data-edition={item.resource_id} data-source={item.source}
         aria-label={"Footnote "+label}>{label}</button>
     </sup></span></span>;
   })}</span>;

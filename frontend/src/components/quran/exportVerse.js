@@ -15,8 +15,9 @@ export function formatVerse(v, options, chapter, editions, url, footnotes={}) {
     const notes=[];
     const body=t.text.replace(/<sup\b[^>]*foot_note=["']?(\d+)[^>]*>.*?<\/sup>/gi,(_,key)=>{
       if(!options.footnotes) return "";
-      if(!footnotes[key]) throw Error("Footnote unavailable");
-      notes.push("["+ (notes.length+1) +"] "+footnotes[key]);
+      const noteKey = (t.source || "public")+":"+key;
+      if(!footnotes[noteKey]) throw Error("Footnote unavailable");
+      notes.push("["+ (notes.length+1) +"] "+footnotes[noteKey]);
       return "["+notes.length+"]";
     });
     return [plain(body),"— "+credit(editions,id),...notes].join("\n");
@@ -25,13 +26,13 @@ export function formatVerse(v, options, chapter, editions, url, footnotes={}) {
 }
 
 export async function loadFootnotes(rows, ids, get, signal) {
-  const unique=new Set();
+  const unique=new Map();
   for(const v of rows) for(const t of v.translations) if(ids.includes(t.resource_id)){
-    for(const m of t.text.matchAll(/<sup\b[^>]*foot_note=["']?(\d+)/gi)) unique.add(m[1]);
+    for(const m of t.text.matchAll(/<sup\b[^>]*foot_note=["']?(\d+)/gi)) unique.set((t.source || "public")+":"+m[1],[m[1],t.source]);
   }
-  const keys=[...unique], notes={};
+  const keys=[...unique.keys()], notes={};
   while(keys.length && !signal.aborted) {
-    await Promise.all(keys.splice(0,4).map(async key=>{ notes[key]=plain(await get(key)); }));
+    await Promise.all(keys.splice(0,4).map(async key=>{ notes[key]=plain(await get(...unique.get(key))); }));
   }
   return notes;
 }

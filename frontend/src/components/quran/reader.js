@@ -1,3 +1,5 @@
+import { pageWords } from "./pageMap";
+
 export const extendedLanguages = { sd:"سنڌي", zh:"简体中文", fr:"Français", sq:"Shqip", dv:"ދިވެހި", inh:"ʁəlʁɑj mot", ml:"മലയാളം" };
 export const languages = { en: "English", ur: "اردو", bn: "বাংলা", id: "Indonesia", hi: "हिन्दी", fa: "فارسی", tr: "Türkçe", ta: "தமிழ்", ...extendedLanguages };
 export const defaults = {
@@ -9,17 +11,24 @@ export const defaults = {
 };
 export const prefKey = "safw:reader:1";
 
+function sizes(prefs) {
+  const clamp = (value,min,max,base) => Number.isFinite(Number(value)) ?
+    Math.min(max,Math.max(min,Math.round(Number(value)))) : base;
+  return {...prefs,size:clamp(prefs.size,20,60,defaults.size),
+    translationSize:clamp(prefs.translationSize,13,32,defaults.translationSize)};
+}
+
 export function preferences() {
   try {
     const saved = JSON.parse(localStorage.getItem(prefKey));
     if (saved) {
       delete saved.theme;
-      return { ...defaults, ...saved };
+      return sizes({ ...defaults, ...saved });
     }
     const old = key => localStorage.getItem("deenguide:" + key);
     const words = JSON.parse(old("wbw") || "{}");
     const translations = [].concat(JSON.parse(old("v4-translation") || "20")).map(Number).filter(id => id > 0);
-    return {
+    return sizes({
       ...defaults, translations: translations.length ? [...new Set(translations)] : [20],
       script: old("script") || defaults.script,
       size: old("font-size") ? 18 + 6 * Number(old("font-size")) : 32,
@@ -30,13 +39,13 @@ export function preferences() {
       latin: !!words.transliteration, hoverLatin: !!words.hoverTransliteration,
       language: languages[words.language] ? words.language : "en",
       pronounce: words.onClick !== "none",
-    };
+    });
   } catch { return defaults; }
 }
 
 export function plain(html = "") {
   return (html || "").replace(/<sup\b[^>]*>[\s\S]*?<\/sup>/gi, "")
-    .replace(/<\/(?:p|h\d|li)>|<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "")
+    .replace(/<\/(?:p|h\d|li|div)>|<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "")
     .replace(/&(?:amp|lt|gt|nbsp|quot|#39);/g, s => ({
       "&amp;":"&", "&lt;":"<", "&gt;":">", "&nbsp;":" ", "&quot;":'"', "&#39;":"'"
     })[s]).trim();
@@ -61,7 +70,7 @@ export function formatVerses(chapter, verses, ids) {
   if (verses.length !== chapter.versesCount) throw Error("Incomplete chapter");
   return verses.map((v, i) => {
     if (v.verse_key !== chapter.number + ":" + (i+1) || !v.text_uthmani || !v.words?.length) throw Error("Incomplete verse");
-    return { ...v, translations: ids.map(id => v.translations?.find(t => t.resource_id === id)).filter(Boolean) };
+    return { ...v, words:pageWords(v), translations: ids.map(id => v.translations?.find(t => t.resource_id === id)).filter(Boolean) };
   });
 }
 

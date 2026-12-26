@@ -47,9 +47,9 @@ function ForbiddenGuide() {
         <h3>The time of sunset</h3>
         <p>The final period covers the sun’s descent toward setting until it disappears. Safw shows a 15-minute buffer ending at sunset.</p>
         <h3>What the narrations describe</h3>
-        <p>Uqbah ibn Amir reported the three periods above. <a href="https://sunnah.com/muslim:831" target="_blank" rel="noreferrer">Sahih Muslim 831</a></p>
-        <p>Abu Sa’id al-Khudri also reported restrictions after Fajr until sunrise and after Asr until sunset. These longer periods are separate from the three windows shown here. <a href="https://sunnah.com/bukhari:586" target="_blank" rel="noreferrer">Sahih al-Bukhari 586</a></p>
-        <p>Abu Hurayrah reported that catching one rak‘ah of Fajr before sunrise or Asr before sunset counts as catching that prayer. <a href="https://sunnah.com/bukhari:579" target="_blank" rel="noreferrer">Sahih al-Bukhari 579</a></p>
+        <p>Uqbah ibn Amir reported the three periods above. <Link to="/hadith?book=muslim&number=831">Sahih Muslim 831</Link></p>
+        <p>Abu Sa’id al-Khudri also reported restrictions after Fajr until sunrise and after Asr until sunset. These longer periods are separate from the three windows shown here. <Link to="/hadith?book=bukhari&number=586">Sahih al-Bukhari 586</Link></p>
+        <p>Abu Hurayrah reported that catching one rak‘ah of Fajr before sunrise or Asr before sunset counts as catching that prayer. <Link to="/hadith?book=bukhari&number=579">Sahih al-Bukhari 579</Link></p>
         <p>For a missed prayer, a specific exception or guidance in your school, consult a qualified scholar.</p>
       </article>
     </DialogContent>

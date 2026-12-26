@@ -36,16 +36,21 @@ const Player = forwardRef(function Player({ area, open, status, ...options }, re
     if (!active) return;
     const row = area.current.querySelector('[data-ayah-row="' + verse + '"]');
     row?.classList.add("reciting");
-    if (playing && prefs.follow) follow(row);
+    if (row && playing && prefs.follow) {
+      const box = row.getBoundingClientRect();
+      if (box.top < 120 || box.bottom > window.innerHeight - 165) {
+        follow(row, box.height > window.innerHeight - 285 ? "start" : "center");
+      }
+    }
     return () => row?.classList.remove("reciting");
   }, [verse, playing, active, area, status, prefs.follow, prefs.mode, verses]);
 
   useEffect(() => {
     if (!active) return;
     const root = area.current;
-    const el = word && root.querySelector('[data-ayah-row="' + verse + '"] [data-word="' + word + '"]');
+    const el = word ? root.querySelector('[data-ayah-row="' + verse + '"] [data-word="' + word + '"]') : null;
     el?.classList.add("spoken");
-    if (el && playing && prefs.follow && root.querySelector('[data-ayah-row="' + verse + '"]').offsetHeight > window.innerHeight * .55) {
+    if (el && playing && prefs.follow) {
       const box = el.getBoundingClientRect();
       if (box.top < 145 || box.bottom > window.innerHeight - 180) follow(el);
     }

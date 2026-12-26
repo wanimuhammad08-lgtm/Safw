@@ -1,0 +1,53 @@
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
+import WordDialog from "./WordDialog";
+import { defaults } from "./reader";
+import ReaderRail from "./ReaderRail";
+
+let host,root;
+beforeEach(()=>{
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal("ResizeObserver",class { observe(){} disconnect(){} });
+  host=document.createElement("div");
+  document.body.appendChild(host);
+  root=createRoot(host);
+});
+afterEach(()=>{
+  act(()=>root.unmount());
+  host.remove();
+  vi.unstubAllGlobals();
+});
+
+const chapter={number:1,englishName:"Al-Fatihah"};
+const verses=[{verse_number:1,verse_key:"1:1",page_number:1,translations:[],words:[1,2].map(position=>({
+  char_type_name:"word",position,translation:{text:"token "+position},audio_url:"sample"+position
+}))}];
+
+test("word study selects the requested word on mount, then moves the highlight and plays the selected audio",()=>{
+  const sample=vi.fn();
+  const props={panel:{n:1,word:1},chapter,chapters:[chapter],verses,
+    prefs:{...defaults,font:"qpc"},status:{},player:{current:{sample}},saved:new Set(),notes:{},editions:[]};
+  act(()=>root.render(<MemoryRouter><WordDialog {...props}/></MemoryRouter>));
+  const selected=()=>document.querySelector(".qr-inspect .selected-word")?.dataset.word;
+  expect(selected()).toBe("1");
+  act(()=>document.querySelector('[aria-label="Next word"]').click());
+  expect(selected()).toBe("2");
+  expect(sample).toHaveBeenCalledWith("sample2");
+  expect(document.querySelector('[aria-label="Next word"]').disabled).toBe(true);
+});
+
+test("desktop navigation exposes direct surah links, verse jumps, juz and page controls",()=>{
+  const go=vi.fn();
+  const props={chapters:[chapter],chapter,verses,here:verses[0],go};
+  act(()=>root.render(<MemoryRouter><ReaderRail {...props}/></MemoryRouter>));
+  expect(host.querySelector("a").getAttribute("href")).toBe("/quran/1");
+  const choose=tab=>act(()=>Array.from(host.querySelectorAll(".qr-rail-tabs button")).find(b=>b.textContent===tab).click());
+  choose("Verse");
+  act(()=>host.querySelector(".qr-rail-list button").click());
+  expect(go).toHaveBeenCalledWith(1,1);
+  choose("Juz");
+  expect(host.querySelectorAll(".qr-rail-list button")).toHaveLength(30);
+  choose("Page");
+  expect(host.querySelectorAll(".qr-rail-list button")).toHaveLength(604);
+});

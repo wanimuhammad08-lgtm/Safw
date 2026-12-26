@@ -3,32 +3,36 @@ import { quran } from "./api";
 
 const quranApi = axios.create({ timeout: 22000, baseURL: "https://api.quran.com/api/v4" });
 
-// Merge by authoritative edition IDs and verse keys, never array order.
-export async function supplement(rows,requested,chapter,page,ayah,signal) {
-  const ids=requested.map(Number);
-  const missing=ids.filter(id=>rows.some(v=>!v.translations?.some(t=>t.resource_id===id)));
-  if(!missing.length) return rows;
-  const extra=new Map();
-  for(let i=0;i<missing.length;i+=10) {
-    if(signal?.aborted) return rows;
-    const batch=missing.slice(i,i+10);
-    const data=await quran.readerTranslations(chapter,batch,page,ayah,signal).catch(()=>null);
-    if(data?.source!=="quran-foundation") continue;
-    for(const v of rows) {
-      const entries=extra.get(v.verse_key) || new Map((v.translations || []).map(t=>[t.resource_id,t]));
-      for(const t of data.verses[v.verse_key] || []) {
-        if(batch.includes(t.resource_id) && !entries.has(t.resource_id)) entries.set(t.resource_id,t);
+// Keep a translation and its footnotes on the same provider revision.
+// Some public edition IDs are absent from the newer catalog and vice versa.
+export async function currentEditions(rows, requested, chapter, page, ayah, signal) {
+  const ids = requested.map(Number);
+  const updates = new Map();
+  for (let start=0; start<ids.length; start+=10) {
+    if (signal?.aborted) return rows;
+    const batch=ids.slice(start,start+10);
+    const complete = rows.every(v=>batch.every(id=>v.translations?.some(t=>t.resource_id===id)));
+    const data = await quran.readerTranslations(chapter,batch,page,ayah,signal,complete?6000:20000).catch(()=>null);
+    if (data?.source !== "quran-foundation") continue;
+    for (const row of rows) {
+      const byId = updates.get(row.verse_key) || new Map();
+      for (const item of data.verses?.[row.verse_key] || []) {
+        if (batch.includes(item.resource_id) && item.text?.trim()) {
+          byId.set(item.resource_id,{...item,source:data.source});
+        }
       }
-      extra.set(v.verse_key,entries);
+      updates.set(row.verse_key,byId);
     }
   }
-  return rows.map(v=>extra.has(v.verse_key)?{...v,translations:ids.map(id=>extra.get(v.verse_key).get(id)).filter(Boolean)}:v);
+  return rows.map(row=>({...row,translations:ids.map(id=>updates.get(row.verse_key)?.get(id)
+    || row.translations?.find(t=>t.resource_id===id)).filter(Boolean)}));
 }
 
 export const qurancom = {
   // Get list of all chapters (Surahs)
   chapters: () => quranApi.get("/chapters?language=en").then((r) => r.data.chapters.map(c => ({
     number: c.id,
+    revelationOrder: c.revelation_order,
     name: c.name_arabic,
     englishName: c.name_simple,
     englishNameTranslation: c.translated_name.name,
@@ -52,7 +56,10 @@ export const qurancom = {
   }),
 
   // Get chapter info (Themes and Purpose / Tafsir Summary)
-  chapterInfo: (id) => quranApi.get(`/chapters/${id}/info?language=en`).then((r) => r.data.chapter_info),
+  chapterInfo: (id) => quranApi.get(`/chapters/${id}/info?language=en`).then(({data}) => {
+    if (data.chapter_info?.chapter_id !== Number(id)) throw Error("Chapter information unavailable");
+    return data.chapter_info;
+  }),
 
   // Get translations
   translations: async () => {
@@ -67,14 +74,19 @@ export const qurancom = {
   reciters: () => quranApi.get("/resources/recitations?language=en").then((r) => r.data.recitations),
 
   tafsirs: () => quranApi.get("/resources/tafsirs?language=en").then(r => r.data.tafsirs),
-  tafsir: (edition, key) => quranApi.get("/tafsirs/" + edition + "/by_ayah/" + key).then(r => r.data.tafsir),
-  footnote: id => quranApi.get("/foot_notes/" + id).then(r => r.data.foot_note.text).catch(()=>quran.readerFootnote(id)),
+  tafsir: (edition, key) => quran.readerTafsir(edition,key).then(result => {
+    if (result?.source !== "quran-foundation" || result.resource_id !== Number(edition) ||
+        !Array.isArray(result.verses) || !result.verses.includes(key) || !result.text) throw Error("Tafsir unavailable for this verse");
+    return result;
+  }),
+  footnote: (id,source) => source==="quran-foundation" ? quran.readerFootnote(id)
+    : quranApi.get("/foot_notes/" + id).then(r => r.data.foot_note.text),
   pageStart: page => quranApi.get("/verses/by_page/" + page, { params: { per_page: 1 } }).then(r => r.data.verses[0]),
   verse: (key, translations, signal) => quranApi.get("/verses/by_key/"+key,{
     signal, params:{fields:"text_uthmani,text_indopak",translations:translations.join(",")}
   }).then(async r=>{
     const [s,n]=key.split(":");
-    return (await supplement([r.data.verse],translations,s,1,n,signal))[0];
+    return (await currentEditions([r.data.verse],translations,s,1,n,signal))[0];
   }),
   search: (query,page,signal) => quranApi.get("/search",{
     signal, params:{q:query,page,size:12,language:"en"}
@@ -97,9 +109,13 @@ export const qurancom = {
         word_fields: "text_uthmani,text_uthmani_tajweed,text_indopak,code_v1,code_v2,v1_page,v2_page",
         page, per_page: 50
       }
-    }).then(async r => ({...r.data,verses:await supplement(r.data.verses, translations.split(",").map(Number),chapter,page,undefined,signal)}));
+    }).then(r=>r.data);
     const first = await fetchPage(1);
-    const rest = await Promise.all(Array.from({ length: first.pagination.total_pages - 1 }, (_, i) => fetchPage(i + 2)));
-    return [first, ...rest].flatMap(page => page.verses);
+    const ids = translations.split(",").map(Number);
+    const pages = await Promise.all(Array.from({length:first.pagination.total_pages},async (_,i)=>{
+      const data = i ? await fetchPage(i+1) : first;
+      return currentEditions(data.verses,ids,chapter,i+1,undefined,signal);
+    }));
+    return pages.flat();
   },
 };
