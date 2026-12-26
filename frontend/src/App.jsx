@@ -109,6 +109,7 @@ function App() {
             <ServerWakeup />
             <Suspense fallback={<PageFallback />}>
               <Routes>
+                <Route path="/admin" element={<AdminDashboard />} />
                 <Route element={<Layout />}>
                   <Route path="/" element={<Home />} />
                   <Route path="/ask" element={<Ask />} />
@@ -132,7 +133,6 @@ function App() {
                   <Route path="/more/settings" element={<AppSettings />} />
                   <Route path="/more/help" element={<Help />} />
                   <Route path="/more/profile" element={<UserProfile />} />
-                  <Route path="/admin" element={<AdminDashboard />} />
                 </Route>
                 {/* Tasbih is fullscreen, no layout */}
                 <Route path="/more/tasbih" element={<TasbihCounter />} />

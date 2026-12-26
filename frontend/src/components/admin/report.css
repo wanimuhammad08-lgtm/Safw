@@ -1,0 +1,795 @@
+.safw-report * {
+  box-sizing: border-box;
+}
+.safw-report {
+  min-height: 100vh;
+  background: #f6f8f7;
+  color: #142e29;
+  font:
+    14px "DM Sans",
+    Arial,
+    sans-serif;
+  --green: #084e41;
+  --muted: #5e706c;
+  --line: #dfe7e3;
+  --ink: #0b6d57;
+  --tint: #e3f4ef;
+}
+.safw-report p,
+.safw-report h1,
+.safw-report h2,
+.safw-report h3 {
+  margin: 0;
+}
+.safw-report svg {
+  display: block;
+  flex: none;
+}
+.safw-report h1,
+.safw-report h2,
+.safw-report h3 {
+  font-family: inherit;
+}
+.safw-report h3 {
+  font-weight: 700;
+}
+.safw-report th,
+.safw-report td {
+  padding: 1px 2px;
+}
+.safw-report th {
+  text-align: inherit;
+}
+.safw-report strong,
+.safw-report b {
+  font-weight: 700;
+}
+.safw-report button,
+.safw-report select {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.safw-report button {
+  border: none;
+  background: none;
+  padding: 0;
+}
+.safw-report a {
+  color: inherit;
+  text-decoration: none;
+}
+.safw-report a:focus-visible,
+.safw-report button:focus-visible,
+.safw-report .plot:focus-visible,
+.safw-report .controls label:focus-within {
+  outline: 3px solid #328bcb;
+  outline-offset: 3px;
+}
+.safw-report button:hover,
+.safw-report a:hover {
+  filter: brightness(0.94);
+}
+.safw-report button:disabled {
+  cursor: wait;
+  opacity: 0.78;
+}
+.safw-report .wrap {
+  max-width: 1264px;
+  margin: auto;
+  padding: 0 clamp(18px, 4vw, 56px);
+}
+.safw-report header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.safw-report .head,
+.safw-report .intro,
+.safw-report .brand,
+.safw-report .controls,
+.safw-report .controls > *,
+.safw-report .row,
+.safw-report .name,
+.safw-report .square,
+.safw-report .refresh,
+.safw-report .back,
+.safw-report .change,
+.safw-report .legends,
+.safw-report .legends > *,
+.safw-report .split,
+.safw-report .split > *,
+.safw-report .quality,
+.safw-report footer,
+.safw-report td > div {
+  display: flex;
+  align-items: center;
+}
+.safw-report .head {
+  height: 70px;
+  gap: 18px;
+}
+.safw-report .brand {
+  font-size: 24px;
+  letter-spacing: -1px;
+  font-weight: 800;
+  gap: 10px;
+}
+.safw-report .slash {
+  height: 23px;
+  width: 1px;
+  background: var(--line);
+}
+.safw-report .section,
+.safw-report .back,
+.safw-report .refresh {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.safw-report .back {
+  gap: 7px;
+  color: var(--green);
+  height: 40px;
+}
+.safw-report .refresh {
+  margin-left: auto;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #edf3f1;
+  font-size: 12px;
+  gap: 6px;
+  min-height: 34px;
+}
+.safw-report .intro,
+.safw-report .row,
+.safw-report .split {
+  justify-content: space-between;
+}
+.safw-report .intro {
+  margin: 32px 0 23px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.safw-report h1 {
+  font-size: 32px;
+  letter-spacing: -1.35px;
+  line-height: 1.16;
+  font-weight: 700;
+}
+.safw-report p {
+  color: var(--muted);
+  margin-top: 6px;
+  font-size: 14px;
+}
+.safw-report .controls {
+  gap: 10px;
+}
+.safw-report .controls > * {
+  justify-content: center;
+  border-radius: 11px;
+  padding: 0 15px;
+  height: 43px;
+  font-size: 13.5px;
+  gap: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.safw-report .controls label {
+  position: relative;
+  background: #fff;
+  border: 1px solid #d8e0dd;
+}
+.safw-report .controls select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+.safw-report .controls .export {
+  color: white;
+  background: var(--green);
+}
+.safw-report .metrics,
+.safw-report .content {
+  display: grid;
+  gap: 18px;
+}
+.safw-report .metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+.safw-report .content {
+  grid-template-columns: minmax(0, 1.83fr) minmax(320px, 1fr);
+  gap: 20px;
+}
+.safw-report .metric,
+.safw-report .panel {
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 3px #203c3205;
+  background: white;
+  border-radius: 18px;
+  min-width: 0;
+}
+.safw-report .metric {
+  position: relative;
+  text-align: left;
+  padding: 19px 20px;
+  overflow: hidden;
+}
+.safw-report .name {
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #4d625d;
+}
+.safw-report .square {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--ink);
+  justify-content: center;
+}
+.safw-report .metric strong {
+  font-size: 33px;
+  line-height: 1.14;
+  margin: 12px 0 6px;
+  display: block;
+  letter-spacing: -1.25px;
+}
+.safw-report .change {
+  display: inline-flex;
+  gap: 2px;
+  color: #087355;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.safw-report .down {
+  color: #aa472b;
+}
+.safw-report .metric[aria-pressed="true"] {
+  background: #074e42;
+  color: white;
+  border-color: #074e42;
+}
+.safw-report .metric[aria-pressed="true"] .square {
+  background: #ffffff21;
+  color: #c3fbe6;
+}
+.safw-report .metric[aria-pressed="true"] .name {
+  color: #edf9f5;
+}
+.safw-report .metric[aria-pressed="true"] .change {
+  color: #94efc8;
+}
+.safw-report .sp {
+  position: absolute;
+  bottom: 18px;
+  right: 17px;
+  width: 40%;
+  max-width: 116px;
+}
+.safw-report .panel {
+  padding: 23px 25px;
+}
+.safw-report h2 {
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  font-weight: 700;
+}
+.safw-report .seg {
+  display: flex;
+  padding: 3px;
+  background: #f1f5f3;
+  border-radius: 10px;
+}
+.safw-report .seg button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 30px;
+  border-radius: 7px;
+  color: #697e78;
+}
+.safw-report .seg button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--green);
+  box-shadow: 0 1px 4px #13332624;
+}
+.safw-report .legends {
+  gap: 18px;
+  margin-top: 6px;
+}
+.safw-report .legends > *,
+.safw-report .row > span,
+.safw-report .split > *,
+.safw-report small,
+.safw-report footer {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.safw-report .legends > *,
+.safw-report .split > * {
+  gap: 7px;
+}
+.safw-report .legends button {
+  height: 27px;
+}
+.safw-report .legends i {
+  width: 19px;
+  border-top: 3px solid var(--ink);
+  border-radius: 2px;
+}
+.safw-report .legends button i {
+  border-top: 2px dashed #8594ad;
+}
+.safw-report .legends button[aria-pressed="false"] {
+  text-decoration: line-through;
+}
+.safw-report .plot {
+  height: 215px;
+  margin: 28px 17px 31px 46px;
+  position: relative;
+  touch-action: pan-y;
+  cursor: crosshair;
+  outline-offset: 5px;
+}
+.safw-report .tick,
+.safw-report .graph,
+.safw-report .cross,
+.safw-report .pin,
+.safw-report .xdate,
+.safw-report .bubble {
+  position: absolute;
+  pointer-events: none;
+}
+.safw-report .tick {
+  width: 100%;
+  border-top: 1px dashed #dfe6e3;
+}
+.safw-report .tick span {
+  position: absolute;
+  right: calc(100% + 11px);
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: var(--muted);
+}
+.safw-report .graph {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.safw-report .xdate {
+  transform: translateX(-50%);
+  white-space: nowrap;
+  top: calc(100% + 13px);
+}
+.safw-report .cross {
+  inset-block: 0;
+  border-left: 1px dashed #8d9e99;
+}
+.safw-report .pin {
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  box-shadow: 0 0 0 2px var(--ink);
+  background: var(--ink);
+  border-radius: 50%;
+  z-index: 1;
+}
+.safw-report .bubble {
+  top: 12px;
+  left: 10px;
+  background: #153932;
+  color: white;
+  border-radius: 10px;
+  min-width: max-content;
+  padding: 10px 12px;
+  font-size: 13px;
+  box-shadow: 0 4px 16px #08291d1c;
+}
+.safw-report .bubble.right {
+  right: 10px;
+  left: auto;
+}
+.safw-report .bubble small {
+  color: #c3d9d2;
+  display: block;
+  margin-top: 4px;
+}
+.safw-report .distribution {
+  display: flex;
+  flex-direction: column;
+}
+.safw-report .ringwrap {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  margin: 11px auto;
+}
+.safw-report .ringwrap svg {
+  transform: rotate(-90deg);
+}
+.safw-report .ringwrap > div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.safw-report .ringwrap strong {
+  font-size: 26px;
+  letter-spacing: -1px;
+}
+.safw-report .ringwrap span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.safw-report .mixlist {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 24px;
+  margin-top: auto;
+}
+.safw-report .mixlist button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #405b53;
+  font-size: 13px;
+  min-height: 34px;
+  white-space: nowrap;
+  border-radius: 6px;
+}
+.safw-report .mixlist button[aria-pressed="true"] {
+  background: #edf5f2;
+}
+.safw-report .mixlist b {
+  margin-left: auto;
+  font-weight: 600;
+  color: #163830;
+}
+.safw-report .mixlist i,
+.safw-report .split i {
+  background: #086852;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.safw-report table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 11px;
+  font-size: 13px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.safw-report th {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+  height: 34px;
+}
+.safw-report td {
+  height: 42px;
+  border-top: 1px solid #eef1ef;
+  font-weight: 600;
+}
+.safw-report td:first-child,
+.safw-report th:first-child {
+  text-align: left;
+}
+.safw-report td > div {
+  gap: 10px;
+}
+.safw-report .strip {
+  display: inline-block;
+  height: 6px;
+  width: 76px;
+  margin-right: 12px;
+  border-radius: 10px;
+  background: #eef2f1;
+  vertical-align: middle;
+  overflow: hidden;
+}
+.safw-report .strip i,
+.safw-report .track i {
+  display: block;
+  height: 100%;
+  border-radius: 10px;
+}
+.safw-report .ratio {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 20px 0 16px;
+}
+.safw-report .ratio strong {
+  display: block;
+  color: var(--green);
+  font-size: 33px;
+  letter-spacing: -1.4px;
+}
+.safw-report .track {
+  height: 13px;
+  border-radius: 10px;
+  background: #9bdccd;
+}
+.safw-report .track i {
+  background: #086852;
+  border-radius: 10px 0 0 10px;
+  border-right: 3px solid white;
+}
+.safw-report .split {
+  margin: 13px 0 23px;
+}
+.safw-report .split b {
+  color: #142e29;
+}
+.safw-report .split span:last-child i {
+  background: #9bdccd;
+}
+.safw-report .quality {
+  border-top: 1px solid var(--line);
+  padding-top: 21px;
+  gap: 10px;
+}
+.safw-report h3 {
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+.safw-report .quality b {
+  margin-left: auto;
+  font-size: 19px;
+  letter-spacing: -0.6px;
+}
+.safw-report footer {
+  justify-content: center;
+  gap: 6px;
+  padding: 26px 0;
+}
+@media (max-width: 1000px) {
+  .safw-report .wrap {
+    padding: 0 24px;
+  }
+  .safw-report .metrics,
+  .safw-report .content {
+    gap: 12px;
+  }
+  .safw-report .metric,
+  .safw-report .panel {
+    padding: 17px;
+  }
+  .safw-report .sp {
+    right: 10px;
+    bottom: 16px;
+    width: 37%;
+  }
+  .safw-report .mixlist {
+    column-gap: 12px;
+  }
+  .safw-report .strip {
+    display: none;
+  }
+  .safw-report .metric strong {
+    font-size: 28px;
+  }
+  .safw-report .name {
+    font-size: 13px;
+    gap: 7px;
+  }
+}
+@media (max-width: 850px) {
+  .safw-report .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .safw-report .content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .safw-report .distribution {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    align-items: center;
+  }
+  .safw-report .distribution h2 {
+    grid-column: 1/-1;
+  }
+  .safw-report .mixlist {
+    display: block;
+    margin: 8px 0 0 18px;
+  }
+  .safw-report .mixlist button {
+    width: 100%;
+    height: 36px;
+  }
+  .safw-report .ringwrap {
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .safw-report .controls > * {
+    padding: 0 12px;
+  }
+  .safw-report .head {
+    height: 62px;
+  }
+  .safw-report .intro {
+    margin: 25px 0 18px;
+  }
+  .safw-report h1 {
+    font-size: 27px;
+  }
+  .safw-report .plot {
+    height: 200px;
+  }
+}
+@media (max-width: 620px) {
+  .safw-report .wrap {
+    padding: 0 16px;
+  }
+  .safw-report .head {
+    gap: 11px;
+    height: 59px;
+  }
+  .safw-report .section,
+  .safw-report .back {
+    font-size: 12px;
+  }
+  .safw-report .brand {
+    font-size: 20px;
+    gap: 7px;
+  }
+  .safw-report .brand img {
+    width: 31px;
+    height: 31px;
+  }
+  .safw-report .back {
+    display: none;
+  }
+  .safw-report .intro {
+    gap: 15px;
+    margin: 22px 0 15px;
+  }
+  .safw-report p {
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .safw-report .controls {
+    width: 100%;
+    gap: 9px;
+  }
+  .safw-report .controls > * {
+    font-size: 13px;
+    height: 42px;
+    flex: 1;
+    padding: 0 6px;
+  }
+  .safw-report .metrics {
+    gap: 10px;
+    margin-bottom: 13px;
+  }
+  .safw-report .metric,
+  .safw-report .panel {
+    border-radius: 15px;
+    padding: 15px;
+  }
+  .safw-report .metric {
+    padding: 13px;
+  }
+  .safw-report .name {
+    font-size: 12px;
+    white-space: nowrap;
+    gap: 6px;
+  }
+  .safw-report .square {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+  .safw-report .square svg {
+    width: 15px;
+  }
+  .safw-report .sp {
+    width: 39%;
+    bottom: 12px;
+  }
+  .safw-report .metric strong {
+    margin: 8px 0 2px;
+    font-size: 26px;
+  }
+  .safw-report .change {
+    font-size: 11px;
+  }
+  .safw-report h2 {
+    font-size: 16px;
+  }
+  .safw-report .row > span {
+    font-size: 11px;
+  }
+  .safw-report .ranking .row {
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+  }
+  .safw-report .legends {
+    gap: 11px;
+  }
+  .safw-report .legends > * {
+    font-size: 11px;
+  }
+  .safw-report .legends i {
+    width: 14px;
+  }
+  .safw-report .plot {
+    height: 164px;
+    margin: 17px 13px 29px 37px;
+  }
+  .safw-report .tick span,
+  .safw-report .xdate {
+    font-size: 10px;
+  }
+  .safw-report .tick span {
+    right: calc(100% + 7px);
+  }
+  .safw-report .mixlist {
+    margin-left: 15px;
+  }
+  .safw-report .mixlist button {
+    font-size: 12px;
+  }
+  .safw-report .ringwrap strong {
+    font-size: 20px;
+  }
+  .safw-report .quality .square {
+    width: 32px;
+    height: 32px;
+  }
+  .safw-report td > div {
+    gap: 6px;
+  }
+  .safw-report table,
+  .safw-report th {
+    font-size: 12px;
+  }
+  .safw-report footer {
+    font-size: 11px;
+    text-align: center;
+  }
+  .safw-report footer svg {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .safw-report .wrap {
+    padding: 0 10px;
+  }
+  .safw-report .name {
+    font-size: 11px;
+  }
+  .safw-report .metric {
+    padding: 11px;
+  }
+  .safw-report .sp {
+    width: 32%;
+  }
+  .safw-report .plot .x1,
+  .safw-report .plot .x3 {
+    display: none;
+  }
+  .safw-report .legends {
+    gap: 6px;
+  }
+  .safw-report .ratio {
+    font-size: 12px;
+  }
+  .safw-report .panel {
+    padding: 13px;
+  }
+  .safw-report .ringwrap strong {
+    font-size: 17px;
+  }
+}

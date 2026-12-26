@@ -1,77 +1,262 @@
-import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useId, useState } from "react";
+import { fmt, dayText } from "./reportData";
 
-const count = n => n.toLocaleString("en-US");
-const date = iso => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", {
-  day: "numeric", month: "short", timeZone: "UTC"
-});
-
-export function Metric({icon: Icon, label, value}) {
-  return <div className="min-w-0 rounded-2xl bg-accent p-4">
-    <Icon size={19} className="mb-3 text-primary" aria-hidden />
-    <p className="text-2xl font-semibold tabular-nums">{count(value)}</p>
-    <p className="text-sm text-muted-foreground">{label}</p>
-  </div>;
+function curve(values, width, height, max) {
+  const step = width / (values.length - 1);
+  const ys = values.map((n) => height - (height * n) / max);
+  return ys
+    .map((y, i) =>
+      i
+        ? "C" +
+          (i - 0.55) * step +
+          " " +
+          ys[i - 1] +
+          "," +
+          (i - 0.45) * step +
+          " " +
+          y +
+          "," +
+          i * step +
+          " " +
+          y
+        : "M0 " + y,
+    )
+    .join(" ");
 }
-
-export function Breakdown({title, rows, note}) {
-  const total = rows.reduce((sum, [,value]) => sum + value, 0);
-  return <section className="tool-card">
-    <h2 className="mb-1 text-base font-semibold">{title}</h2>
-    <p className="text-xs text-muted-foreground">{note}</p>
-    <ul className="mt-4 space-y-4">
-      {rows.map(([label,value]) => <li key={label}>
-        <div className="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
-          <span>{label}</span><strong className="tabular-nums">{count(value)}</strong>
-        </div>
-        <div className="h-1.5 rounded-full bg-accent">
-          <div className="h-full rounded-full bg-primary" style={{width: total ? (100*value/total)+"%" : 0}} />
-        </div>
-      </li>)}
-    </ul>
-  </section>;
+export function Spark({ series, color }) {
+  const id = useId();
+  const low = Math.min(...series) * 0.76;
+  const d = curve(
+    series.map((v) => v - low),
+    100,
+    32,
+    Math.max(...series) - low || 1,
+  );
+  return (
+    <svg className="sp" viewBox="-2 -4 104 42" aria-hidden="true">
+      <defs>
+        <linearGradient id={id} x2="0%" y2="100%">
+          <stop stopColor={color} stopOpacity=".3" />
+          <stop offset="1" stopColor={color} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={d + " L100 36 H0 Z"} fill={"url(#" + id + ")"} />
+      <path
+        d={d}
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
 }
-
-export function ActivityChart({days, hours}) {
-  const [metric,setMetric] = useState("events");
-  const [selected,setSelected] = useState(null);
-  const isHourly = metric === "hours";
-  const points = (isHourly ? hours : days).map(row => ({
-    label: isHourly ? String(row.hour).padStart(2,"0")+":00" : date(row.day),
-    value: metric === "signups" ? row.signups : row.events,
-  }));
-  const peak = Math.max(1,...points.map(p=>p.value));
-  const at = selected ?? (isHourly ? Math.max(0,points.findIndex(p=>p.value===peak)) : points.length-1);
-  const current = points[at] ?? points[0];
-  const unit = value => (metric === "signups" ? "confirmed sign-up" : "event") + (value === 1 ? "" : "s");
-  return <section className="tool-card">
-    <div className="tool-switch">
-      {[["events","Activity"],["signups","Sign-ups"],["hours","Hours"]].map(([id,name]) =>
-        <button key={id} aria-pressed={metric===id} onClick={()=>{setMetric(id);setSelected(null);}}>{name}</button>)}
-    </div>
-    <div className="mb-4 flex items-center justify-between gap-1">
-      <button className="tool-icon disabled:opacity-40" aria-label={isHourly ? "Previous hour" : "Previous day"}
-        disabled={at===0} onClick={()=>setSelected(at-1)}><ChevronLeft size={18}/></button>
-      <p className="text-center text-sm" aria-live="polite">
-        <strong>{current.label}</strong> · {count(current.value)} {unit(current.value)}
-      </p>
-      <button className="tool-icon disabled:opacity-40" aria-label={isHourly ? "Next hour" : "Next day"}
-        disabled={at===points.length-1} onClick={()=>setSelected(at+1)}><ChevronRight size={18}/></button>
-    </div>
-    <div className="flex h-36 items-end gap-1">
-      {points.map((point,i) => <button key={point.label} type="button"
-        className="flex h-full min-w-0 flex-1 items-end rounded-t-md focus-visible:outline-primary"
-        aria-label={point.label+" · "+count(point.value)+" "+unit(point.value)}
-        aria-pressed={current===point} onClick={()=>setSelected(i)} onFocus={()=>setSelected(i)}>
-        <span aria-hidden className={"block w-full rounded-t-md "+(current===point?"bg-primary":"bg-primary/40")}
-          style={{height:point.value ? Math.max(5,100*point.value/peak)+"%" : "2px"}} />
-      </button>)}
-    </div>
-    <div className="mt-2 flex justify-between text-xs text-muted-foreground">
-      <span>{points[0].label}</span><span>UTC</span><span>{points.at(-1).label}</span>
-    </div>
-    <p className="mt-3 text-xs text-muted-foreground">
-      {isHourly ? "Events grouped by hour over the last 14 days." : "Last 14 days including today. Select a day to see its total."}
-    </p>
-  </section>;
+function ceiling(max) {
+  const interval = 10 ** Math.max(0, Math.floor(Math.log10(max / 4 || 1)));
+  return Math.ceil(max / 4 / interval) * interval * 4;
+}
+export function Trend({ rows, previous, metric }) {
+  const [compare, setCompare] = useState(true);
+  const [point, select] = useState(null);
+  const [shape, setShape] = useState("line");
+  const active = rows.map((d) => d[metric.key]),
+    prior = previous.map((d) => d[metric.key]);
+  const max = ceiling(Math.max(1, ...active, ...(compare ? prior : []))) || 4;
+  const i = point ?? active.length - 1,
+    pos =
+      shape === "line"
+        ? (i / (rows.length - 1)) * 100
+        : (100 * (i + 0.5)) / rows.length;
+  const line = curve(active, 660, 216, max),
+    dashed = curve(prior, 660, 216, max);
+  const fraction = (n) => 100 - (n / max) * 100 + "%";
+  const id = useId();
+  const shown = new Set(
+    Array.from({ length: rows.length === 7 ? 4 : 6 }, (_, j) =>
+      Math.round(((rows.length - 1) * j) / (rows.length === 7 ? 3 : 5)),
+    ),
+  );
+  function move(e) {
+    const box = e.currentTarget.getBoundingClientRect();
+    const ratio = (e.clientX - box.left) / box.width;
+    const index =
+      shape === "line"
+        ? Math.round(ratio * (rows.length - 1))
+        : Math.floor(ratio * rows.length);
+    select(Math.min(rows.length - 1, Math.max(0, index)));
+  }
+  return (
+    <section className="panel trend">
+      <div className="row">
+        <h2>{metric.title}</h2>
+        <div className="seg">
+          {["line", "bar"].map((name) => (
+            <button
+              key={name}
+              aria-label={name + " chart"}
+              aria-pressed={shape === name}
+              onClick={() => setShape(name)}
+            >
+              <svg
+                viewBox="0 0 18 18"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d={
+                    name === "line"
+                      ? "M2 13l5-6 4 3 5-7"
+                      : "M3 15V9M9 15V3M15 15V6"
+                  }
+                />
+              </svg>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="legends">
+        <span>
+          <i />
+          Selected period
+        </span>
+        <button aria-pressed={compare} onClick={() => setCompare(!compare)}>
+          <i />
+          Previous period
+        </button>
+      </div>
+      <div
+        className="plot"
+        tabIndex={0}
+        role="slider"
+        aria-label="Daily totals"
+        aria-valuenow={i + 1}
+        aria-valuemin={1}
+        aria-valuemax={rows.length}
+        aria-valuetext={
+          dayText(rows[i].date) +
+          ", " +
+          fmt(active[i]) +
+          (compare ? ", previous " + fmt(prior[i]) : "")
+        }
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            e.preventDefault();
+            select(
+              Math.max(
+                0,
+                Math.min(rows.length - 1, i + (e.key === "ArrowLeft" ? -1 : 1)),
+              ),
+            );
+          }
+          if (e.key === "Escape") select(null);
+          if (e.key === "Home" || e.key === "End") {
+            e.preventDefault();
+            select(e.key === "Home" ? 0 : rows.length - 1);
+          }
+        }}
+        onPointerMove={move}
+        onPointerDown={move}
+        onPointerLeave={(e) => {
+          if (e.pointerType === "mouse") select(null);
+        }}
+        onBlur={() => select(null)}
+      >
+        {[4, 3, 2, 1, 0].map((v) => (
+          <div className="tick" key={v} style={{ top: 25 * (4 - v) + "%" }}>
+            <span>{fmt((max * v) / 4)}</span>
+          </div>
+        ))}
+        <svg
+          className="graph"
+          viewBox="0 0 660 216"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id={id} x2="0%" y2="100%">
+              <stop stopColor={metric.ink} stopOpacity=".23" />
+              <stop offset="1" stopColor={metric.ink} stopOpacity=".012" />
+            </linearGradient>
+          </defs>
+          {shape === "line" ? (
+            <path d={line + " L660 216 H0Z"} fill={"url(#" + id + ")"} />
+          ) : (
+            active.map((n, j) => (
+              <rect
+                key={j}
+                rx="3"
+                fill={metric.ink}
+                opacity={j === i ? 1 : 0.75}
+                x={(j * 660) / active.length + 3}
+                width={660 / active.length - 6}
+                y={216 - (216 * n) / max}
+                height={(216 * n) / max}
+              />
+            ))
+          )}
+          {compare && (
+            <path
+              d={dashed}
+              transform={
+                shape === "bar"
+                  ? "translate(" +
+                    330 / rows.length +
+                    " 0) scale(" +
+                    (rows.length - 1) / rows.length +
+                    " 1)"
+                  : undefined
+              }
+              stroke="#8594ad"
+              vectorEffect="non-scaling-stroke"
+              strokeWidth="1.9"
+              fill="none"
+              strokeDasharray="5 6"
+              strokeLinecap="round"
+            />
+          )}
+          {shape === "line" && (
+            <path
+              d={line}
+              stroke={metric.ink}
+              strokeWidth="2.9"
+              fill="none"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+        </svg>
+        <div
+          className="pin"
+          style={{ left: pos + "%", top: fraction(active[i]) }}
+        />
+        {point !== null && (
+          <div className="cross" style={{ left: pos + "%" }}>
+            <div className={"bubble " + (pos > 55 ? "right" : "")}>
+              <b>{dayText(rows[i].date)}</b> · {fmt(active[i])}
+              {compare && (
+                <small>
+                  {dayText(previous[i].date)} · {fmt(prior[i])}
+                </small>
+              )}
+            </div>
+          </div>
+        )}
+        {[...shown].map((j, ix) => (
+          <small
+            className={"xdate " + (rows.length === 7 ? "" : "x" + ix)}
+            key={j}
+            style={{ left: (j / (rows.length - 1)) * 100 + "%" }}
+          >
+            {dayText(rows[j].date)}
+          </small>
+        ))}
+      </div>
+    </section>
+  );
 }
