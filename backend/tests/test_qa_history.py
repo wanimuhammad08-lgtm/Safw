@@ -23,6 +23,7 @@ def test_history_isolation_and_pagination(monkeypatch):
     monkeypatch.setattr(server, "retrieve_hadiths_v2", lambda *args, **kwargs: [])
     monkeypatch.setattr(server, "retrieve_duas", lambda *args, **kwargs: [])
     monkeypatch.setattr(server, "generate_answer", AsyncMock(return_value={"answer": "Test response"}))
+    monkeypatch.setattr(server, "verified_sources", AsyncMock(return_value=([], [])))
     monkeypatch.setattr(qa_history, "PAGE_SIZE", 2)
     a, b = guest(), guest()
     path = "/api/ai/history"

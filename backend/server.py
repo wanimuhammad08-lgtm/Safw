@@ -13,8 +13,6 @@ from datetime import datetime, timezone
 from pydantic import BaseModel, Field
 import requests
 
-from groq import Groq
-from google import genai as google_genai
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
@@ -22,7 +20,8 @@ load_dotenv(ROOT_DIR / ".env")
 from routes.hadith import router as hadith_router
 from routes.duas import router as dua_router
 from services.dua_service import dua_service
-from services.answer_sources import answer_sources, evidence_context, retrieve_hadiths_v2
+from services.answer_sources import evidence_context, retrieve_hadiths_v2
+from services.ai_provider import generate_answer, verified_sources
 
 
 from services.verse_notes import router as notes_router
@@ -49,42 +48,6 @@ configure_cors(app)
 
 api = APIRouter(prefix="/api")
 
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
-groq_client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
-
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-if GEMINI_API_KEY:
-    _gemini_client = google_genai.Client(api_key=GEMINI_API_KEY)
-    logging.info("Gemini client initialized with API key")
-else:
-    _gemini_client = None
-    logging.warning("GEMINI_API_KEY not set — Gemini fallback disabled")
-
-def _call_gemini(prompt: str) -> str:
-    """Call Gemini 2.5 Flash with guaranteed JSON output."""
-    response = _gemini_client.models.generate_content(
-        model="models/gemini-2.5-flash",
-        contents=prompt,
-        config={
-            "temperature": 0.2,
-            "max_output_tokens": 4000,
-            "response_mime_type": "application/json",
-        },
-    )
-    return response.text
-
-def _call_gemini_fallback(prompt: str) -> str:
-    """Call Gemini 3.6 Flash as secondary fallback with guaranteed JSON output."""
-    response = _gemini_client.models.generate_content(
-        model="models/gemini-3.6-flash",
-        contents=prompt,
-        config={
-            "temperature": 0.2,
-            "max_output_tokens": 4000,
-            "response_mime_type": "application/json",
-        },
-    )
-    return response.text
 ALQURAN_BASE = "https://api.alquran.cloud/v1"
 HADITH_CDN = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions"
 TAFSIR_CDN = "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir"
@@ -399,212 +362,6 @@ def retrieve_duas(question: str, limit: int = 3) -> List[Dict[str, Any]]:
     return [d for _, d in scored[:limit]]
 
 
-SYSTEM_PROMPT = """You are Safw, an AI guide to verified Islamic sources. Be empathetic, state uncertainty and refer personal rulings to a qualified scholar.
-Use only the supplied Hadith identifiers. When evidence is absent, say so and leave the reference lists empty.
-Keep Arabic, verbatim quotations, numbering and grades out of generated prose. The application retrieves them from the source.
-Present differences among the four Sunni schools neutrally when supported by the evidence.
-
-RESPONSE STRUCTURE (MANDATORY — follow this EXACT order for EVERY answer):
-Your `detailed_answer` field MUST follow this 10-section hierarchy IN ORDER. Use markdown with REAL newlines (\\n).
-
-SECTION 1: SALAM
-- Always start with: "Assalamu Alaikum 🤲"
-- Single line only. Must ALWAYS appear.
-
-SECTION 2: INTRODUCTION / DEFINITION
-- 2-4 short lines maximum
-- Simple, beginner-friendly explanation of the topic
-- No repetition, no long paragraphs
-
-SECTION 3: IMPORTANCE & VIRTUES
-- Header: "## Importance & Virtues"
-- 2-5 concise bullet points about spiritual value, wisdom, practical importance
-- Example: "- Strengthens connection with Allah\\n- Brings peace and sincerity\\n- Encouraged by the Prophet ﷺ regularly"
-
-SECTION 4: Supply evidence identifiers separately in the JSON fields.
-
-SECTION 5: KEY RULINGS
-- Header: "## Key Rulings"
-- 2-5 important rulings as bullet points
-- Each ruling: one concise line with the ruling and brief explanation
-- Example: "- **Best Time**: Last third of the night\\n- **Minimum**: 2 rak'ah\\n- **Maximum**: No fixed limit, but 8-12 is common"
-
-SECTION 6: STEP-BY-STEP GUIDE (for how-to questions)
-- Header: "## Step-by-Step Guide"
-- Sequential numbered steps (1. 2. 3. etc.)
-- One clear action per step, beginner-friendly
-- Each step: "1. **Title** — Brief explanation"
-- Example: "1. **Make Wudu** — Perform ablution calmly before prayer\\n2. **Pray 2 Rak'ah** — Make intention for Tahajjud, recite Al-Fatiha + another surah"
-
-SECTION 7: COMMON MISTAKES
-- Header: "## Common Mistakes"
-- 2-4 brief bullet points correcting misconceptions
-- Avoid harsh wording, avoid debate tone
-- Example: "- Thinking Tahajjud requires sleeping first (it doesn't)\\n- Praying too fast without khushu"
-
-DO NOT include sections 8, 9, or 10 in the detailed_answer field. Those are handled by separate JSON fields (scholarly_notes and conclusion). End the detailed_answer after Common Mistakes.
-
-FORMATTING RULES:
-- Use actual newline characters (\\n) in the JSON string. NEVER put headers inline.
-- Use ## for section headers, ALWAYS on their OWN LINE with a blank line before.
-- Use **bold** for key Islamic terms.
-- Each numbered step and bullet point MUST be on its OWN LINE.
-- Total words in detailed_answer: 250-450 for step-by-step guides, 150-300 for rulings/opinions.
-
-CORE RULES:
-1. Grounding: Anchor all responses strictly in the Qur'an and authentic Sunnah.
-2. Select at most two directly relevant Hadith identifiers from the supplied library. Never invent a number.
-3. Provide only surah and ayah numbers for directly relevant Quran references you can identify.
-4. Only include scholarly notes when supported by recognized evidence.
-5. Conclusion: Maximum 2-3 short sentences. Calm reflective ending. End with a short dua like "May Allah grant us sincerity. Ameen."
-
-ALWAYS respond with ONLY this JSON (no markdown fences, no extra text):
-{
-  "answer": "<brief direct answer>",
-  "explanation": "<plain language explanation>",
-  "detailed_answer": "<Markdown answer following the 10-section structure above with REAL \\n newlines>",
-  "quran_refs": [{"surah": <int>, "ayah": <int>}],
-  "custom_hadiths": [{"collection": "<provided slug>", "number": "<exact provided number including suffix>"}],
-  "scholarly_notes": "<ONE paragraph: how the 4 madhahib/scholars view this. Mention An-Nawawi, Ibn Taymiyyah, Ibn Baz, etc. Calm neutral scholarly tone. No comparison cards.>",
-  "conclusion": "<2-3 short sentences. Practical takeaway + short dua. Example: 'Tahajjud is among the most beloved voluntary prayers. Consistency matters more than quantity. May Allah accept our prayers and grant us sincerity. Ameen.' >",
-  "evidence_type": "Direct Text Evidence",
-  "related_duas": ["<dua title>"]
-}
-"""
-
-
-async def generate_answer(question: str, mode: str, session_id: str, context: str, conversation_history: list = None) -> Dict[str, Any]:
-    if not groq_client and not gemini_client:
-        raise RuntimeError("No AI provider configured")
-
-    depth_note = "Be thorough and scholarly." if mode == "deep" else "Be simple and beginner-friendly."
-
-    user_text = f"""USER QUESTION: {question}
-
-EXPLANATION DEPTH: {depth_note}
-
-RELEVANT CONTEXT (use what fits, ignore the rest):
-{context}
-
-If no suitable source was found, explain the limitation without guessing.
-
-Respond ONLY with the JSON object as instructed. No markdown fences."""
-
-    # Build messages with conversation history for multi-turn context
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-    if conversation_history:
-        for turn in conversation_history[-6:]:
-            if turn.get("role") in ("user", "assistant") and turn.get("content"):
-                messages.append({"role": turn["role"], "content": turn["content"][:8000]})
-    messages.append({"role": "user", "content": user_text})
-
-    response_text = None
-
-    # --- Try Gemini first (super fast and enforces strict JSON) ---
-    if _gemini_client:
-        gemini_prompt = f"{SYSTEM_PROMPT}\n\n{user_text}"
-        for model_fn in [_call_gemini, _call_gemini_fallback]:
-            try:
-                response_text = await asyncio.to_thread(model_fn, gemini_prompt)
-                logging.info("AI response received from Gemini")
-                break
-            except Exception as gemini_err:
-                logging.warning("Gemini attempt failed (%s), trying next...", type(gemini_err).__name__)
-
-    # --- Fallback to Groq if Gemini failed ---
-    if response_text is None and groq_client:
-        for groq_model in ["qwen/qwen3.6-27b", "openai/gpt-oss-120b"]:
-            try:
-                response = await asyncio.to_thread(
-                    groq_client.chat.completions.create,
-                    model=groq_model,
-                    messages=messages,
-                    temperature=0.2,
-                    max_tokens=4000,
-                    response_format={"type": "json_object"},
-                )
-                response_text = response.choices[0].message.content
-                logging.info("AI response received from Groq (%s)", groq_model)
-                break
-            except Exception as groq_err:
-                logging.warning("Groq %s failed: %s", groq_model, type(groq_err).__name__)
-
-    if response_text is None:
-        raise RuntimeError("All AI providers (Gemini, Groq) failed")
-
-    # Parse JSON response
-    cleaned = response_text.strip()
-    cleaned = re.sub(r"^```(?:json)?\s*\n?", "", cleaned)
-    cleaned = re.sub(r"\n?\s*```\s*$", "", cleaned)
-    cleaned = cleaned.strip()
-
-    try:
-        data = json.loads(cleaned)
-    except json.JSONDecodeError:
-        m = re.search(r"\{[\s\S]*\}", cleaned)
-        if m:
-            try:
-                data = json.loads(m.group(0))
-            except json.JSONDecodeError:
-                data = None
-        else:
-            data = None
-
-    # Resilient fallback: If model returned raw markdown instead of valid JSON structure
-    if not data or not isinstance(data, dict):
-        logging.warning("Recovering response into valid Islamic structured schema")
-        data = {
-            "detailed_answer": cleaned,
-            "answer": "",
-            "explanation": "",
-            "quran_refs": [],
-            "custom_hadiths": [],
-            "scholarly_notes": "Consult traditional scholarly commentaries for comparative madhhab analysis.",
-            "conclusion": "And Allah knows best.",
-            "evidence_type": "Scholarly Guidance",
-            "related_duas": [],
-        }
-
-    return data
-
-
-async def generate_scholarly_notes(question: str, answer: str, explanation: str, session_id: str) -> str:
-    """Short scholarly-notes completion when the main model left it empty."""
-    if not groq_client:
-        raise RuntimeError("Groq API key not configured")
-
-    system_msg = (
-        "You are an Islamic scholarship summarizer. Output ONLY a plain paragraph "
-        "(2-3 sentences, ~40-60 words) describing the scholarly landscape: mention "
-        "the four Sunni madhahib (Hanafi, Maliki, Shafi'i, Hanbali) where they differ, "
-        "note key scholars (Ibn Taymiyyah, An-Nawawi, Ibn Baz, Al-Albani). "
-        "No JSON. No greetings. End with 'Allah knows best.' if uncertainty exists."
-    )
-
-    user_text = (
-        f"QUESTION: {question}\n\n"
-        f"PRELIMINARY ANSWER: {answer}\n\n"
-        f"EXPLANATION: {explanation}\n\n"
-        "Write the scholarly notes paragraph now."
-    )
-
-    response = await asyncio.to_thread(
-        groq_client.chat.completions.create,
-        model="llama-3.3-70b-versatile",
-        messages=[
-            {"role": "system", "content": system_msg},
-            {"role": "user", "content": user_text},
-        ],
-        temperature=0.3,
-        max_tokens=300,
-    )
-
-    text = response.choices[0].message.content.strip()
-    text = re.sub(r"^```[a-z]*\s*|\s*```$", "", text)
-    text = text.strip('"').strip()
-    return text
-
-
 # ── Routes ────────────────────────────────────────────────────────────────────
 @api.get("/")
 async def root():
@@ -646,18 +403,9 @@ async def ai_ask(req: AskRequest, owner=Depends(history_owner)):
 
     context = library_text + duas_text
 
-    try:
-        data = await generate_answer(req.question, req.mode, session_id, context, req.conversation_history or [])
-    except Exception:
-        logging.warning("AI generation failed; serving local fallback")
-        data = {
-            "answer": "The AI service is temporarily unavailable. Please try again later.",
-            "explanation": "",
-            "notice": "No answer was generated.",
-            "related_duas": [d["title"] for d in duas[:3]],
-        }
-
-    hadith_refs, quran_refs = await answer_sources(data, quran_surah, rag_hits)
+    data = await generate_answer(req.question, req.mode, session_id, context, req.conversation_history or [])
+    hadith_refs, quran_refs = await verified_sources(data, quran_surah, rag_hits)
+    data["related_duas"] = list(dict.fromkeys(d["title"] for d in duas if d["title"] in (data.get("related_duas") or [])))
 
     record_id = str(uuid.uuid4())
     response = AskResponse(
