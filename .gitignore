@@ -68,3 +68,4 @@ dump.rdb
 *.sqlite
 *.sqlite-*
 *.db
+supabase/.temp/

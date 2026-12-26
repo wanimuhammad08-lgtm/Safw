@@ -176,7 +176,7 @@ traffic. Ask AI also relies on this index for Hadith evidence.
 
 ### Q&A history
 
-The API stores answered questions in MongoDB's `qa_history` collection. Keep the
+For local development the API stores answered questions in MongoDB’s `qa_history` collection. Keep the
 connection string in the backend environment. The database account needs
 `readWrite` on the configured database. Supabase still handles sign-in.
 
@@ -239,7 +239,7 @@ App opens at `http://localhost:3000`
 The [Safw API](https://safw-backend.onrender.com/api/health) uses the public Git repository on `main`. For backend updates, open `safw-backend` in the Render dashboard and choose **Manual Deploy → Deploy latest commit**. Confirm the commit in the build log.
 - Use the `backend` root and the build and start commands in `render.yaml`.
 - Set backend secrets in the Render dashboard. Configure `CORS_ORIGINS` with the exact HTTPS frontend origins, separated by commas.
-- Set `MONGO_URL` and `DB_NAME` for a hosted MongoDB database. Localhost on Render cannot reach a developer database. Configure Supabase for the same project as the frontend.
+- Set `SAFW_STORAGE=supabase`. Use the Safw project URL and public publishable key for `SUPABASE_URL` and `SUPABASE_KEY`. Apply the migration under `supabase/migrations/` once on a fresh Safw project. The API forwards user authorization or a guest key and row-level policies restrict each record. The optional MongoDB configuration is for local development.
 - The free service builds a snapshot of the Sunnah.com index during the build. Runtime file changes are temporary. A full rebuild can take over 20 minutes. Reuse the current build for runtime environment changes.
 - Verify `/api/health`, `/api/hadith/v2/books` and `/api/hadith/v2/search?q=prayer`. Check collection totals, references and grades. Test saving and reopening a private note with a test account.
 - Set `SAFW_TEST_API_URL` in GitHub Actions variables to run API integration tests against a staging service.

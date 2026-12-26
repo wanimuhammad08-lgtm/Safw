@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from services import qa_history
+from services.supabase_storage import PrivateStore
 
 router = APIRouter(prefix="/quran")
 # Quran Foundation Content v4 /chapters, ordered by chapter ID. 114 chapters, 6236 verses.
@@ -59,8 +60,11 @@ class ReadingPlace(BaseModel):
 
 
 @router.get("/reading-places")
-async def reading_places(response: Response, owner: str = Depends(qa_history.require_owner)):
+async def reading_places(response: Response, owner=Depends(qa_history.require_owner)):
     response.headers["Cache-Control"] = "private, no-store"
+    if isinstance(owner, PrivateStore):
+        slots = {r["ref"]: r["payload"]["key"] for r in await owner.query("place")}
+        return {"places": [slots.get(str(i)) for i in range(1, 4)]}
     try:
         row = await notes().database.reading_places.find_one({"_id": owner}, {"_id": 0})
         return {"places": [(row or {}).get(str(i)) for i in range(1, 4)]}
@@ -70,11 +74,14 @@ async def reading_places(response: Response, owner: str = Depends(qa_history.req
 
 @router.put("/reading-places/{slot}")
 async def set_place(slot: int, response: Response, payload: Optional[ReadingPlace] = None,
-                    owner: str = Depends(qa_history.require_owner)):
+                    owner=Depends(qa_history.require_owner)):
     response.headers["Cache-Control"] = "private, no-store"
     if slot not in (1, 2, 3):
         raise HTTPException(422, "Choose a reading bookmark from 1 to 3")
     key = verse_key(payload.surah, payload.ayah) if payload else None
+    if isinstance(owner, PrivateStore):
+        await owner.query("place", "POST", row={"ref": str(slot), "payload": {"key": key}}, merge=True)
+        return {"key": key}
     try:
         # Update only this slot, so changes to other places survive across tabs.
         await notes().database.reading_places.update_one(
@@ -94,8 +101,10 @@ def unavailable():
 
 
 @router.get("/notes")
-async def list_notes(response: Response, owner: str = Depends(qa_history.require_owner)):
+async def list_notes(response: Response, owner=Depends(qa_history.require_owner)):
     response.headers["Cache-Control"] = "private, no-store"
+    if isinstance(owner, PrivateStore):
+        return await owner.list_notes()
     try:
         cursor = notes().find({"owner": owner}, {"_id": 0, "owner": 0}).sort("updated", -1)
         return {"items": await cursor.to_list(length=sum(VERSE_COUNTS))}
@@ -105,11 +114,21 @@ async def list_notes(response: Response, owner: str = Depends(qa_history.require
 
 @router.put("/notes/{surah}/{ayah}")
 async def put_note(payload: Note, response: Response, key: str = Depends(verse_key),
-                   owner: str = Depends(qa_history.require_owner)):
+                   owner=Depends(qa_history.require_owner)):
     response.headers["Cache-Control"] = "private, no-store"
     # A deterministic primary key also prevents duplicate creations before startup indexing.
     identity = {"_id": f"{owner}/{key}", "owner": owner, "key": key}
     fields = {"text": payload.text, "revision": uuid4().hex, "updated": datetime.now(timezone.utc)}
+    if isinstance(owner, PrivateStore):
+        item = {"key": key, **fields, "updated": fields["updated"].isoformat()}
+        row = {"payload": item, "revision": fields["revision"]}
+        if payload.revision is None:
+            await owner.query("note", "POST", row={"ref": key, **row})
+        elif not await owner.query("note", "PATCH", row=row, filters={
+            "ref": "eq." + key, "revision": "eq." + payload.revision,
+        }):
+            raise conflict()
+        return item
     try:
         if payload.revision is None:
             await notes().insert_one({**identity, **fields})
@@ -128,7 +147,13 @@ async def put_note(payload: Note, response: Response, key: str = Depends(verse_k
 
 @router.delete("/notes/{surah}/{ayah}", status_code=204)
 async def delete_note(payload: Revision, key: str = Depends(verse_key),
-                      owner: str = Depends(qa_history.require_owner)):
+                      owner=Depends(qa_history.require_owner)):
+    if isinstance(owner, PrivateStore):
+        if not await owner.query("note", "DELETE", filters={
+            "ref": "eq." + key, "revision": "eq." + payload.revision,
+        }):
+            raise conflict()
+        return Response(status_code=204, headers={"Cache-Control": "private, no-store"})
     try:
         result = await notes().delete_one({"owner": owner, "key": key, "revision": payload.revision})
         if not result.deleted_count:

@@ -12,8 +12,8 @@ services:
         sync: false
       - key: SUNNAH_API_KEY
         sync: false
-      - key: MONGO_URL
-        sync: false
+      - key: SAFW_STORAGE
+        value: supabase
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_KEY
