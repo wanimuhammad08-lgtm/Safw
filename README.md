@@ -174,6 +174,14 @@ fresh service can return a successful health check with an empty index.
 Check `hadith_preloaded` at `/api/health` and test search before accepting
 traffic. Ask AI also relies on this index for Hadith evidence.
 
+### Authentication and analytics
+
+Use the project’s **Authentication → URL Configuration** page to set the canonical site URL before sending email links. Confirm email remains enabled. Supabase's built-in sender is for project team testing. For public registration, configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) in Supabase. Test an address outside the project team before setting `REACT_APP_PUBLIC_EMAIL_ENABLED=true` in Vercel and redeploying to remove the team-only notice. That flag controls only the notice. Keep SMTP credentials in Supabase.
+
+Apply SQL migrations in timestamp order. Run `supabase/tests/safw_analytics.sql` in the Safw SQL editor to check role restrictions in a rolled-back transaction. The analytics dashboard at `/admin` shows aggregate counts. Event counters are approximate and client-reported. No role changes are permitted from the browser. A project operator can grant or revoke analytics access in SQL after checking the user's ID and verified email in Authentication. Access requires both an admin profile and confirmed email. Reverting that profile to the user role removes access on the next request.
+
+Ask AI bounds each provider request and verifies evidence identifiers against the reader before saving. When no references resolve, the API returns an error without saving a response. Verify provider latency and the live index after each API deployment.
+
 ### Q&A history
 
 In production, Safw uses its own Supabase project for history, notes, reading positions, profiles and account bookmarks.

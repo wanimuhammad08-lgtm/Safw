@@ -1,45 +1,22 @@
-import { supabase } from './supabase';
+import { supabase } from "./supabase";
 
-function sessionIdentifier() {
+const actions = new Set([
+  "hadith_opened", "quran_surah_opened", "audio_played", "dua_opened",
+  "hadith_search_hit", "hadith_search_empty",
+]);
+const lastEvent = new Map();
+
+// Only a fixed action name is sent. Supabase increments an hourly counter.
+export async function trackEvent(action) {
+  if (!supabase || !actions.has(action) || navigator.globalPrivacyControl === true ||
+      navigator.doNotTrack === "1") return;
+  const now = Date.now();
+  if (now - (lastEvent.get(action) ?? -Infinity) < 5000) return;
+  lastEvent.set(action, now);
   try {
-    const key = "deenguide_session_id";
-    let id = sessionStorage.getItem(key);
-    if (!id) {
-      id = crypto.randomUUID();
-      sessionStorage.setItem(key, id);
-    }
-    return id;
+    const { error } = await supabase.rpc("safw_record_activity", { action_name: action });
+    if (error) lastEvent.delete(action);
   } catch {
-    return null;
+    lastEvent.delete(action);
   }
 }
-
-// Soft rate limiting: Prevent duplicate exact events within 5 seconds
-const RECENT_EVENTS = new Set();
-
-export const trackEvent = async (eventType, feature, metadata = {}) => {
-  try {
-    const sessionId = sessionIdentifier();
-    if (!sessionId) return;
-    const eventKey = `${eventType}_${feature}_${JSON.stringify(metadata)}`;
-    
-    if (RECENT_EVENTS.has(eventKey)) return;
-    RECENT_EVENTS.add(eventKey);
-    setTimeout(() => RECENT_EVENTS.delete(eventKey), 5000);
-
-    // Fetch current user if available (don't block if not)
-    const { data: { session } } = await supabase.auth.getSession();
-    const userId = session?.user?.id || null;
-
-    // Fire and forget insert
-    await supabase.from('analytics_events').insert({
-      user_id: userId,
-      session_id: sessionId,
-      event_type: eventType,
-      feature: feature,
-      metadata: metadata,
-    });
-  } catch (error) {
-    console.warn('Analytics tracking failed');
-  }
-};

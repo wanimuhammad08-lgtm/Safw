@@ -174,7 +174,7 @@ function Reader({number}) {
 
   useEffect(()=>{
     if (!chapter || error) return;
-    trackEvent("quran_surah_opened","quran",{surah:number,surah_name:chapter.englishName});
+    trackEvent("quran_surah_opened");
     const rows = area.current.getElementsByClassName("qr-anchor");
     let frame, previous, lastCompact;
     function measure() {
@@ -259,7 +259,7 @@ function Reader({number}) {
   function play(n,plan) {
     releaseJump.current();
     player.current.start(n,plan || (single ? {to:n} : undefined));
-    trackEvent("audio_played","quran",{surah:number,surah_name:chapter.englishName});
+    trackEvent("audio_played");
   }
   function action(e) {
     const button=e.target.closest("button");

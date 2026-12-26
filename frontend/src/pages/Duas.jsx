@@ -36,7 +36,6 @@ export default function Duas() {
   const [searchResults, setSearchResults] = useState([]);
   const [searchError,setSearchError] = useState(false);
   const [searching, setSearching] = useState(false);
-  const [allCats, setAllCats] = useState([]);
   const searchRef = useRef(null);
   const navigate = useNavigate();
 
@@ -45,7 +44,6 @@ export default function Duas() {
     const CATS_TS_KEY = "dg_duas_cats_ts_v3";
     const CACHE_TTL = 86400000; // 24h
     const applyCategories = (cats) => {
-      setAllCats(cats);
       const grouped = {};
       cats.forEach((cat) => {
         const s = sectionOf(cat.id);
@@ -98,9 +96,7 @@ export default function Duas() {
   const handleToggle = async (catId) => {
     if (expanded === catId) { setExpanded(null); return; }
     setExpanded(catId);
-    // Track dua category open
-    const cat = allCats.find(c => c.id === catId);
-    trackEvent('dua_opened', 'duas', { category: cat?.title || catId });
+    trackEvent('dua_opened');
     if (!topicLists[catId]) {
       try {
         const data = await duasApi.category(catId);

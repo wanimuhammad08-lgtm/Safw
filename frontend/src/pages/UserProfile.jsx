@@ -19,7 +19,7 @@ export default function UserProfile() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Check if user is admin
+  // The dashboard RPC independently enforces access.
   useEffect(() => {
     if (user) {
       supabase.from('profiles').select('role').eq('id', user.id).single().then(({ data }) => {
@@ -109,7 +109,9 @@ export default function UserProfile() {
         const status = error.status || 0;
 
 
-        if (msg.includes("already registered") || msg.includes("already been registered") || msg.includes("user_already_exists") || msg.includes("already exists")) {
+        if (msg.includes("not authorized") || error.code === "email_address_not_authorized") {
+          toast.error("Registration is currently limited to team members.");
+        } else if (msg.includes("already registered") || msg.includes("already been registered") || msg.includes("user_already_exists") || msg.includes("already exists")) {
           toast.error("An account with this email already exists. Please sign in instead.");
         } else if (msg.includes("invalid email") || msg.includes("unable to validate")) {
           toast.error("Please enter a valid email address.");
@@ -178,8 +180,6 @@ export default function UserProfile() {
              {isAdmin && (
                <Link
                  to="/admin"
-                 target="_blank"
-                 rel="noopener noreferrer"
                  className="inline-flex w-full justify-center items-center gap-2 rounded-xl border border-primary bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow transition hover:bg-primary/90"
                >
                  <Shield className="h-4 w-4" /> Go to Admin Dashboard
@@ -226,7 +226,8 @@ export default function UserProfile() {
         </div>
 
         <form onSubmit={mode === "login" ? handleLogin : handleRegister} className="space-y-4">
-          {/* Removed Name field for simpler auth */}
+          {mode === "register" && process.env.REACT_APP_PUBLIC_EMAIL_ENABLED !== "true" &&
+            <p className="rounded-xl bg-accent p-3 text-sm">Registration is currently limited to invited team members. You can still use Safw as a guest.</p>}
           <div>
             <label className="mb-1 block text-sm font-medium" htmlFor="email">Email</label>
             <input

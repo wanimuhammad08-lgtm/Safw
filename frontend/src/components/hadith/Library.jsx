@@ -111,7 +111,7 @@ export function Collection({ collection, books }) {
   const [q, setQ] = useState("");
   const last = stored(PROGRESS);
   useEffect(() => {
-    trackEvent("hadith_opened", "hadith", { collection: collection.slug });
+    trackEvent("hadith_opened");
   }, [collection.slug]);
   return (
     <div className="library">
@@ -147,6 +147,9 @@ export function Results({ q, book, volume }) {
         hadith
           .searchV2({ q, book, book_number: volume, page, per_page: 20 })
           .then((data) => {
+            if (!ignore && page === 1 && q?.trim()) {
+              trackEvent(data.total ? "hadith_search_hit" : "hadith_search_empty");
+            }
             if (!ignore) setState((prev) => ({ ...data, results: [...prev.results, ...data.results] }));
           })
           .catch(() => {

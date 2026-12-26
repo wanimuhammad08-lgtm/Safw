@@ -8,6 +8,7 @@ const clientKeys = [
   "REACT_APP_SUPABASE_URL",
   "REACT_APP_SUPABASE_ANON_KEY",
   "REACT_APP_QIRAAT_ENABLED",
+  "REACT_APP_PUBLIC_EMAIL_ENABLED",
 ];
 
 export default defineConfig(({ mode }) => {
