@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { hizbRanges } from "../../lib/hizbRanges";
 import { juzData } from "../../lib/juz";
 import { NavigationTabs, QuranSearch, VerseChapter } from "./ReaderLibrary";
@@ -28,6 +28,7 @@ export default function ReaderRail({chapters,chapter,verses,here,go,tab,select,r
     : matches(n);
   const compact = tab==="Verse";
   return <aside id="quran-navigator" className={"qr-rail"+(mobile?" qr-mobile-rail":"")+(compact?" qr-tab-verse":"")} aria-label="Quran navigator">
+    {!mobile && close && <button className="qr-close-rail" aria-label="Close navigator" onClick={close}><X/></button>}
     <NavigationTabs tab={tab} select={t=>{
       select(t); search("");
     }}/>

@@ -29,7 +29,7 @@ export function useReaderHeader(locked) {
       if(paused.current) {travel=0;return;}
       const state=root.dataset.readerHeader;
       let next=state;
-      if(y<=12) next="start";
+      if(y<=40) next="start";
       else if(root.dataset.readerJump) next="compact";
       else if(state==="start") {
         if(y>=60) next="compact";
@@ -37,7 +37,7 @@ export function useReaderHeader(locked) {
         if(travel*delta<0) travel=0;
         travel+=delta;
         if(travel>=24) next="compact";
-        if(travel<=-76) next="full";
+        if(travel<=-60) next="full";
       }
       if(next!==state) {
         travel=0;

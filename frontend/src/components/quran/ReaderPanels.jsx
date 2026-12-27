@@ -14,7 +14,7 @@ import TafsirModal from "./TafsirModal";
 
 const titles = { Arabic:"Reading settings", Translation:"Reading settings", Words:"Reading settings", Audio:"Reading settings",
   places:"Reading bookmarks", share:"Share verse", navigate:"Go to", repeat:"Repeat", info:"Surah Info", tafsir:"Tafsir", footnote:"Translation footnote",
-  playback:"Playback options", more:"Verse options", study:"Related content", lessons:"Lessons", reflections:"Reflections", answers:"Answers", hadith:"Hadith", related:"Related verses", words:"Word by word", note:"Private note", embed:"Embed verse",advanced:"Advanced copy", compare:"Pin & compare" };
+  playback:"Playback options", feedback:"Translation feedback", study:"Related content", lessons:"Lessons", reflections:"Reflections", answers:"Answers", hadith:"Hadith", related:"Related verses", words:"Word by word", note:"Private note", embed:"Embed verse",advanced:"Advanced copy", compare:"Pin & compare" };
 
 function Navigation({panel,verses,...props}) {
   const [tab,select]=useState(panel.tab || "Surah");
@@ -47,13 +47,20 @@ function RepeatPanel({ panel, verses, play, close, single, first=1, last=verses.
   </>;
 }
 
-function VerseTools({ single, panel, open, prefs, save, verses, editions, chapter, player, play, close, bookmark, saved, copy }) {
+function VerseTools({ single, panel, open, prefs, save, verses, editions, chapter, player, play, close }) {
   const { kind, n } = panel;
   const v = verses[n-1], key = v.verse_key;
 
   const url = "https://quran.com/" + chapter.number + "/" + n;
   const link = (name,action) => <button key={name} onClick={action}>{name}<ChevronRight/></button>;
-  const menu = list=>list.map(id=>link(titles[id],()=>open(id,n)));
+  if (kind==="feedback") return <div className="qr-scroll">
+    {v.translations.map(t=><div className="qr-resource" key={t.resource_id}>
+      <strong>{credit(editions,t.resource_id)}</strong>
+      <p dir="auto">{plain(t.text)}</p>
+    </div>)}
+    <p>To send feedback, open the verse on Quran.com and select the same translation. Choose More, then Translation Feedback. Quran.com requires a Quran ID.</p>
+    <a className="qr-primary" href={url} target="_blank" rel="noopener noreferrer">Open {key} on Quran.com</a>
+  </div>;
   if (kind==="embed") {
     const escape = value=>value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     const translations = v.translations.map(t=>'<p dir="auto">'+escape(plain(t.text))+'<br>— '+escape(credit(editions,t.resource_id))+'</p>').join("");
@@ -72,7 +79,7 @@ function VerseTools({ single, panel, open, prefs, save, verses, editions, chapte
     </div>;
   }
   if (kind==="words") return <div className="qr-scroll">
-    <p>Quran Foundation · {v.words[0].translation?.language_name}</p>
+    <p>Quran Foundation · {v.words[0]?.translation?.language_name}</p>
     {v.words.filter(w=>w.char_type_name==="word").map(w=><button className="qr-vocab" key={w.id} disabled={!w.audio_url} onClick={()=>player.current.sample(w.audio_url)}>
       <Volume2/><span><b dir="auto">{plain(w.translation?.text) || "Meaning unavailable"}</b><small>{w.transliteration?.text}</small></span>
       <span className="qr-quote" lang="ar">{w.text_uthmani}</span>
@@ -87,19 +94,7 @@ function VerseTools({ single, panel, open, prefs, save, verses, editions, chapte
     <Toggle label="Word tooltip during playback" checked={prefs.playTip} change={playTip=>save({...prefs,playTip})}/>
     {panel.url && <a href={panel.url} target="_blank" rel="noreferrer" download>Open {panel.single?"verse":"surah"} MP3 to download<Download/></a>}
   </div>;
-  return <div className="qr-scroll qr-list">
-    {!single && link("Play this verse only",()=>{play(n,{to:n});close();})}
-    {prefs.mode!=="verse" && <>
-      {link("Play from here",()=>{play(n);close();})}
-      {link(saved.has(key)?"Remove bookmark":"Bookmark",()=>{bookmark(v);close();})}
-      {menu(["note","tafsir","study"])}
-      {link("Copy verse",()=>copy([v]))}
-      {menu(["share"])}
-    </>}
-    {menu(["compare","advanced","words","repeat"])}
-    {link("Translations",()=>open("Translation",n))}
-    {link("Audio settings",()=>open("Audio",n))}
-  </div>;
+  return null;
 }
 
 export default function ReaderPanels(props) {

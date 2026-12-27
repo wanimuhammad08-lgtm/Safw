@@ -1,11 +1,38 @@
+import { Root, Trigger, Portal, Content, Item } from "@radix-ui/react-dropdown-menu";
 import { Link } from "react-router-dom";
 import { memo, useEffect, useRef, useState } from "react";
-import { Book, Network, Lightbulb, Bookmark, Play, Pause, Share2, Copy, PenLine, MoreHorizontal, BookOpen, Layers, GraduationCap, MessagesSquare } from "lucide-react";
+import { Code2, Languages, Pin, Repeat, Settings, MessageSquareText, AudioLines, Book, Network, Lightbulb, Bookmark, Play, Pause, Share2, Copy, PenLine, MoreHorizontal, BookOpen, Layers, GraduationCap, MessagesSquare } from "lucide-react";
 import useIndopak from "./useIndopak";
 import Mushaf from "./Mushaf";
 import ScrollActions from "./ScrollActions";
 import { Words, usePageFont, Translation } from "./Words";
 import { credit, plain } from "./reader";
+
+const options = [
+  ["compare","Pin & compare",Pin], ["advanced","Advanced copy",Copy],
+  ["words","Word by word",BookOpen], ["repeat","Repeat verse",Repeat],
+  ["Translation","Translations",Languages], ["feedback","Translation feedback",MessageSquareText],
+  ["embed","Embed verse",Code2],
+  ["Audio","Audio settings",AudioLines], ["Arabic","Reading settings",Settings],
+];
+
+// Keep the verse identity on the portalled buttons. Clicks from the menu
+// still bubble through the row's React tree to the reader action handler.
+function VerseMenu({verseKey}) {
+  const [surah,n]=verseKey.split(":");
+  return <Root>
+    <Trigger aria-label={"More options "+verseKey}><MoreHorizontal/></Trigger>
+    <Portal>
+      <Content className="qr qr-verse-menu" aria-label={"Verse options "+verseKey} sideOffset={5}
+        align="end" collisionPadding={{top:54,right:12,bottom:76,left:12}}>
+        <Item asChild><button data-action="playOnly" data-chapter={surah} data-n={n}><Play/>Play this verse only</button></Item>
+        {options.map(([id,label,Icon])=><Item key={id} asChild>
+          <button data-action={id} data-chapter={surah} data-n={n}><Icon/>{label}</button>
+        </Item>)}
+      </Content>
+    </Portal>
+  </Root>;
+}
 
 function Row({ v, selected, saved, noted, active, font, prefs, editions, single, inStudy=false }) {
   const key = v.verse_key;
@@ -18,7 +45,7 @@ function Row({ v, selected, saved, noted, active, font, prefs, editions, single,
       <button data-action="copy" aria-label={"Copy " + key}><Copy/></button>
       <button data-action="share" aria-label={"Share " + key}><Share2/></button>
       <button data-action="note" aria-label={"Note for " + key} aria-pressed={noted}><PenLine/></button>
-      <button data-action="more" aria-label={"More options " + key}><MoreHorizontal/></button>
+      <VerseMenu verseKey={key}/>
     </div>
     <Words verse={v} prefs={prefs} font={font} selected={selected}/>
     {v.translations.map(t => <div key={t.resource_id} className="qr-trans" title={inStudy?credit(editions,t.resource_id):undefined}>

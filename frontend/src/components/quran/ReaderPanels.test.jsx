@@ -113,12 +113,16 @@ test("the logo and reading controls share one scroll state across quick reversal
     expect(scroll(65)).toBe("compact");
     expect(scroll(300)).toBe("compact");
     expect(scroll(270)).toBe("compact");
+    expect(scroll(240)).toBe("full");
     expect(scroll(210)).toBe("full");
     expect(scroll(214)).toBe("full");
     expect(scroll(250)).toBe("compact");
     await act(async()=>root.render(<HeaderProbe locked/>));
     expect(scroll(140)).toBe("compact");
     await act(async()=>root.render(<HeaderProbe locked={false}/>));
+    expect(scroll(40)).toBe("start");
+    expect(scroll(55)).toBe("start");
+    expect(scroll(60)).toBe("compact");
     expect(scroll(0)).toBe("start");
     await act(async()=>root.render(null));
     expect(html.dataset.readerHeader).toBeUndefined();
@@ -126,4 +130,12 @@ test("the logo and reading controls share one scroll state across quick reversal
     if(height) Object.defineProperty(html,"scrollHeight",height);
     else delete html.scrollHeight;
   }
+});
+
+test("translation feedback opens the exact public verse without sending private data",async()=>{
+  await render("feedback");
+  const link=document.querySelector('[role="dialog"] a');
+  expect(link.href).toBe("https://quran.com/1/1");
+  expect(link.rel).toContain("noreferrer");
+  expect(link.target).toBe("_blank");
 });

@@ -1,10 +1,32 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useReducer, useRef } from "react";
-import { Pause, Play, SkipBack, SkipForward, X, SlidersHorizontal, Repeat, Loader2 } from "lucide-react";
+import { Root, Trigger, Portal, Content } from "@radix-ui/react-popover";
+import { Volume2, VolumeX, Pause, Play, SkipBack, SkipForward, X, SlidersHorizontal, Repeat, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Recitation } from "./Recitation";
 import { clock, follow, reciterName } from "./reader";
 
-const Player = forwardRef(function Player({ area, open, status, covered, ...options }, ref) {
+function Volume({prefs,save}) {
+  const previous=useRef(prefs.volume || 1);
+  const volume=Math.round(prefs.volume*100);
+  function adjust(value) {
+    if(value>0) previous.current=value;
+    save({...prefs,volume:value});
+  }
+  return <Root>
+    <Trigger aria-label="Playback volume" title={"Volume "+volume+"%"}>{volume?<Volume2/>:<VolumeX/>}</Trigger>
+    <Portal>
+      <Content side="top" sideOffset={12} collisionPadding={10} className="qr qr-volume" aria-label="Playback volume">
+        <button onClick={()=>adjust(volume?0:previous.current)} aria-label={volume?"Mute recitation":"Unmute recitation"}>
+          {volume?<Volume2/>:<VolumeX/>}
+        </button>
+        <input type="range" min="0" max="100" value={volume} aria-label="Recitation volume" onChange={e=>adjust(+e.target.value/100)}/>
+        <output>{volume}%</output>
+      </Content>
+    </Portal>
+  </Root>;
+}
+
+const Player = forwardRef(function Player({ area, open, status, covered, save, ...options }, ref) {
   const { prefs, verses, number, name, reciters } = options;
   const [state, update] = useReducer((s, changes) => ({ ...s, ...changes }), {});
   const { active, playing, verse, word, elapsed, duration, plan, phase, loading } = state;
@@ -84,6 +106,7 @@ const Player = forwardRef(function Player({ area, open, status, covered, ...opti
         <button className="qr-track" onClick={() => open("Audio",verse)}>
           <b>{name} · {number}:{verse}</b><small>{phase || label}</small>
         </button>
+        <Volume prefs={prefs} save={save}/>
         <button aria-label="Previous verse" disabled={options.single || verse <= (options.first || 1)} onClick={() => player.start(verse-1)}><SkipBack/></button>
         <button className="qr-primary" aria-label={playing ? "Pause recitation" : "Resume recitation"} onClick={() => player.toggle()}>
           {loading ? <Loader2 className="animate-spin"/> : playing ? <Pause/> : <Play/>}

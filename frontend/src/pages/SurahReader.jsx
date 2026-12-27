@@ -257,7 +257,7 @@ function Reader({unit,id}) {
   },[visible,parts,scoped,prefs.mode,error,target,single]);
 
   function save(next) {
-    if (prefs.mode!==next.mode || prefs.script!==next.script || prefs.size!==next.size || prefs.translationSize!==next.translationSize || prefs.layout!==next.layout ||
+    if (prefs.mode!==next.mode || prefs.script!==next.script || prefs.size!==next.size || prefs.translationSize!==next.translationSize || prefs.wordSize!==next.wordSize || prefs.layout!==next.layout ||
         prefs.font!==next.font || prefs.mushafLines!==next.mushafLines || prefs.meaning!==next.meaning || prefs.latin!==next.latin ||
         prefs.language!==next.language || prefs.translations.join()!==next.translations.join()) {
       const linked = !scoped && area.current?.querySelector('[data-ayah-row="'+target+'"]')?.getBoundingClientRect();
@@ -318,6 +318,9 @@ function Reader({unit,id}) {
     if (word) {
       if (prefs.pronounce && src) player.current.sample(src);
       if(!prefs.hoverMeaning && !prefs.hoverLatin) open("inspect",n,{word:Number(word),surah});
+    } else if (action==="playOnly") {
+      play(n,{to:n},source);
+      close();
     } else if (action==="play") {
       if (audioPart===source && status.verse===n && status.active) player.current.toggle();
       else play(n,undefined,source);
@@ -333,7 +336,7 @@ function Reader({unit,id}) {
     else navigate("/quran/"+kind+"/"+num);
   };
   const navigatorRail = desktop && rail && <Suspense fallback={<div/>}>
-    <ReaderRail key={section+number} tab={section} select={selectSection}
+    <ReaderRail close={()=>toggleRail()} key={section+number} tab={section} select={selectSection}
       {...{chapters,verses,go,range}} chapter={chapter || {number}} here={here || {}}/>
   </Suspense>;
   const readerClass = "qr qr-reader"+(rail?" with-rail":"");
@@ -350,7 +353,7 @@ function Reader({unit,id}) {
   const controls = {studySurah,single,first:single || part.start,last:single || part.end,action,status:part===audioPart?status:{},panel,chapter,chapters,verses,prefs,save,
     open:(kind,n,options)=>open(kind,n,{surah:number,...options}),range,close,reciters,editions,tafsirs,go,play,player,notes,noteStore,saved,bookmark,copy,share,pinned,pin};
   return <div className={readerClass} style={{"--translation-size":prefs.translationSize+"px"}}>
-    <div className={"qr-bar"+(scoped?" compact":"")}>
+    <div className="qr-bar">
       <div className="qr-place">
         <button aria-label={"Save Page "+here.page_number} title="Reading bookmarks" onClick={()=>open("places",here.verse_number)}><Bookmark/></button>
         <button onClick={()=>toggleRail("Page",false)}>Page {here.page_number}</button>
@@ -385,7 +388,7 @@ function Reader({unit,id}) {
     {prefs.script==="tajweed" && prefs.showRules && prefs.mode!=="translation" && <TajweedKey/>}
     {scoped ? <div className="qr-range-tools">
       <h1>{unit[0].toUpperCase()+unit.slice(1)} {id}</h1>
-      <button onClick={()=>open("Translation",current)}>{credit(editions,prefs.translations[0])}<ChevronDown/></button>
+      {readingChoice || <button onClick={()=>open("Translation",current)}>{credit(editions,prefs.translations[0])}<ChevronDown/></button>}
     </div> : <header className="qr-heading">
       <div className="qr-heading-title">
         <div><div className="sf-kicker">Surah {number}</div><h1>{chapter.englishName}</h1><p>{chapter.englishNameTranslation} · {chapter.revelationType} · {chapter.versesCount} verses</p></div>
@@ -438,7 +441,7 @@ function Reader({unit,id}) {
         if(next) play(next.start,undefined,next);
         else if(!scoped && audioPart.chapter.number<114) navigate("/quran/"+(audioPart.chapter.number+1),{state:{autoplay:true}});
       }}
-      ref={player} area={area} status={setStatus} name={audioPart.chapter.englishName} verses={audioPart.verses} number={audioPart.chapter.number}
+      save={save} ref={player} area={area} status={setStatus} name={audioPart.chapter.englishName} verses={audioPart.verses} number={audioPart.chapter.number}
       open={(kind,n,options)=>open(kind,n,{...options,surah:audioPart.chapter.number})} {...{prefs,reciters,editions,tafsirs}}/>
     {panel && <Suspense fallback={<div className="qr-overlay" role="status">Loading…</div>}><ReaderPanels {...controls}/></Suspense>}
   </div>;
