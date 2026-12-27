@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Recitation } from "./Recitation";
 import { clock, follow, reciterName } from "./reader";
 
-const Player = forwardRef(function Player({ area, open, status, ...options }, ref) {
+const Player = forwardRef(function Player({ area, open, status, covered, ...options }, ref) {
   const { prefs, verses, number, name, reciters } = options;
   const [state, update] = useReducer((s, changes) => ({ ...s, ...changes }), {});
   const { active, playing, verse, word, elapsed, duration, plan, phase, loading } = state;
@@ -36,21 +36,21 @@ const Player = forwardRef(function Player({ area, open, status, ...options }, re
     if (!active) return;
     const row = area.current.querySelector('[data-ayah-row="' + verse + '"]');
     row?.classList.add("reciting");
-    if (row && playing && prefs.follow) {
+    if (row && playing && prefs.follow && !covered) {
       const box = row.getBoundingClientRect();
       if (box.top < 120 || box.bottom > window.innerHeight - 165) {
         follow(row, box.height > window.innerHeight - 285 ? "start" : "center");
       }
     }
     return () => row?.classList.remove("reciting");
-  }, [verse, playing, active, area, status, prefs.follow, prefs.mode, verses]);
+  }, [verse, playing, active, area, status, prefs.follow, prefs.mode, verses, covered]);
 
   useEffect(() => {
     if (!active) return;
     const root = area.current;
     const el = word ? root.querySelector('[data-ayah-row="' + verse + '"] [data-word="' + word + '"]') : null;
     el?.classList.add("spoken");
-    if (el && playing && prefs.follow) {
+    if (el && playing && prefs.follow && !covered) {
       const box = el.getBoundingClientRect();
       if (box.top < 145 || box.bottom > window.innerHeight - 180) follow(el);
     }
@@ -59,7 +59,7 @@ const Player = forwardRef(function Player({ area, open, status, ...options }, re
       el?.classList.remove("spoken");
       root.dispatchEvent(new CustomEvent("reciting"));
     };
-  }, [word, verse, active, area, prefs, playing, verses]);
+  }, [word, verse, active, area, prefs, playing, verses, covered]);
 
   const label = reciterName(reciters,prefs.reciter);
   useEffect(() => {

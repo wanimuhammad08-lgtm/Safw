@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { qurancom } from "../../lib/qurancom";
 import { Minus, Plus, RotateCcw, ChevronRight, AudioLines } from "lucide-react";
 import { defaults, credit, languages, reciterName } from "./reader";
+import { RuleLegend } from "./TajweedKey";
 import useIndopak from "./useIndopak";
 import { usePageFont, Words, Translation } from "./Words";
 
@@ -54,7 +55,7 @@ function TranslationPreview({v,draft,editions}) {
   </div>;
 }
 
-const tabs = { Arabic:"Arabic", Translation:"Translation", Words:"Words", Audio:"Audio" };
+const tabs = { Arabic:"Arabic", Translation:"Translation", Words:"Word by Word", Audio:"Audio" };
 export default function SettingsSidebar({ panel, prefs, save, verses, editions, reciters, tafsirs, close }) {
   const [tab, setTab] = useState(panel.kind);
   const [draft, set] = useState(prefs);
@@ -78,7 +79,8 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
       {tab !== "Audio" && <div ref={preview} className="qr-preview" aria-label={"Preview " + v.verse_key}>
         <div className="qr-preview-title">Preview <span>{v.verse_key}</span></div>
         {tab==="Translation" ? <TranslationPreview key={v.verse_key} {...{v,draft,editions}}/> :
-          <div inert><Words verse={v} limit={v.words.length>10?6:undefined} prefs={draft} font={font}/></div>}
+          <><div inert><Words verse={v} limit={v.words.length>10?6:undefined} prefs={draft} font={font}/></div>
+            {tab==="Arabic" && <TranslationPreview key={v.verse_key} {...{v,draft,editions}}/>}</>}
       </div>}
       {tab === "Arabic" && <>
         {choices("script","Script",{uthmani:"Uthmani",indopak:"IndoPak",tajweed:"Tajweed"})}
@@ -89,12 +91,13 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
             <option value="qpc">QPC Uthmani Hafs</option><option value="naskh">Noto Naskh Arabic</option><option value="amiri">Amiri Quran</option>
           </select>
         </label>}
-        {draft.script === "tajweed" && <p className="qr-legend">
-          <span className="rule ghunnah">Ghunnah</span> · <span className="rule qalaqah">Qalqalah</span> · <span className="rule ikhafa">Ikhfa</span> · <span className="rule idgham_ghunnah">Idgham</span> · <span className="rule madda_necessary">Madd</span>
-        </p>}
+        {draft.script === "tajweed" && <>
+          {toggle("showRules","Show Tajweed rules while reading")}
+          <RuleLegend/>
+        </>}
         {toggle("mushafLines","Match Mushaf lines")}
         <p>At sizes up to 32, Arabic reading follows the printed lines. Larger text and word labels wrap to fit your screen.</p>
-        {draft.script === "uthmani" && /^v[12]$/.test(draft.font) && toggle("glyphCopy","Copy as glyphs for the selected page font")}
+        {(draft.script === "tajweed" || (draft.script === "uthmani" && /^v[12]$/.test(draft.font))) && toggle("glyphCopy","Copy as glyphs for the selected page font")}
         <button className="qr-voice" onClick={()=>switchTab("Audio")}>
           <AudioLines/><span><small>Selected reciter</small>{reciterName(reciters,draft.reciter)}</span><ChevronRight/>
         </button>

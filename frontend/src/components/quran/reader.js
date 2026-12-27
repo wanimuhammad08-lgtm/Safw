@@ -6,7 +6,7 @@ export const defaults = {
   script: "uthmani", font: "v2", size: 32, translationSize: 18,
   translations: [20], layout: "lines", language: "en", mode: "verse",
   hoverMeaning: true, hoverLatin: false, meaning: false, latin: false,
-  pronounce: true, mushafLines: true, glyphCopy: false, reciter: 7, follow: true, playTip: false, autoNext: false,
+  showRules:true, pronounce: true, mushafLines: true, glyphCopy: false, reciter: 7, follow: true, playTip: false, autoNext: false,
   volume: 1, speed: 1, tafsir: 169, speakTranslation: false, speakTafsir: false,
 };
 export const prefKey = "safw:reader:1";

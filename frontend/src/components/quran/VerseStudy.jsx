@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, ArrowUpRight, Loader2, PenLine, MessagesSquare, Layers, Network, Library, GraduationCap } from "lucide-react";
+import { BookOpen, ChevronRight, ArrowUpRight, Loader2, MessagesSquare, Layers, Network, Library, GraduationCap } from "lucide-react";
 import ReadingPlan, { QuranDuas } from "./ReadingPlan";
-import ScrollActions from "./ScrollActions";
 import { quran } from "../../lib/api";
 import { credit, plain } from "./reader";
 
-const tabs = {
+export const studyTabs = {
+  tafsir:["Tafsir",BookOpen],
   lessons: ["Lessons",GraduationCap], reflections:["Reflections",MessagesSquare],
-  study:["Related content",Layers], related:["Related verses",Network],
   ...(process.env.REACT_APP_QIRAAT_ENABLED==="true"?{qiraat:["Qira’at",BookOpen]}:{}), answers:["Answers",BookOpen], hadith:["Hadith",Library],
+  related:["Related verses",Network], study:["Related content",Layers],
 };
 
 const sourceName = {
@@ -69,11 +69,11 @@ function Feed({v,kind,go}) {
   return <>
     <p>{sourceName[kind]}</p>
     {items.map(item=><Article key={item.id} {...{item,kind,go}}/>)}
-    {loading ? <div className="qr-flex qr-study-load" role="status"><Loader2 className="animate-spin"/>Loading {tabs[kind][0].toLowerCase()}…</div> :
+    {loading ? <div className="qr-flex qr-study-load" role="status"><Loader2 className="animate-spin"/>Loading {studyTabs[kind][0].toLowerCase()}…</div> :
       kind==="qiraat" && error===403 ? <p role="status">In-app Qira’at requires additional access from Quran Foundation.</p> :
       error ? <div role="alert"><p>Unable to load this resource right now.</p><button className="qr-primary" onClick={()=>retry(a=>a+1)}>Retry</button></div> :
       <>
-        {!items.length && <p>No matching {tabs[kind][0].toLowerCase()} for {v.verse_key}{more?" on this page":""}.</p>}
+        {!items.length && <p>No matching {studyTabs[kind][0].toLowerCase()} for {v.verse_key}{more?" on this page":""}.</p>}
         {more && <button className="qr-primary" onClick={()=>fetchPage(more)}>Load more</button>}
       </>}
   </>;
@@ -102,23 +102,7 @@ function StudyPath({v,verses,go,chapter,editions,open}) {
 
 export default function VerseStudy({panel,verses,open,go,editions,chapter}) {
   const {kind,n}=panel;
-  const v=verses[n-1], tr=v.translations[0];
-  return <>
-    <ScrollActions tabs label="Study resources">
-      {Object.entries(tabs).map(([id,[label,Icon]])=><button key={id} aria-pressed={kind===id} onClick={()=>open(id,n)}><Icon/>{label}</button>)}
-    </ScrollActions>
-    <div className="qr-scroll">
-      <details className="qr-note-verse" open={v.words.length<=9}>
-        <summary>Quran {v.verse_key}</summary>
-        <div dir="rtl" lang="ar" className="qr-quote">{v.text_uthmani}</div>
-        {tr && <><div dir="auto">{plain(tr.text)}</div><small>{credit(editions,tr.resource_id)}</small></>}
-      </details>
-      {kind==="study" ? <StudyPath {...{v,verses,chapter,editions,go,open}}/> : <Feed key={v.verse_key+kind} {...{v,kind,go}}/>}
-    </div>
-    <div className="qr-flex qr-bottom">
-      <button disabled={n===1} onClick={()=>open(kind,n-1)}><ChevronLeft/>Previous</button>
-      {kind!=="study" && <button onClick={()=>open("note",n)}><PenLine/>Note</button>}
-      <button disabled={n===verses.length} onClick={()=>open(kind,n+1)}>Next<ChevronRight/></button>
-    </div>
-  </>;
+  const v=verses[n-1];
+  return kind==="study" ? <StudyPath {...{v,verses,chapter,editions,go,open}}/> :
+    <Feed key={v.verse_key+kind} {...{v,kind,go}}/>;
 }

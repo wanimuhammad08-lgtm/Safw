@@ -1,12 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { BookOpen, List, BookMarked, Pin, ArrowLeft, ArrowRight, ChevronDown, PanelLeftOpen, Info, Languages, Loader2, Pause, Play, Settings2, Search, NotebookPen } from "lucide-react";
+import { BookOpen, List, BookMarked, Pin, ArrowLeft, ArrowRight, ChevronDown, Info, Languages, Loader2, Pause, Play, Settings2, Search, NotebookPen } from "lucide-react";
 import { toast } from "sonner";
 import { quran } from "../lib/api";
 import { qurancom } from "../lib/qurancom";
 import { useBookmarks } from "../lib/bookmarks";
 import { trackEvent } from "../lib/analytics";
 import { attachMeanings, extendedLanguages, credit, formatVerses, plain, preferences, prefKey } from "../components/quran/reader";
+import { TajweedKey } from "../components/quran/TajweedKey";
 import { WordTip } from "../components/quran/Words";
 import VersePage from "../components/quran/VersePage";
 import { useVerseNotes } from "../components/quran/useVerseNotes";
@@ -95,9 +96,22 @@ function Reader({number}) {
     try { return localStorage.getItem("safw:quran:rail")!=="closed"; }
     catch { return true; }
   });
-  function toggleRail() {
-    setRail(!rail);
-    try { localStorage.setItem("safw:quran:rail",rail?"closed":"open"); }
+  const [section,selectSection]=useState("Surah");
+  const [desktop,wide]=useState(()=>window.matchMedia("(min-width:1024px)").matches);
+  useEffect(()=>{
+    const media=window.matchMedia("(min-width:1024px)");
+    const change=()=>wide(media.matches);
+    media.addEventListener("change",change);
+    return ()=>media.removeEventListener("change",change);
+  },[]);
+  function toggleRail(tab="Surah",toggle=true) {
+    if (!desktop) return open("navigate",current,{tab});
+    const expand = !toggle || !rail;
+    if (expand) selectSection(tab);
+    if (expand===rail) return;
+    if (window.scrollY>250) pending.current = current;
+    setRail(expand);
+    try { localStorage.setItem("safw:quran:rail",expand?"open":"closed"); }
     catch { /* The current tab still works. */ }
   }
   const [compact,compactBar]=useState(false);
@@ -115,6 +129,14 @@ function Reader({number}) {
   },[verses,single]);
   const open = useCallback((kind,n=1,props={})=>setPanel({kind,n,...props}),[]);
   const close = ()=>setPanel(null);
+  const studySurah = id=>navigate("/quran/"+id,{state:{resource:panel.kind}});
+  useEffect(()=>{
+    const kind=location.state?.resource;
+    if (verses.length && ["tafsir","lessons","reflections","answers","hadith","related","study","qiraat"].includes(kind)) {
+      open(kind,1);
+      navigate(location.pathname,{replace:true,state:null});
+    }
+  },[location,verses,open,navigate]);
   const releaseJump = useRef(()=>{});
   useEffect(()=>()=>releaseJump.current(),[]);
   const jump = useCallback(n=>{
@@ -156,13 +178,10 @@ function Reader({number}) {
       if (e.key===" " && status.active && !e.target.closest("button,a")) {
         e.preventDefault();player.current.toggle();return;
       }
-      if (e.key.toLowerCase()==="k" && (e.ctrlKey || e.metaKey)) {
-        e.preventDefault();open("navigate",current,{tab:"Quran"});
-      }
     }
     document.addEventListener("keydown",keyboard);
     return ()=>document.removeEventListener("keydown",keyboard);
-  },[open,current,panel,status.active]);
+  },[panel,status.active]);
 
   const ready = verses.length>0 && !error;
   useEffect(()=>{ if (ready) trackEvent("quran_surah_opened"); },[ready,number]);
@@ -179,7 +198,19 @@ function Reader({number}) {
       player.current?.start(1);
     }
   },[location,navigate,ready]);
-  const target = single || Number(location.hash.match(/^#ayah=(\d+)$/)?.[1]) || 1;
+  const hash=new URLSearchParams(location.hash.slice(1));
+  const target=single || Number(hash.get("ayah")) || 1;
+  const followed=useRef("");
+  useEffect(()=>{
+    if (!ready || followed.current===location.key) return;
+    const params=new URLSearchParams(location.hash.slice(1));
+    const kind=params.get("study"), id=Number(params.get("edition"));
+    if (!["tafsir","lessons","reflections","answers","hadith","related","study","qiraat"].includes(kind) ||
+        !verses[target-1] || (kind==="tafsir" && id && !tafsirs.length)) return;
+    followed.current=location.key;
+    // A shared link should not overwrite the recipient's saved preference.
+    open(kind,target,{linkedEdition:tafsirs.find(t=>t.id===id)?.id});
+  },[ready,location.key,location.hash,target,tafsirs,verses,open]);
   useEffect(()=>{
     if (ready && location.hash) jump(target);
   },[location.hash,ready,jump,target]);
@@ -190,7 +221,7 @@ function Reader({number}) {
       pending.current = null;
       if (n>1 || window.scrollY>250) jump(n);
     }
-  },[prefs,verses,busy,jump,error]);
+  },[prefs,verses,busy,jump,error,rail]);
 
   useEffect(()=>{
     if (!chapter || error) return;
@@ -254,8 +285,8 @@ function Reader({number}) {
     toast.success(saved.has(id)?"Bookmark removed":"Verse saved");
   }
   function format(v, options={arabic:true,translations:true,reference:true}, glyphs=false) {
-    const code = "code_"+prefs.font;
-    const useCode = glyphs && prefs.glyphCopy && prefs.script==="uthmani" && /^v[12]$/.test(prefs.font) && v.words.every(w=>w[code]);
+    const code = prefs.script==="tajweed" ? "code_v2" : "code_"+prefs.font;
+    const useCode = glyphs && prefs.glyphCopy && (prefs.script==="tajweed" || (prefs.script==="uthmani" && /^v[12]$/.test(prefs.font))) && v.words.every(w=>w[code]);
     return [
       options.arabic && (useCode ? v.words.map(w=>w[code]).join(" ") : prefs.script==="indopak" ? v.text_indopak : v.text_uthmani),
       options.translations && v.translations.map(t=>plain(t.text)+"\n— "+credit(editions,t.resource_id)).join("\n\n"),
@@ -299,8 +330,9 @@ function Reader({number}) {
     else if (action) open(action,n,{id,edition:Number(edition),source:button.dataset.source});
   }
   const here = verses[current-1] || verses[0];
-  const navigatorRail = rail && <Suspense fallback={<div/>}>
-    <ReaderRail {...{chapters,verses,go}} chapter={chapter || {number}} here={here || {}} collapse={toggleRail}/>
+  const navigatorRail = desktop && rail && <Suspense fallback={<div/>}>
+    <ReaderRail key={section} tab={section} select={selectSection}
+      {...{chapters,verses,go,notes,saved,open,noteStore}} chapter={chapter || {number}} here={here || {}}/>
   </Suspense>;
   const readerClass = "qr qr-reader"+(rail?" with-rail":"");
   if (!chapter || error) return <div className={readerClass}>{navigatorRail}<div className="qr-wait">
@@ -318,32 +350,30 @@ function Reader({number}) {
       go(...start.verse_key.split(":").map(Number));
     } catch {toast.error("Could not load this page");}
   }
-  const controls = {single,action,status,panel,chapter,chapters,verses,prefs,save,open,close,reciters,editions,tafsirs,go,play,player,notes,noteStore,saved,bookmark,copy,share,pinned,pin};
+  const controls = {studySurah,single,action,status,panel,chapter,chapters,verses,prefs,save,open,close,reciters,editions,tafsirs,go,play,player,notes,noteStore,saved,bookmark,copy,share,pinned,pin};
   return <div className={readerClass} style={{"--translation-size":prefs.translationSize+"px"}}>
-    {navigatorRail}
-    <div className="qr-content">
     <div className={"qr-bar"+(compact?" compact":"")}>
       <div className="qr-place">
         <button aria-label="Reading bookmarks" title="Reading bookmarks" onClick={()=>open("places",current)}><BookMarked/></button>
         {!single && prefs.mode!=="verse" && <button disabled={here.page_number===1} aria-label="Previous page" onClick={()=>pageBy(-1)}><ArrowLeft/></button>}
-        <button onClick={()=>open("navigate",current,{tab:"Page"})}>Page {here.page_number}</button>
+        <button onClick={()=>toggleRail("Page",false)}>Page {here.page_number}</button>
         {!single && prefs.mode!=="verse" && <button disabled={here.page_number===604} aria-label="Next page" onClick={()=>pageBy(1)}><ArrowRight/></button>}
         <div className="grow"/>
-        <button onClick={()=>open("navigate",current,{tab:"Juz"})}>Juz {here.juz_number}</button>
+        <button onClick={()=>toggleRail("Juz",false)}>Juz {here.juz_number}</button>
         <span aria-hidden>/</span>
-        <button onClick={()=>open("navigate",current,{tab:"Hizb"})}>Hizb {here.hizb_number}</button>
+        <button onClick={()=>toggleRail("Hizb",false)}>Hizb {here.hizb_number}</button>
       </div>
       <div className="qr-location">
-        {!rail && <button className="qr-expand-rail" aria-label="Open Quran navigator" onClick={toggleRail}><PanelLeftOpen/></button>}
         <Link aria-label="All surahs" to="/quran"><ArrowLeft/></Link>
-        <button className="qr-chapter" onClick={()=>open("navigate",current)}><span>{number}. {chapter.englishName}</span><ChevronDown/></button>
+        <button className="qr-chapter" aria-expanded={desktop?rail:panel?.kind==="navigate"}
+          aria-controls={desktop && rail?"quran-navigator":undefined} onClick={()=>toggleRail()}><span>{number}. {chapter.englishName}</span><ChevronDown/></button>
       </div>
       <div className="qr-toolbar">
-        <button className="qr-extra" aria-label="Saved notes and bookmarks" title="Saved notes and bookmarks" onClick={()=>open("navigate",current,{tab:"Saved"})}><NotebookPen/></button>
-        <button className="qr-extra" aria-label="Find a verse" title="Find a verse" onClick={()=>open("navigate",current,{tab:"Quran"})}><Search/></button>
+        <button className="qr-extra" aria-label="Saved notes and bookmarks" title="Saved notes and bookmarks" onClick={()=>toggleRail("Saved",false)}><NotebookPen/></button>
+        <button className="qr-extra" aria-label="Find a verse" title="Find a verse" onClick={()=>toggleRail("Quran",false)}><Search/></button>
         <div className="qr-choice" role="group" aria-label="Reading mode">
-          {Object.entries(modes).map(([mode,name])=>{
-            const title=mode==="arabic"?"Reading":name;
+          {Object.entries(modes).filter(([key])=>key!=="translation" || prefs.mode!=="verse").map(([mode,name])=>{
+            const title=mode==="arabic" && prefs.mode==="verse"?"Reading":name;
             const Icon=mode==="verse"?List:mode==="arabic"?BookOpen:Languages;
             return <button key={mode} title={title} aria-label={title} aria-pressed={prefs.mode===mode}
               onClick={()=>save({...prefs,mode})}><Icon/><span>{title}</span></button>;
@@ -357,6 +387,9 @@ function Reader({number}) {
       </div>
       <div ref={bar} className="qr-meter"/>
     </div>
+    {navigatorRail}
+    <div className="qr-content">
+    {prefs.script==="tajweed" && prefs.showRules && prefs.mode!=="translation" && <TajweedKey/>}
     <header className="qr-heading">
       <div className="qr-heading-title">
         <div><div className="sf-kicker">Surah {number}</div><h1>{chapter.englishName}</h1><p>{chapter.englishNameTranslation} · {chapter.revelationType} · {chapter.versesCount} verses</p></div>
@@ -365,7 +398,7 @@ function Reader({number}) {
       <div className="qr-flex">
         <button className="qr-primary" onClick={()=>status.active?player.current.toggle():play(single || 1)}>{status.playing?<Pause/>:<Play/>}{status.playing?"Pause":status.active?"Resume":"Listen"}</button>
         <button aria-label="Info" onClick={()=>open("info")}><Info/><span className="qr-info-label">Info</span></button>
-        <button className={"qr-edition"+(prefs.mode!=="verse"?" qr-reading-edition":"")} onClick={()=>open("Translation",current)}><Languages/><span>{credit(editions,prefs.translations[0])}</span>
+        <button aria-label="Choose translation edition" className={"qr-edition"+(prefs.mode!=="verse"?" qr-reading-edition":"")} onClick={()=>open("Translation",current)}><Languages/><span>{credit(editions,prefs.translations[0])}</span>
           {prefs.translations.length>1 && " +"+(prefs.translations.length-1)}<ChevronDown/></button>
         {prefs.mode!=="verse" && <div role="group" aria-label="Reading text" className="qr-choice qr-reading-choice">
           <button aria-pressed={prefs.mode==="arabic"} onClick={()=>save({...prefs,mode:"arabic"})}>Arabic</button>
@@ -394,7 +427,7 @@ function Reader({number}) {
     </div>
 
     </div>
-    <Player single={single} onNext={()=>{if(number<114)navigate("/quran/"+(number+1),{state:{autoplay:true}});}} ref={player} area={area} status={setStatus} name={chapter.englishName} {...{prefs,verses,number,open,reciters,editions,tafsirs}}/>
+    <Player covered={!!panel} single={single} onNext={()=>{if(number<114)navigate("/quran/"+(number+1),{state:{autoplay:true}});}} ref={player} area={area} status={setStatus} name={chapter.englishName} {...{prefs,verses,number,open,reciters,editions,tafsirs}}/>
     {panel && <Suspense fallback={<div className="qr-overlay" role="status">Loading…</div>}><ReaderPanels {...controls}/></Suspense>}
   </div>;
 }

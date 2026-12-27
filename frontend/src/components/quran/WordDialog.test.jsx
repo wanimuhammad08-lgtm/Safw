@@ -1,4 +1,4 @@
-import { act } from "react";
+import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import WordDialog from "./WordDialog";
@@ -39,15 +39,29 @@ test("word study selects the requested word on mount, then moves the highlight a
 
 test("desktop navigation exposes direct surah links, verse jumps, juz and page controls",()=>{
   const go=vi.fn();
-  const props={chapters:[chapter],chapter,verses,here:verses[0],go};
-  act(()=>root.render(<MemoryRouter><ReaderRail {...props}/></MemoryRouter>));
+  const props={chapters:[chapter],chapter,verses,here:verses[0],go,notes:{},noteStore:{},saved:new Set(["1:1"])};
+  function Rail() {
+    const [tab,select]=useState("Surah");
+    return <ReaderRail {...{...props,tab,select}}/>;
+  }
+  act(()=>root.render(<MemoryRouter><Rail/></MemoryRouter>));
   expect(host.querySelector("a").getAttribute("href")).toBe("/quran/1");
   const choose=tab=>act(()=>Array.from(host.querySelectorAll(".qr-rail-tabs button")).find(b=>b.textContent===tab).click());
+  expect([...host.querySelectorAll(".qr-rail-tabs button")].map(el=>el.textContent))
+    .toEqual(["Surah","Verse","Juz","Page","Hizb","Quran","Saved"]);
+  expect(host.textContent).not.toContain("Ctrl K");
+  choose("Quran");
+  expect(host.querySelector('[aria-label="Search Quran"]')).toBeTruthy();
+  choose("Saved");
+  act(()=>host.querySelector(".qr-saved-item").click());
+  expect(go).toHaveBeenCalledWith(1,1,false);
   choose("Verse");
   act(()=>host.querySelector(".qr-rail-list button").click());
   expect(go).toHaveBeenCalledWith(1,1);
   choose("Juz");
   expect(host.querySelectorAll(".qr-rail-list button")).toHaveLength(30);
+  choose("Hizb");
+  expect(host.querySelectorAll(".qr-rail-list button")).toHaveLength(60);
   choose("Page");
   expect(host.querySelectorAll(".qr-rail-list button")).toHaveLength(604);
 });

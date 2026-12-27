@@ -39,6 +39,8 @@ export const quran = {
     params:{ids:ids.join(","),page,ayah},signal,timeout
   }).then(r=>r.data),
   readerFootnote: id => http.get("/quran/reader-footnote/"+id,{timeout:14000}).then(r=>r.data.text),
+  readerInfo: (id,language) => http.get("/quran/reader-info/"+id,{params:{language}}).then(r=>r.data),
+  readerTafsirs: () => http.get("/quran/reader-tafsirs").then(r=>r.data),
   readerTafsir: (id,key) => http.get("/quran/reader-tafsir/"+id+"/"+key.replace(":","/")).then(r=>r.data),
   readerIndopak: (chapter,page) => http.get("/quran/reader-indopak/"+chapter,{params:{page}}).then(r=>r.data),
   wordMeanings: (s, lang, page, signal) => http.get("/quran/word-meanings/"+s+"/"+lang, {

@@ -53,7 +53,39 @@ export function Places({chapter,chapters,verses,panel,go}) {
   </div>;
 }
 
-export function QuranSearch({term,go,chapters}) {
+const tabs = ["Surah","Verse","Juz","Page","Hizb","Quran","Saved"];
+
+export function NavigationTabs({tab,select}) {
+  return <div role="group" aria-label="Navigation" className="qr-rail-tabs">
+    {tabs.map(t=><button key={t} type="button" aria-pressed={tab===t} onClick={()=>select(t)}>{t}</button>)}
+  </div>;
+}
+
+export function SavedLinks({term,chapter,chapters,verses,notes,saved,open,go,noteStore}) {
+  const matches = str=>str.toLowerCase().includes(term.trim().toLowerCase());
+  const keys = [...new Set([...Object.keys(notes),...saved])].filter(key=>{
+    const chapterName = chapters[Number(key.split(":")[0])-1]?.englishName;
+    return matches([key,chapterName,notes[key]].join(" "));
+  });
+  return <>
+    {noteStore.loading && <p role="status">Loading notes…</p>}
+    {noteStore.error && <button onClick={noteStore.retry}>Notes unavailable · Retry</button>}
+    {!noteStore.loading && !noteStore.error && !keys.length && <p>{term?"No matches found.":"Your bookmarks and notes will appear here."}</p>}
+    {keys.map(key=>{
+      const [s,n]=key.split(":").map(Number);
+      const noted=!!notes[key];
+      return <button className="qr-saved-item" key={key} onClick={()=>{
+        if (noted && chapter.number===s && verses[n-1]) open("note",n);
+        else go(s,n,noted);
+      }}>
+        <span><b>{chapters[s-1]?.englishName} · {key}</b>
+          <small dir="auto">{notes[key]?.slice(0,100) || "Bookmark"}</small></span><ChevronRight/>
+      </button>;
+    })}
+  </>;
+}
+
+export function QuranSearch({term,go,chapters,form="qr-navigation"}) {
   const [query,submit]=useState("");
   const [page,select]=useState(1);
   const [data,set]=useState(null);
@@ -78,7 +110,7 @@ export function QuranSearch({term,go,chapters}) {
     select(1);submit(term.trim());retry(a=>a+1);
   }
   return <>
-    <button className="qr-primary" type="submit" form="qr-navigation" disabled={!term.trim()} onClick={e=>{e.preventDefault();run();}}>
+    <button className="qr-primary" type="submit" form={form} disabled={!term.trim()} onClick={e=>{e.preventDefault();run();}}>
       {target?"Go to "+term:"Search the Quran"}
     </button>
     {query && query===term.trim() && <div key={page} className="qr-scroll qr-list">

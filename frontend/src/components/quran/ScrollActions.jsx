@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 export default function ScrollActions({children,label,tabs=false}) {
   const rail=useRef();
   const [edges,set]=useState(0);
+  const chosen = tabs && children?.find?.(child=>child?.props?.["aria-pressed"])?.key;
   useEffect(()=>{
     const el=rail.current;
     function measure(){
@@ -18,7 +19,7 @@ export default function ScrollActions({children,label,tabs=false}) {
     if(selected) el.scrollLeft=selected.offsetLeft-(el.clientWidth-selected.offsetWidth)/2;
     measure();
     return ()=>{observer.disconnect();el.removeEventListener("scroll",measure);};
-  },[]);
+  },[chosen]);
   function shift(dir) {
     rail.current.scrollBy({left:dir*rail.current.clientWidth*.8,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   }

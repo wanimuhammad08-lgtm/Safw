@@ -61,6 +61,13 @@ export const qurancom = {
     return data.chapter_info;
   }),
 
+  chapterSummary: async (id,language) => {
+    const row = await quran.readerInfo(id,language);
+    if (row?.provider !== "quran-foundation" || row.chapter_id !== id ||
+        row.language !== language || !row.text || !row.source) throw Error("Chapter information unavailable");
+    return row;
+  },
+
   // Get translations
   translations: async () => {
     const results=await Promise.allSettled([
@@ -73,7 +80,7 @@ export const qurancom = {
   // Get reciters
   reciters: () => quranApi.get("/resources/recitations?language=en").then((r) => r.data.recitations),
 
-  tafsirs: () => quranApi.get("/resources/tafsirs?language=en").then(r => r.data.tafsirs),
+  tafsirs: () => quran.readerTafsirs().catch(()=>quranApi.get("/resources/tafsirs?language=en").then(r => r.data.tafsirs)),
   tafsir: (edition, key) => quran.readerTafsir(edition,key).then(result => {
     if (result?.source !== "quran-foundation" || result.resource_id !== Number(edition) ||
         !Array.isArray(result.verses) || !result.verses.includes(key) || !result.text) throw Error("Tafsir unavailable for this verse");

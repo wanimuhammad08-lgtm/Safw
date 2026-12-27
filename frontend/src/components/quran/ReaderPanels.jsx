@@ -8,14 +8,14 @@ import { juzData } from "../../lib/juz";
 import { credit, plain } from "./reader";
 import SettingsSidebar, { Choices, Toggle } from "./SettingsSidebar";
 import { AdvancedCopy, ShareVerse } from "./ShareVerse";
-import { Places, Compare, QuranSearch } from "./ReaderLibrary";
-import VerseStudy from "./VerseStudy";
+import { Places, Compare, QuranSearch, SavedLinks, NavigationTabs } from "./ReaderLibrary";
+import StudyDialog from "./StudyDialog";
 import VerseNote from "./VerseNote";
 import WordDialog from "./WordDialog";
 import TafsirModal from "./TafsirModal";
 
 const titles = { Arabic:"Reading settings", Translation:"Reading settings", Words:"Reading settings", Audio:"Reading settings",
-  places:"Reading bookmarks", qiraat:"Qira’at", share:"Share verse", navigate:"Go to", repeat:"Repeat", info:"Surah information", tafsir:"Tafsir", footnote:"Translation footnote",
+  places:"Reading bookmarks", qiraat:"Qira’at", share:"Share verse", navigate:"Go to", repeat:"Repeat", info:"Surah Info", tafsir:"Tafsir", footnote:"Translation footnote",
   playback:"Playback options", more:"Verse options", study:"Related content", lessons:"Lessons", reflections:"Reflections", answers:"Answers", hadith:"Hadith", related:"Related verses", words:"Word by word", note:"Private note", embed:"Embed verse",advanced:"Advanced copy", compare:"Pin & compare" };
 
 function Navigation({ chapter, chapters, verses, go, panel, notes, saved, open, noteStore }) {
@@ -35,12 +35,8 @@ function Navigation({ chapter, chapters, verses, go, panel, notes, saved, open, 
   const matches = str=>str.toLowerCase().includes(term.trim().toLowerCase());
   const count = tab === "Page" ? 604 : verses.length;
   const direct = Number(term);
-  const keys = tab==="Saved" ? [...new Set([...Object.keys(notes),...saved])].filter(key=>{
-    const chapterName = chapters[Number(key.split(":")[0])-1]?.englishName;
-    return matches([key,chapterName,notes[key]].join(" "));
-  }) : [];
   return <>
-    <Choices label="Navigation" choices={{Surah:"Surah",Verse:"Verse",Juz:"Juz",Page:"Page",Hizb:"Hizb",Quran:"Quran",Saved:"Saved"}} value={tab} change={t=>{select(t);set("");}}/>
+    <NavigationTabs tab={tab} select={t=>{select(t);set("");}}/>
     <form id="qr-navigation" onSubmit={e=>e.preventDefault()}>
     <input type="search" aria-label={"Search " + tab} placeholder={tab==="Quran"?"Search all surahs or enter 2:255":tab==="Saved" ? "Search notes, surahs or bookmarks" : tab==="Hizb" ? "Hizb number or starting surah" : tab==="Verse" ? "Verse number, Arabic or translation" : "Search " + tab}
       value={term} onChange={e=>set(e.target.value)} onKeyDown={e=>{
@@ -72,22 +68,7 @@ function Navigation({ chapter, chapters, verses, go, panel, notes, saved, open, 
         <button key={v.id} onClick={()=>jump(v.verse_number)}>{v.verse_key} · {plain(v.translations[0]?.text).slice(0,100)}</button>) :
         ["Page","Verse"].includes(tab) && <div className="qr-grid">{Array.from({length:count},(_,i)=>i+1).filter(n=>matches(String(n))).map(n=>
           <button key={n} aria-current={(tab==="Page" ? current?.page_number : panel.n)===n} disabled={loading} onClick={()=>tab==="Verse" ? jump(n) : page(n)}>{n}</button>)}</div>}
-      {tab==="Saved" && <>
-        {noteStore.loading && <p role="status">Loading notes…</p>}
-        {noteStore.error && <button onClick={noteStore.retry}>Notes unavailable · Retry</button>}
-        {!noteStore.loading && !noteStore.error && !keys.length && <p>{term?"No matches found.":"Your bookmarks and notes will appear here."}</p>}
-        {keys.map(key=>{
-          const [s,n]=key.split(":").map(Number);
-          const noted=!!notes[key];
-          return <button className="qr-saved-item" key={key} onClick={()=>{
-            if (noted && chapter.number===s && verses[n-1]) open("note",n);
-            else go(s,n,noted);
-          }}>
-            <span><b>{chapters[s-1]?.englishName} · {key}</b>
-              <small dir="auto">{notes[key]?.slice(0,100) || "Bookmark"}</small></span><ChevronRight/>
-          </button>;
-        })}
-      </>}
+      {tab==="Saved" && <SavedLinks {...{term,chapter,chapters,verses,notes,saved,open,go,noteStore}}/>}
     </div>}
   </>;
 }
@@ -176,19 +157,25 @@ function VerseTools({ single, panel, open, prefs, save, verses, editions, chapte
 export default function ReaderPanels(props) {
   const { panel, close, chapter } = props;
   const { kind,n } = panel;
+  const [leaving,exit]=useState(false);
+  // Let Radix finish its exit animation before the reader drops the panel.
+  const dismiss=()=>{if (!props.noteStore.saving) exit(true);};
   if (kind==="inspect") return <WordDialog key={n} {...props}/>;
   const settings = ["Arabic","Translation","Words","Audio"].includes(kind);
-  const study=["reflections","lessons","related","study","answers","hadith","qiraat"].includes(kind);
-  const Body = kind==="share" ? ShareVerse : kind==="places" ? Places : kind==="compare" ? Compare : study ? VerseStudy : kind==="note" ? VerseNote : settings ? SettingsSidebar : ["tafsir","info","footnote"].includes(kind) ? TafsirModal :
+  const study=["tafsir","reflections","lessons","related","study","answers","hadith","qiraat"].includes(kind);
+  const Body = kind==="share" ? ShareVerse : kind==="places" ? Places : kind==="compare" ? Compare : study ? StudyDialog : kind==="note" ? VerseNote : settings ? SettingsSidebar : ["info","footnote"].includes(kind) ? TafsirModal :
     kind==="navigate" ? Navigation : kind==="repeat" ? RepeatPanel : kind==="advanced" ? AdvancedCopy : VerseTools;
-  return <Root open onOpenChange={value=>{if (!value && !props.noteStore.saving) close();}}><Portal>
-    <Overlay className="qr-overlay"/>
-    <Content className={study || kind==="compare"?"qr qr-panel qr-study-panel":"qr qr-panel"} aria-describedby={undefined}>
-      <div className="qr-flex qr-panel-head"><Title>{titles[kind]}{!settings && !["navigate","info","places","compare"].includes(kind) && " · "+chapter.number+":"+n}</Title>
+  const layout = study || kind==="compare" ? "qr-centered qr-study-panel" :
+    ["info","footnote"].includes(kind) ? "qr-centered qr-info-panel" :
+    kind==="navigate" ? "qr-nav-panel" : settings ? "qr-settings-panel" : "";
+  return <Root open={!leaving} onOpenChange={value=>{if (!value) dismiss();}}><Portal>
+    <Overlay className={"qr-overlay"+(settings?" qr-settings-shade":"")}/>
+    <Content onCloseAutoFocus={()=>{if(leaving)close();}} className={"qr qr-panel "+layout} aria-describedby={undefined}>
+      {study ? <Title className="sr-only">{titles[kind]} · {chapter.number}:{n}</Title> : <div className="qr-flex qr-panel-head"><Title>{titles[kind]}{!settings && !["navigate","info","places","compare"].includes(kind) && " · "+chapter.number+":"+n}</Title>
         <Close aria-label="Close panel"><X/></Close>
-      </div>
+      </div>}
       {panel.returnToPlan && <button className="qr-destination" onClick={()=>props.open("study",n)}>← Back to study plan</button>}
-      <Body key={kind+n} {...props}/>
+      <Body key={study?"study":kind+n} {...props} close={settings?dismiss:close}/>
     </Content>
   </Portal></Root>;
 }
