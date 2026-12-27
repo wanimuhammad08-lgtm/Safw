@@ -95,18 +95,29 @@ export function audioUrl(url, word = false) {
 
 // Quran Foundation chapter segments are [position, from, to]. Verse recordings
 // use [zero-based index, position, from, to]. Keep repeated words in time order.
+function timedWords(segments) {
+  // Some recordings contain bare [position] records between valid cues.
+  // A binary search needs complete, ordered intervals, including repetitions.
+  if (!Array.isArray(segments)) return [];
+  return segments.filter(s=>Array.isArray(s) && (s.length===3 || s.length===4))
+    .map(s=>s.slice(-3))
+    .filter(([position,from,to])=>Number.isInteger(position) && position>0 &&
+      Number.isFinite(from) && from>=0 && Number.isFinite(to) && from<to)
+    .sort((a,b)=>a[1]-b[1]);
+}
+
 export function timeline(file, verses) {
   const times = [...(file?.timestamps || [])].sort((a,b) => a.timestamp_from - b.timestamp_from);
   if (!file?.audio_url || !times.length || times.length !== verses.length) return null;
   if (times.some((t,i) => t.verse_key !== verses[i].verse_key || !Number.isFinite(t.timestamp_from)
     || (i && t.timestamp_from <= times[i-1].timestamp_from))) return null;
   return times.map((t,i) => ({
-    n: i+1, start: t.timestamp_from, segments: t.segments || []
+    n: i+1, start: t.timestamp_from, segments: timedWords(t.segments)
   }));
 }
 
 export function verseTiming(audio, n) {
-  return [{ n, start: 0, segments: (audio.segments || []).map(s => s.slice(-3)) }];
+  return [{ n, start: 0, segments: timedWords(audio.segments) }];
 }
 
 function latest(list, ms, start) {
@@ -122,7 +133,7 @@ function latest(list, ms, start) {
 export function positionAt(times, ms) {
   const verse = latest(times, ms, t => t.start) || times[0];
   const segment = latest(verse.segments, ms, s => s[1]);
-  return { verse: verse.n, word: segment?.[0] ?? null };
+  return { verse: verse.n, word: segment && ms<segment[2] ? segment[0] : null };
 }
 
 export function afterVerse(plan, current) {

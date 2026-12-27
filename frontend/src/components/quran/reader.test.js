@@ -11,7 +11,7 @@ const file = { audio_url:"track.mp3", timestamps:[
 
 test("chapter positions follow playback order through gaps, repeated phrases and seeks",()=>{
   const times=timeline(file,verses);
-  expect(positionAt(times,110)).toEqual({verse:1,word:1});
+  expect(positionAt(times,110)).toEqual({verse:1,word:null});
   expect(positionAt(times,130).word).toBe(2);
   expect(positionAt(times,224).word).toBe(1);
   expect(positionAt(times,300)).toEqual({verse:2,word:null});
@@ -74,4 +74,17 @@ test("a newer page map applies only to an exact original word on that page",()=>
   expect(pageWords({verse_key:"2:181",words:[word]})[0].line_number).toBe(15);
   expect(pageWords({verse_key:"2:182",words:[word]})[0]).toBe(word);
   expect(pageWords({verse_key:"2:181",words:[{...word,id:99}]})[0].line_number).toBe(14);
+});
+
+test("incomplete entries do not displace timed words or linger through silence",()=>{
+  const segments=[[1,11615,12855],[1],[2,12855,16180],[2],[1]];
+  const times=timeline({audio_url:"track.mp3",timestamps:[
+    {verse_key:"1:3",timestamp_from:11680,segments}
+  ]},[{verse_key:"1:3"}]);
+  for (const track of [times,verseTiming({segments},3)]) {
+    expect(positionAt(track,12000).word).toBe(1);
+    expect(positionAt(track,12855).word).toBe(2);
+    expect(positionAt(track,16180).word).toBeNull();
+    expect(positionAt(track,12000).word).toBe(1);
+  }
 });

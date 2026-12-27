@@ -232,6 +232,11 @@ function Reader({unit,id}) {
       }
       const linked = !scoped && rows[target-1]?.getBoundingClientRect();
       const atLink = linked && (rows[target-1].classList.contains("qr-arrival") || Math.abs(linked.top - (headerHeight+23)) < 23);
+      // A short final page may never reach the toolbar, even at maximum scroll.
+      if (!single && !atLink && height>0 && window.scrollY>=height-1 &&
+          visible[lo]?.page_number!==visible.at(-1).page_number && lo<visible.length) {
+        lo=visible.findIndex(v=>v.page_number===visible.at(-1).page_number);
+      }
       const row=visible[(single || (atLink?target:Math.min(lo+1,rows.length)))-1];
       if(!row || row.verse_key===previous) return;
       previous=row.verse_key;
@@ -434,7 +439,7 @@ function Reader({unit,id}) {
     </div>
     {scoped?<RangeEnd {...{unit,id}}/>:!single && <ChapterEnd {...{chapter,chapters}}/>}
     </div>
-    {!single && prefs.mode!=="verse" && <PageArrows page={here.page_number} area={area} range={range}/>}
+    {!single && prefs.mode!=="verse" && <PageArrows page={here.page_number} pages={pages} unit={unit} area={area} range={range}/>}
     <Player key={audioPart.chapter.number} covered={!!panel} single={single} first={audioPart.start} last={audioPart.end}
       onNext={()=>{
         const next=parts[parts.indexOf(audioPart)+1];

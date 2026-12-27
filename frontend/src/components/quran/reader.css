@@ -183,22 +183,6 @@
 .qr-card-image {width:100%;border-radius:14px;margin:12px 0}
 .qr-panel input[aria-label="Share link"] {width:100%;padding:12px;background:var(--tint);border-radius:12px;margin-top:16px;font-size:15px}
 /* The reader toolbar takes over once the site header scrolls out of view. */
-/* Reader-only sizing. Match the two sticky rows without shrinking the
-   global header on Home, Hadith or other routes. */
-html:has(main .qr-reader) {--reader-row:53px}
-header:has(+ main .qr-reader) {position:sticky;top:0;background:#fffefa;height:var(--reader-row)}
-header:has(+ main .qr-reader)>.dg-width {height:100%}
-header:has(+ main .qr-reader) [data-testid=brand-link] {min-height:100%;gap:8px}
-header:has(+ main .qr-reader) [data-testid=brand-link] img {width:34px;height:34px}
-header:has(+ main .qr-reader) [data-testid=brand-link] span {font-size:21px}
-header:has(+ main .qr-reader) .dg-nav {padding-block:8px}
-@media(max-width:700px) {
-  html:has(main .qr-reader) {--reader-row:40px}
-  header:has(+ main .qr-reader) [data-testid=brand-link] img {width:28px;height:28px}
-  header:has(+ main .qr-reader) [data-testid=brand-link] span {font-size:18px}
-  header:has(+ main .qr-reader) .dg-round {width:36px;height:36px;min-height:0}
-  header:has(+ main .qr-reader) .dg-round svg {width:17px;height:17px}
-}
 .qr-bar {
   position:sticky;top:0;z-index:25;display:grid;align-items:center;
   grid-template-columns:minmax(0,1fr) auto auto;gap:12px;
@@ -379,7 +363,7 @@ html[data-reader-header=compact] .qr-bar {box-shadow:0 5px 8px -8px #17392f40}
 .qr-rail {display:none}
 .qr-content {min-width:0}
 @media(min-width:1024px){
-  main.dg-width:has(.qr-reader),header:has(+ main .qr-reader)>.dg-width {width:min(1240px,100% - 64px)}
+  main.dg-width:has(.qr-reader) {width:min(1240px,100% - 64px)}
   .qr-reader.with-rail {max-width:1240px;display:grid;grid-template-columns:clamp(340px,30vw,380px) minmax(0,1fr);column-gap:24px;align-items:start;grid-template-rows:auto 1fr}
   .with-rail .qr-bar {grid-column:1/-1;margin:0}
   .with-rail .qr-content {padding-top:14px}
@@ -666,15 +650,15 @@ html[data-reader-header=compact] .qr-bar {box-shadow:0 5px 8px -8px #17392f40}
 
 html[data-reader-jump] {overflow-anchor:none}
 html[data-reader-header] {--reader-offset:0px}
-html:is([data-reader-header=start],[data-reader-header=full]) {--reader-offset:var(--reader-row)}
-html[data-reader-header=compact] header:has(+ main .qr-reader):not(:has(:focus-visible)) {transform:translateY(-100%)}
-html[data-reader-header=compact]:has(header:has(:focus-visible) + main .qr-reader) {--reader-offset:var(--reader-row)}
-.qr-reader .qr-bar {top:var(--reader-offset,0px);height:var(--reader-row);box-sizing:border-box}
+html:is([data-reader-header=start],[data-reader-header=full]) {--reader-offset:var(--site-header-height)}
+html[data-reader-header=compact] .sf-site-header:has(+ main .qr-reader):not(:has(:focus-visible)) {transform:translateY(-100%)}
+html[data-reader-header=compact]:has(.sf-site-header:has(:focus-visible) + main .qr-reader) {--reader-offset:var(--site-header-height)}
+.qr-reader .qr-bar {top:var(--reader-offset,0px);height:var(--site-header-height);box-sizing:border-box}
 .qr-reader .qr-bar::before {content:"";position:absolute;inset:0;box-shadow:0 0 0 100vmax var(--paper);clip-path:inset(0 -100vmax);z-index:-1;pointer-events:none;background:var(--paper);border-bottom:1px solid var(--edge)}
-.qr-reader .qr-rail {top:calc(var(--reader-row) + var(--reader-offset,0px));height:calc(100dvh - var(--reader-row) - var(--reader-offset,0px))}
+.qr-reader .qr-rail {top:calc(var(--site-header-height) + var(--reader-offset,0px));height:calc(100dvh - var(--site-header-height) - var(--reader-offset,0px))}
 .qr-bar .qr-chapter[aria-expanded=true] svg {transform:rotate(180deg)}
 @media(prefers-reduced-motion:no-preference) {
-  html[data-reader-header] header:has(+ main .qr-reader) {transition:transform .16s ease-out}
+  html[data-reader-header] .sf-site-header:has(+ main .qr-reader) {transition:transform .16s ease-out}
   .qr-reader :is(.qr-bar,.qr-rail,.qr-tajweed-key) {transition:top .16s ease-out}
   .qr-reader .qr-rail {transition:top .16s ease-out,height .16s ease-out}
   .qr-reader .qr-phone-tabs button {transition:color .4s,border-color .4s}
@@ -686,11 +670,11 @@ html[data-reader-header=compact]:has(header:has(:focus-visible) + main .qr-reade
      Only the brand slides. The chapter row never moves on reversal. */
   html[data-reader-header=full] {--reader-offset:0px}
   .qr-reader .qr-bar {
-    grid-template-rows:repeat(2,var(--reader-row));height:calc(2 * var(--reader-row) + 1px);
+    grid-template-rows:repeat(2,var(--site-header-height));height:calc(2 * var(--site-header-height) + 1px);
     padding:0;align-content:start;transition:none;
   }
-  .qr-reader .qr-place button {min-height:var(--reader-row)}
-  html[data-reader-header=compact]:has(header:has(:focus-visible) + main .qr-reader) {--reader-offset:0px}
+  .qr-reader .qr-place button {min-height:var(--site-header-height)}
+  html[data-reader-header=compact]:has(.sf-site-header:has(:focus-visible) + main .qr-reader) {--reader-offset:0px}
   html[data-reader-header=full] .qr-bar .qr-place {visibility:hidden}
   .qr-reader .qr-tajweed-key {top:calc(95px + var(--reader-offset));transition:none}
   @media(prefers-reduced-motion:no-preference) {
@@ -707,7 +691,13 @@ html[data-reader-header=compact]:has(header:has(:focus-visible) + main .qr-reade
 .qr-range-tools>button,.qr-ending button,.qr-part-name {display:flex;gap:6px;align-items:center;justify-content:center;font-size:14px;color:var(--brand);border-radius:16px;background:var(--tint);padding:10px 14px}
 .qr-part-name {margin:26px auto 14px;width:fit-content;font-weight:650}
 .qr-ending button svg {width:16px}
-.qr-page-arrows {position:fixed;right:14px;bottom:106px;display:grid;gap:4px;z-index:16}
+.qr-page-arrows {position:fixed;right:clamp(14px,2.3vw,36px);bottom:36px;display:grid;gap:4px;z-index:16}
+.qr-reader:has(.qr-player) .qr-page-arrows {bottom:112px}
+@media(prefers-reduced-motion:no-preference){
+  .qr-page-arrows {transition:bottom .18s ease-out}
+  .qr-page-arrows button {animation:qr-appear .16s ease-out;transition:background-color .16s,transform .16s}
+  .qr-page-arrows button:active {transform:scale(.94)}
+}
 .qr-page-arrows button {display:grid;place-items:center;width:40px;height:34px;border-radius:6px;color:var(--on);background:var(--pill)}
 .qr-page-arrows button:hover {background:var(--brand)}
 .qr-verses [data-page] {scroll-margin-top:calc(78px + var(--reader-offset,0px))}

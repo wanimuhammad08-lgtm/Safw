@@ -2,7 +2,8 @@ import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import ReaderPanels from "./ReaderPanels";
-import { useReaderHeader, ModeIcon } from "./ReaderChrome";
+import { WordTip } from "./Words";
+import { useReaderHeader, ModeIcon, PageArrows } from "./ReaderChrome";
 import { quran } from "../../lib/api";
 import { defaults } from "./reader";
 import { qurancom } from "../../lib/qurancom";
@@ -138,4 +139,58 @@ test("translation feedback opens the exact public verse without sending private 
   expect(link.href).toBe("https://quran.com/1/1");
   expect(link.rel).toContain("noreferrer");
   expect(link.target).toBe("_blank");
+});
+
+test("arrows stop at passage boundaries and only standalone pages change routes",()=>{
+  const range=vi.fn();
+  const scrollTo=vi.fn();
+  vi.stubGlobal("scrollTo",scrollTo);
+  const logo=document.createElement("header");
+  logo.className="sf-site-header";
+  Object.defineProperty(logo,"offsetHeight",{value:53});
+  host.before(logo);
+  const reader={querySelector:selector=>selector===".qr-bar"?{offsetHeight:53}:true};
+  const area={current:{closest:()=>reader,querySelector:vi.fn(()=>({getBoundingClientRect:()=>({top:500})}))}};
+  vi.stubGlobal("matchMedia",()=>({matches:true}));
+  const show=(page,numbers,unit="surah")=>act(()=>root.render(
+    <PageArrows pages={numbers.map(page=>({page}))} {...{unit,page,range,area}}/>
+  ));
+  show(1,[1]);
+  expect(host.querySelectorAll("button")).toHaveLength(0);
+  show(2,[2,3,4]);
+  expect(control("Previous page")).toBeNull();
+  control("Next page").click();
+  expect(area.current.querySelector).toHaveBeenCalledWith('[data-page="3"]');
+  expect(scrollTo).toHaveBeenCalledWith({top:411,behavior:"instant"});
+  show(3,[2,3,4]);
+  control("Previous page").click();
+  expect(scrollTo).toHaveBeenLastCalledWith({top:358,behavior:"instant"});
+  logo.remove();
+  expect(host.querySelectorAll("button")).toHaveLength(2);
+  show(4,[2,3,4,4],"juz");
+  expect(control("Next page")).toBeNull();
+  expect(range).not.toHaveBeenCalled();
+  show(3,[3],"page");
+  control("Previous page").click();
+  expect(range).toHaveBeenCalledWith("page",2);
+  show(604,[604],"page");
+  expect(control("Next page")).toBeNull();
+});
+
+test("playback replaces a hovered word and survives automatic scroll",()=>{
+  const container={current:host};
+  act(()=>root.render(<><WordTip container={container} prefs={{...defaults,playTip:true}}/>
+    <button data-word="1" data-meaning="first"/><button data-word="2" data-meaning="second"/></>));
+  const [first,second]=host.querySelectorAll("[data-word]");
+  const bubble=control("Open word study");
+  for(const word of [first,second]) word.getBoundingClientRect=()=>({top:200,left:100,width:50,bottom:230});
+  first.dispatchEvent(new Event("pointerover",{bubbles:true}));
+  expect(bubble.textContent).toBe("first");
+  host.dispatchEvent(new CustomEvent("reciting",{detail:second}));
+  window.dispatchEvent(new Event("scroll"));
+  first.dispatchEvent(new Event("pointerover",{bubbles:true}));
+  expect(bubble.textContent).toBe("second");
+  expect(bubble.hidden).toBe(false);
+  host.dispatchEvent(new CustomEvent("reciting"));
+  expect(bubble.hidden).toBe(true);
 });

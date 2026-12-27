@@ -38,7 +38,7 @@ main > .safw-hadith { margin:-32px auto 0; max-width:1034px; }
 .safw-hadith .icon:hover,.safw-hadith .num,.safw-hadith .step .icon {background:var(--pale);color:var(--forest)}
 .safw-hadith .controls {gap:5px;flex:none}
 .safw-hadith .bar {
-  min-height:74px;border-bottom:1px solid var(--line);position:sticky;top:77px;
+  min-height:74px;border-bottom:1px solid var(--line);position:sticky;top:var(--site-header-height);
   background:hsl(var(--background));z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;
 }
 .safw-hadith .crumb {gap:10px;color:var(--sub);font-size:14px;font-weight:550;flex:1}
@@ -130,7 +130,6 @@ main > .safw-hadith { margin:-32px auto 0; max-width:1034px; }
 .hadith-modal .txt [lang=ar] {max-width:none;display:block;font-size:19px}
 .hadith-modal .copyText {user-select:all;white-space:pre-line}
 @media(max-width:1023px) {
-  .safw-hadith .bar {top:65px}
   .safw-hadith .title h1 {font-size:23px}
 }
 @media(max-width:639px) {

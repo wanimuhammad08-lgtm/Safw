@@ -60,14 +60,32 @@ export function RangeEnd({unit,id}) {
   </nav>;
 }
 
-export function PageArrows({page,area,range}) {
+// A standalone page has adjacent routes. A surah, juz or hizb has
+// only the printed pages inside the selected passage.
+export function PageArrows({page,pages,unit,area,range}) {
+  const standalone=unit==="page";
+  const first=standalone?1:pages[0]?.page;
+  const last=standalone?limits.page:pages.at(-1)?.page;
+  if(!first || first===last || page<first || page>last) return null;
+
   function step(delta) {
-    const target=area.current.querySelector('[data-page="'+(page+delta)+'"]');
-    if(target) target.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
-    else range("page",page+delta);
+    const next=page+delta;
+    if(next<first || next>last) return;
+    if(standalone) return range("page",next);
+    const target=area.current.querySelector('[data-page="'+next+'"]');
+    if(!target) return;
+    const behavior=window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth";
+    // The logo bar slides back in while moving up. Reserve its final
+    // height before starting the animation, even when it is still hidden.
+    const reader=area.current.closest(".qr-reader");
+    const toolbar=reader.querySelector(".qr-bar").offsetHeight;
+    const logo=delta<0 ? document.querySelector(".sf-site-header")?.offsetHeight || 0 : 0;
+    const gap=reader.querySelector(".qr-tajweed-key") ? 36 : 12;
+    const top=target.getBoundingClientRect().top+window.scrollY-toolbar-logo-gap;
+    window.scrollTo({top:Math.max(0,Math.round(top)),behavior});
   }
   return <div className="qr-page-arrows" role="group" aria-label="Mushaf pages">
-    <button aria-label="Previous page" disabled={page<=1} onClick={()=>step(-1)}><ChevronUp/></button>
-    <button aria-label="Next page" disabled={page>=604} onClick={()=>step(1)}><ChevronDown/></button>
+    {page>first && <button aria-label="Previous page" title={"Page "+(page-1)} onClick={()=>step(-1)}><ChevronUp/></button>}
+    {page<last && <button aria-label="Next page" title={"Page "+(page+1)} onClick={()=>step(1)}><ChevronDown/></button>}
   </div>;
 }

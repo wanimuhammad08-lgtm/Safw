@@ -67,21 +67,33 @@ const Player = forwardRef(function Player({ area, open, status, covered, save, .
     return () => row?.classList.remove("reciting");
   }, [verse, playing, active, area, number, status, prefs.follow, prefs.mode, verses, covered]);
 
-  useEffect(() => {
-    if (!active) return;
-    const root = area.current;
-    const el = word ? root.querySelector('[data-chapter="'+number+'"] [data-ayah-row="' + verse + '"] [data-word="' + word + '"]') : null;
-    el?.classList.add("spoken");
-    if (el && playing && prefs.follow && !covered) {
-      const box = el.getBoundingClientRect();
-      if (box.top < 145 || box.bottom > window.innerHeight - 180) follow(el);
+  useLayoutEffect(() => {
+    if (!active || !playing || !word || loading || covered || prefs.mode==="translation") return;
+    const root=area.current;
+    const selector='[data-chapter="'+number+'"] [data-ayah-row="'+verse+'"] [data-word="'+word+'"]';
+    let el;
+    function sync() {
+      const current=root.querySelector(selector);
+      if (current===el) return;
+      el?.classList.remove("spoken");
+      el=current;
+      el?.classList.add("spoken");
+      if (el && prefs.follow) {
+        const box=el.getBoundingClientRect();
+        if (box.top<145 || box.bottom>window.innerHeight-180) follow(el);
+      }
+      root.dispatchEvent(new CustomEvent("reciting",{detail:el}));
     }
-    root.dispatchEvent(new CustomEvent("reciting", { detail:el }));
-    return () => {
+    sync();
+    // Distant verses mount their word buttons only as they enter view.
+    const observer=new MutationObserver(sync);
+    observer.observe(root,{subtree:true,childList:true});
+    return ()=>{
+      observer.disconnect();
       el?.classList.remove("spoken");
       root.dispatchEvent(new CustomEvent("reciting"));
     };
-  }, [word, verse, active, area, number, prefs, playing, verses, covered]);
+  }, [word, verse, active, area, number, prefs, playing, loading, verses, covered]);
 
   const label = reciterName(reciters,prefs.reciter);
   useEffect(() => {

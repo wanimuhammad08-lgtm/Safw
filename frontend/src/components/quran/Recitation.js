@@ -17,7 +17,7 @@ export class Recitation {
     this.audio.onwaiting = () => {
       if (this.state === "playing") {
         this.buffered = null;
-        this.update({ loading:true });
+        this.update({ loading:true, word:null });
       }
     };
     this.audio.onpause = () => {
@@ -65,7 +65,8 @@ export class Recitation {
     } else if (this.state !== "paused") {
       this.cancel();
     }
-    this.update({ playing:false, loading:false, phase:"" });
+    this.buffered = null;
+    this.update({ playing:false, loading:false, word:null, phase:"" });
   }
 
   toggle() {
@@ -158,9 +159,11 @@ export class Recitation {
   }
 
   tick() {
-    if (this.state !== "playing" || this.audio.seeking || this.audio.readyState < 2) return;
+    if (this.state !== "playing" || this.audio.seeking || this.audio.readyState < 3) return;
     const ms = this.audio.currentTime * 1000;
     const { verse, word } = positionAt(this.times, ms);
+    // Some media elements briefly report the previous verse during a seek.
+    if (verse < this.n) return;
     if (verse > this.n) {
       const next = afterVerse(this.plan,this.n);
       const { speakTranslation, speakTafsir } = this.options().prefs;
@@ -194,8 +197,9 @@ export class Recitation {
       this.plan = { from:this.options().first || 1, to:this.options().last || this.options().verses.length, each:1, pass:1, times:1, round:1, delay:0 };
     }
     this.n = verse;
+    this.buffered = null;
     this.audio.currentTime = seconds;
-    this.update({ verse, word, elapsed:seconds, plan:this.plan });
+    this.update({ verse, word:this.state==="playing" && !this.audio.seeking && this.audio.readyState>=3 ? word : null, elapsed:seconds, plan:this.plan });
   }
 
   async advance() {

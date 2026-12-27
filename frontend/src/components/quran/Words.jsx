@@ -71,7 +71,7 @@ export function WordTip({ container, prefs }) {
   const tip = useRef(null);
   useEffect(() => {
     const area = container.current, bubble = tip.current;
-    let target, timer, pinned;
+    let target, timer, pinned, spoken, frame;
     const cancel = ()=>clearTimeout(timer);
     function hide() {
       clearTimeout(timer);
@@ -93,15 +93,26 @@ export function WordTip({ container, prefs }) {
       if (!playing) button.classList.add("pointed");
       bubble.textContent = text.join("\n");
       bubble.hidden = false;
-      const { left, width, top, bottom } = button.getBoundingClientRect();
+      position();
+    }
+    function position() {
+      if (!target) return;
+      const { left, width, top, bottom } = target.getBoundingClientRect();
+      const outside=bottom<=0 || top>=window.innerHeight;
+      bubble.hidden=outside;
+      if(outside) return;
       const x = Math.max(8, Math.min(window.innerWidth - bubble.offsetWidth - 8, left + (width-bubble.offsetWidth)/2));
       const y = top - bubble.offsetHeight - 9;
       bubble.style.left = x + "px";
       bubble.style.top = (y < 106 ? bottom + 8 : y) + "px";
     }
-    function over(e) { if(!pinned) show(e.target.closest("[data-word]")); }
+    function reposition() {
+      if (!spoken) return hide();
+      if (!frame) frame=requestAnimationFrame(()=>{frame=0;position();});
+    }
+    function over(e) { if(!spoken && !pinned) show(e.target.closest("[data-word]")); }
     function out(e) {
-      if (!pinned && target && !target.contains(e.relatedTarget) && !bubble.contains(e.relatedTarget)) {
+      if (!spoken && !pinned && target && !target.contains(e.relatedTarget) && !bubble.contains(e.relatedTarget)) {
         cancel();
         timer=setTimeout(hide,170);
       }
@@ -119,32 +130,35 @@ export function WordTip({ container, prefs }) {
       show(button);
       pinned=target===button;
     }
-    function outside(e) {if(!area.contains(e.target)) hide();}
+    function outside(e) {if(!spoken && !area.contains(e.target)) hide();}
     document.addEventListener("pointerdown",outside);
     function playing(e) {
-      if (target?.classList.contains("pointed")) return;
-      if (prefs.playTip && e.detail) {
-        hide();
-        show(e.detail,true);
-      } else hide();
+      if(!prefs.playTip) return;
+      spoken=e.detail;
+      hide();
+      if(spoken) show(spoken,true);
     }
     function key(e) { if (e.key === "Escape") hide(); }
     const listeners = { pointerover: over, pointerout: out, focusin: over, focusout: out, click: tap, keydown: key, reciting: playing };
     Object.entries(listeners).forEach(([type,fn]) => area.addEventListener(type,fn));
+    // The player can already be on a word when the settings panel closes.
+    const active=area.querySelector(".qr-word.spoken");
+    if(active) playing({detail:active});
     bubble.addEventListener("pointerenter",cancel);
     bubble.addEventListener("pointerleave",out);
     bubble.addEventListener("click",inspect);
-    window.addEventListener("scroll",hide,true);
-    window.addEventListener("resize",hide);
+    window.addEventListener("scroll",reposition,true);
+    window.addEventListener("resize",reposition);
     return () => {
       hide();
       Object.entries(listeners).forEach(([type,fn]) => area.removeEventListener(type,fn));
       bubble.removeEventListener("pointerenter",cancel);
       bubble.removeEventListener("pointerleave",out);
       bubble.removeEventListener("click",inspect);
-      window.removeEventListener("scroll",hide,true);
+      window.removeEventListener("scroll",reposition,true);
+      cancelAnimationFrame(frame);
       document.removeEventListener("pointerdown",outside);
-      window.removeEventListener("resize",hide);
+      window.removeEventListener("resize",reposition);
     };
   },[container,prefs]);
   return <button hidden ref={tip} style={{fontSize:prefs.wordSize}} dir="auto" aria-label="Open word study" className="qr-tip"/>;

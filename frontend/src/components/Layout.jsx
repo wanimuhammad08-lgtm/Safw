@@ -32,11 +32,11 @@ export const Layout = () => {
   return (
   <div className="min-h-screen bg-background text-foreground">
     <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-card focus:p-3">Skip to content</a>
-    <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-md">
-      <div className="dg-width flex h-16 items-center justify-between lg:h-[76px]">
-        <Link to="/" data-testid="brand-link" className="flex min-h-11 items-center gap-2.5">
-          <SafwLogo />
-          <span className="text-2xl font-bold tracking-tight">Safw</span>
+    <header className="sf-site-header sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-md">
+      <div className="dg-width flex items-center justify-between">
+        <Link to="/" data-testid="brand-link" className="sf-brand flex items-center">
+          <SafwLogo size={34} />
+          <span className="font-bold tracking-tight">Safw</span>
         </Link>
         <Navigation />
         {home && <div ref={setCitySlot} className="lg:hidden" />}

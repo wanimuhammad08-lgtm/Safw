@@ -216,3 +216,22 @@ a.cream, button.cream, .city { transition: background .16s ease; }
 :root :is(.sf-search-field, .qr-rail-search, label:has(>svg.lucide-search), div:has(>svg.lucide-search))>input:focus-visible {
   outline:none;box-shadow:none;
 }
+
+/* All routes with the Safw logo share the same bar and sticky offset. */
+:root {--site-header-height:53px}
+.sf-site-header {height:var(--site-header-height);background:#fffefa}
+.sf-site-header>.dg-width {height:100%}
+.sf-brand {height:100%;gap:8px;font-size:21px}
+.sf-brand img {width:34px;height:34px}
+.sf-site-header .dg-nav {padding-block:8px}
+@media(min-width:1024px) {
+  .sf-site-header>.dg-width {width:min(1240px,100% - 64px)}
+}
+@media(max-width:700px) {
+  :root {--site-header-height:40px}
+  .sf-brand {font-size:18px}
+  .sf-brand img {width:28px;height:28px}
+  .sf-site-header .dg-round {width:36px;height:36px;min-height:0}
+  .sf-site-header .dg-round svg {width:17px;height:17px}
+  .sf-site-header .city {padding-block:6px;max-height:38px}
+}

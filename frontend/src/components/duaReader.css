@@ -3,7 +3,7 @@
   --en:var(--dua-translation,16px);
 }
 .dua-reader .crumb strong {white-space:nowrap;color:var(--forest)}
-.dua-reader .dua-entry {scroll-margin-top:154px}
+.dua-reader .dua-entry {scroll-margin-top:calc(var(--site-header-height) + 77px)}
 .dua-reader .dua-repeat {color:var(--teal);font-weight:600;font-size:13px;padding-left:39px}
 .dua-reader .dua-section + .dua-section {margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .dua-reader .dua-section h3 {
@@ -29,11 +29,8 @@
 .dua-reader summary::-webkit-details-marker {display:none}
 .dua-reader details[open] summary svg {transform:rotate(180deg)}
 .dua-reader details[open] {padding-bottom:14px}
-@media(max-width:1023px) {
-  .dua-reader .dua-entry {scroll-margin-top:142px}
-}
 @media(max-width:740px) {
-  .dua-reader .dua-entry {scroll-margin-top:125px}
+  .dua-reader .dua-entry {scroll-margin-top:calc(var(--site-header-height) + 60px)}
   .dua-reader .dua-entry .pair {gap:0}
   .dua-reader .dua-repeat {padding-left:29px}
   .dua-reader .grade + span {padding-left:6px}

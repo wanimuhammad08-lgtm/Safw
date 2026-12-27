@@ -67,3 +67,29 @@ test("different reciter catalogs never mix timing or audio for the same numeric 
   expect(qurancom.chapterAudio).not.toHaveBeenCalled();
   expect(status).toMatchObject({verse:2,word:1,single:true});
 });
+
+test("pause, buffer and seek clear old cues and resume from the media clock",async()=>{
+  const {engine,audio,status}=make();
+  engine.start(1);
+  await engine.load(1);
+  engine.tick();
+  expect(status.word).toBe(1);
+  audio.readyState=2;
+  audio.onwaiting();
+  engine.tick();
+  expect(status.word).toBeNull();
+  audio.readyState=4;
+  engine.tick();
+  expect(status.word).toBe(1);
+  engine.pause();
+  expect(status.word).toBeNull();
+  engine.seek(.12);
+  expect(status.word).toBeNull();
+  engine.toggle();
+  engine.tick();
+  expect(status).toMatchObject({verse:2,word:1});
+  audio.currentTime=.17;
+  engine.tick();
+  expect(status.word).toBeNull();
+  engine.stop();
+});
