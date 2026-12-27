@@ -11,7 +11,7 @@ function Row({ v, selected, saved, noted, active, font, prefs, editions, single 
   const key = v.verse_key;
   return <article className="qr-row qr-anchor" data-ayah-row={v.verse_number}>
     <div className="qr-flex qr-actions">
-      {single ? <span className="qr-number">{key}</span> : <Link to={"?verse="+v.verse_number} title="Read this verse alone" className="qr-number">{key}</Link>}
+      {single ? <span className="qr-number">{key}</span> : <Link to={"/quran/"+key.split(":")[0]+"?verse="+v.verse_number} title="Read this verse alone" className="qr-number">{key}</Link>}
       <button data-action="play" aria-label={(active ? "Pause " : "Play ") + key}>{active ? <Pause/> : <Play/>}</button>
       <button data-action="bookmark" aria-label={"Bookmark " + key} aria-pressed={saved}><Bookmark fill={saved ? "currentColor" : "none"}/></button>
       <div className="grow"/>
@@ -54,7 +54,7 @@ function useNearby(container) {
   },[container]);
   return visible;
 }
-export default memo(function VersePage({ list:source, prefs, editions, saved, notes, active, eager,single }) {
+export default memo(function VersePage({ list:source, prefs, editions, saved, notes, active, eager,single,showFolio=true }) {
   const container = useRef();
   const page = source[0].page_number;
   const font = usePageFont(page,prefs,container);
@@ -85,6 +85,6 @@ export default memo(function VersePage({ list:source, prefs, editions, saved, no
         </span>;
       })}</div>
     </div>)}
-    {prefs.mode !== "verse" && <div className="qr-folio">Page {page}</div>}
+    {showFolio && prefs.mode !== "verse" && <div className="qr-folio" aria-label={"Page "+page}>{page}</div>}
   </section>;
 });

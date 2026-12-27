@@ -39,7 +39,7 @@ test("word study selects the requested word on mount, then moves the highlight a
 
 test("desktop navigation exposes direct surah links, verse jumps, juz and page controls",()=>{
   const go=vi.fn();
-  const props={chapters:[chapter],chapter,verses,here:verses[0],go,notes:{},noteStore:{},saved:new Set(["1:1"])};
+  const props={chapters:[chapter,{number:2,englishName:"Al-Baqarah",numberOfAyahs:286}],chapter,verses,here:verses[0],go,notes:{},noteStore:{},saved:new Set(["1:1"])};
   function Rail() {
     const [tab,select]=useState("Surah");
     return <ReaderRail {...{...props,tab,select}}/>;
@@ -48,16 +48,17 @@ test("desktop navigation exposes direct surah links, verse jumps, juz and page c
   expect(host.querySelector("a").getAttribute("href")).toBe("/quran/1");
   const choose=tab=>act(()=>Array.from(host.querySelectorAll(".qr-rail-tabs button")).find(b=>b.textContent===tab).click());
   expect([...host.querySelectorAll(".qr-rail-tabs button")].map(el=>el.textContent))
-    .toEqual(["Surah","Verse","Juz","Page","Hizb","Quran","Saved"]);
+    .toEqual(["Surah","Verse","Juz","Page","Hizb","Quran"]);
   expect(host.textContent).not.toContain("Ctrl K");
   choose("Quran");
   expect(host.querySelector('[aria-label="Search Quran"]')).toBeTruthy();
-  choose("Saved");
-  act(()=>host.querySelector(".qr-saved-item").click());
-  expect(go).toHaveBeenCalledWith(1,1,false);
+  expect(host.textContent).not.toContain("Saved");
   choose("Verse");
-  act(()=>host.querySelector(".qr-rail-list button").click());
+  act(()=>host.querySelector(".qr-rail-list.compact button").click());
   expect(go).toHaveBeenCalledWith(1,1);
+  act(()=>host.querySelectorAll(".qr-verse-chapter button")[1].click());
+  act(()=>host.querySelector('[aria-label="Go to Verse 255"]').click());
+  expect(go).toHaveBeenCalledWith(2,255);
   choose("Juz");
   expect(host.querySelectorAll(".qr-rail-list button")).toHaveLength(30);
   choose("Hizb");

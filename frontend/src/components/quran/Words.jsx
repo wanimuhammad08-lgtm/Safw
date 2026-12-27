@@ -71,12 +71,13 @@ export function WordTip({ container, prefs }) {
   const tip = useRef(null);
   useEffect(() => {
     const area = container.current, bubble = tip.current;
-    let target, timer;
+    let target, timer, pinned;
     const cancel = ()=>clearTimeout(timer);
     function hide() {
       clearTimeout(timer);
       target?.classList.remove("pointed");
       target = null;
+      pinned = false;
       bubble.hidden = true;
     }
     function show(button, playing = false) {
@@ -98,9 +99,9 @@ export function WordTip({ container, prefs }) {
       bubble.style.left = x + "px";
       bubble.style.top = (y < 106 ? bottom + 8 : y) + "px";
     }
-    function over(e) { show(e.target.closest("[data-word]")); }
+    function over(e) { if(!pinned) show(e.target.closest("[data-word]")); }
     function out(e) {
-      if (target && !target.contains(e.relatedTarget) && !bubble.contains(e.relatedTarget)) {
+      if (!pinned && target && !target.contains(e.relatedTarget) && !bubble.contains(e.relatedTarget)) {
         cancel();
         timer=setTimeout(hide,170);
       }
@@ -109,12 +110,17 @@ export function WordTip({ container, prefs }) {
       e.stopPropagation();
       const button = target;
       hide();
-      button?.click();
+      if(button) area.dispatchEvent(new CustomEvent("studyword",{detail:button}));
     }
     function tap(e) {
       const button = e.target.closest("[data-word]");
-      if (button || !bubble.contains(e.target)) hide();
+      if (!button) {if(!bubble.contains(e.target)) hide();return;}
+      if(pinned && target===button) {inspect(e);return;}
+      show(button);
+      pinned=target===button;
     }
+    function outside(e) {if(!area.contains(e.target)) hide();}
+    document.addEventListener("pointerdown",outside);
     function playing(e) {
       if (target?.classList.contains("pointed")) return;
       if (prefs.playTip && e.detail) {
@@ -137,10 +143,11 @@ export function WordTip({ container, prefs }) {
       bubble.removeEventListener("pointerleave",out);
       bubble.removeEventListener("click",inspect);
       window.removeEventListener("scroll",hide,true);
+      document.removeEventListener("pointerdown",outside);
       window.removeEventListener("resize",hide);
     };
   },[container,prefs]);
-  return <button hidden ref={tip} dir="auto" tabIndex={-1} className="qr-tip"/>;
+  return <button hidden ref={tip} dir="auto" aria-label="Open word study" className="qr-tip"/>;
 }
 
 export function Translation({ item, n }) {

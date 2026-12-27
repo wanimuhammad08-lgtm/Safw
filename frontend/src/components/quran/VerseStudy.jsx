@@ -7,7 +7,7 @@ import { credit, plain } from "./reader";
 export const studyTabs = {
   tafsir:["Tafsir",BookOpen],
   lessons: ["Lessons",GraduationCap], reflections:["Reflections",MessagesSquare],
-  ...(process.env.REACT_APP_QIRAAT_ENABLED==="true"?{qiraat:["Qira’at",BookOpen]}:{}), answers:["Answers",BookOpen], hadith:["Hadith",Library],
+  answers:["Answers",BookOpen], hadith:["Hadith",Library],
   related:["Related verses",Network], study:["Related content",Layers],
 };
 
@@ -15,7 +15,6 @@ const sourceName = {
   lessons:"Lessons by contributors on QuranReflect.",
   reflections:"Contributors share their personal perspectives on QuranReflect.",
   related:"Connections from Quran Foundation. Translations by Saheeh International.",
-  qiraat:"Readings and attributions from Quran Foundation.",
   answers:"Published answers from Quran.com.",
   hadith:"Sahih narrations from al-Bukhari and Muslim linked by Quran Foundation.",
 };
@@ -33,14 +32,12 @@ function Article({item,kind,go}) {
       {item.end!==item.id && <small>First verse in this passage</small>}
       <div className="qr-quote" dir="rtl" lang="ar">{item.arabic}</div></> :
       item.title && <h3>{item.title}</h3>}
-    {kind==="qiraat" && <><div lang="ar" dir="rtl" className="qr-quote">{item.arabic}</div>
-      <small>{item.readers.join(" / ")}</small></>}
     {item.grade && <small>{item.grade} · {item.authority}</small>}
     <div dir="auto" className="qr-study-body">{long && !expanded ? body.slice(0,470).replace(/\s+\S*$/,"")+"…" : body}</div>
     {long && <button className="qr-more" aria-expanded={expanded} onClick={()=>set(!expanded)}>{expanded?"Show less":"Read more"}</button>}
-    {item.arabic && !related && kind!=="qiraat" && <details><summary>Arabic narration</summary><div lang="ar" dir="rtl" className="qr-quote">{item.arabic}</div></details>}
+    {item.arabic && !related && <details><summary>Arabic narration</summary><div lang="ar" dir="rtl" className="qr-quote">{item.arabic}</div></details>}
     {related && <button className="qr-more" onClick={()=>go(...item.id.split(":").map(Number))}>Read {item.id} in Safw <ChevronRight/></button>}
-    {item.url && kind!=="qiraat" && <a className="qr-attribution" target="_blank" href={item.url} rel="noreferrer">
+    {item.url && <a className="qr-attribution" target="_blank" href={item.url} rel="noreferrer">
       {item.author?"QuranReflect · Post "+item.id:"Sunnah.com · "+item.title}<ArrowUpRight/></a>}
   </article>;
 }
@@ -70,7 +67,6 @@ function Feed({v,kind,go}) {
     <p>{sourceName[kind]}</p>
     {items.map(item=><Article key={item.id} {...{item,kind,go}}/>)}
     {loading ? <div className="qr-flex qr-study-load" role="status"><Loader2 className="animate-spin"/>Loading {studyTabs[kind][0].toLowerCase()}…</div> :
-      kind==="qiraat" && error===403 ? <p role="status">In-app Qira’at requires additional access from Quran Foundation.</p> :
       error ? <div role="alert"><p>Unable to load this resource right now.</p><button className="qr-primary" onClick={()=>retry(a=>a+1)}>Retry</button></div> :
       <>
         {!items.length && <p>No matching {studyTabs[kind][0].toLowerCase()} for {v.verse_key}{more?" on this page":""}.</p>}

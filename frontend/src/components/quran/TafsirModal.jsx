@@ -10,12 +10,12 @@ function Article({html,size}) {
     .flatMap((block,i)=>plain(block).split(/\n+/).filter(Boolean)
       .map(body=>({heading:i%2===1,body}))),[html]);
   return <div className="qr-prose" style={{fontSize:size}}>
-    {blocks.filter(b=>b.heading).length>2 && <select aria-label="Jump to section" defaultValue="" onChange={e=>{
+    {blocks.filter(b=>b.heading).length>2 && <details className="qr-section-picker"><summary>Jump to section</summary><select aria-label="Jump to section" defaultValue="" onChange={e=>{
       document.getElementById("qr-section-"+e.target.value)?.scrollIntoView({block:"start"});
     }}>
       <option disabled value="">Jump to section</option>
       {blocks.map(({heading,body},i)=>heading && <option key={i} value={i}>{body}</option>)}
-    </select>}
+    </select></details>}
     {blocks.map(({heading,body},i)=>heading?<h3 key={i} id={"qr-section-"+i} dir="auto">{body}</h3>:<p key={i} dir="auto">{body}</p>)}
   </div>;
 }

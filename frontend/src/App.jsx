@@ -57,7 +57,7 @@ function ServerWakeup() {
         if (!response.ok) throw new Error("API unavailable");
         if (cancelled) return;
         clearTimeout(notice);
-        if (loading) toast.success("Connected!", { id, duration: 1500 });
+        if (loading) toast.success("Connected to Safw", { id, duration: 1500 });
       } catch {
         if (cancelled) return;
         if (attempt < 2) {
@@ -115,6 +115,7 @@ function App() {
                   <Route path="/ask" element={<Ask />} />
                   <Route path="/quran" element={<Quran />} />
                   <Route path="/quran/:number" element={<SurahReader />} />
+                  <Route path="/quran/:unit/:number" element={<SurahReader />} />
                   <Route path="/hadith" element={<Hadith />} />
                   <Route path="/duas" element={<Duas />} />
                   <Route path="/duas/topic/:topicId" element={<DuaCategory />} />
@@ -141,7 +142,7 @@ function App() {
           </AIProvider>
         </BrowserRouter>
       </AuthProvider>
-      <Toaster richColors position="top-center" />
+      <Toaster position="top-center" />
     </div>
   );
 }

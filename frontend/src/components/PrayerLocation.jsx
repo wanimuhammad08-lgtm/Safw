@@ -134,7 +134,7 @@ function LocationDialog({onSelect, onClose}) {
     <DialogContent className="max-h-[85dvh] overflow-auto sm:max-w-md">
       <DialogTitle>Choose your city</DialogTitle>
       <DialogDescription>Safw uses this location for prayer times, Qibla and the calendar on this device.</DialogDescription>
-      <label className="flex items-center gap-2 rounded-xl border px-3"><Search size={18}/>
+      <label className="sf-search-field flex items-center gap-2 rounded-xl border px-3"><Search size={18}/>
         <input maxLength={100} aria-label="Search cities" className="min-w-0 flex-1 bg-transparent py-3" placeholder="City name" value={query} onChange={e => setQuery(e.target.value)}/>
       </label>
       {navigator.geolocation && <button disabled={locating} onClick={locate} className="dg-button"><LocateFixed size={17}/>{locating ? "Locating…" : "Use my location"}</button>}

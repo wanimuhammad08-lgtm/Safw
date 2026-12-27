@@ -6,11 +6,11 @@ const Toaster = ({
   return (
     <Sonner
       theme="light"
-      className="toaster group"
+      className="toaster group safw-notices"
       toastOptions={{
         classNames: {
           toast:
-            "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
+            "group toast safw-notice",
           description: "group-[.toast]:text-muted-foreground",
           actionButton:
             "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",

@@ -1,19 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
-import { toast } from "sonner";
 import { hizbRanges } from "../../lib/hizbRanges";
 import { juzData } from "../../lib/juz";
-import { qurancom } from "../../lib/qurancom";
+import { NavigationTabs, QuranSearch, VerseChapter } from "./ReaderLibrary";
 
-import { NavigationTabs, QuranSearch, SavedLinks } from "./ReaderLibrary";
-
-export default function ReaderRail({chapters,chapter,verses,here,go,tab,select,notes,saved,open,noteStore}) {
+export default function ReaderRail({chapters,chapter,verses,here,go,tab,select,range,mobile,close}) {
+  const [surah,choose] = useState(chapter.number);
+  const local=surah===chapter.number;
+  const verseCount=local?verses.length:chapters[surah-1]?.numberOfAyahs || 0;
   const [query, search] = useState("");
-  const [busy, wait] = useState(false);
   const list = useRef(null);
-  const request = useRef(0);
-  const current = {Surah:chapter.number,Verse:here.verse_number,Page:here.page_number,Hizb:here.hizb_number,Juz:here.juz_number}[tab];
+  const current = {Surah:chapter.number,Verse:local?here.verse_number:null,Page:here.page_number,Hizb:here.hizb_number,Juz:here.juz_number}[tab];
   useEffect(()=>{
     const view = list.current;
     const active = view?.querySelector("[aria-current=true]");
@@ -22,32 +20,21 @@ export default function ReaderRail({chapters,chapter,verses,here,go,tab,select,n
     if (top < view.scrollTop || top+active.offsetHeight > view.scrollTop+view.clientHeight) {
       view.scrollTop = Math.max(0,top - view.clientHeight*.38);
     }
-  },[tab,current,chapters,query]);
-  useEffect(()=>()=>{request.current++;},[]);
-
-  async function showPage(page) {
-    const id = ++request.current;
-    wait(true);
-    try {
-      const start = await qurancom.pageStart(page);
-      if (request.current===id) go(...start.verse_key.split(":").map(Number));
-    } catch { if (request.current===id) toast.error("Could not open this page"); }
-    finally { if (request.current===id) wait(false); }
-  }
+  },[tab,current,chapters,query,surah]);
   const term = query.trim().toLowerCase();
   const matches = (number,text="") => !term || String(number).startsWith(term) || text.toLowerCase().includes(term);
-  const verseMatch = n=>tab==="Verse" && term && !/^\d+$/.test(term)
+  const verseMatch = n=>local && tab==="Verse" && term && !/^\d+$/.test(term)
     ? [verses[n-1]?.text_uthmani,...(verses[n-1]?.translations || []).map(t=>t.text)].join(" ").toLowerCase().includes(term)
     : matches(n);
-  const compact = tab==="Verse" || tab==="Page";
-  return <aside id="quran-navigator" className="qr-rail" aria-label="Quran navigator">
+  const compact = tab==="Verse";
+  return <aside id="quran-navigator" className={"qr-rail"+(mobile?" qr-mobile-rail":"")+(compact?" qr-tab-verse":"")} aria-label="Quran navigator">
     <NavigationTabs tab={tab} select={t=>{
-      request.current++; wait(false); select(t); search("");
+      select(t); search("");
     }}/>
     <form id="qr-rail-form" onSubmit={e=>e.preventDefault()}>
       <label className="qr-rail-search">
-        <Search/><input type="search" value={query} aria-label={"Search "+tab}
-          placeholder={tab==="Quran"?"Search all surahs or enter 2:255":tab==="Saved"?"Search notes and bookmarks":"Search "+tab}
+        {!compact && <Search/>}<input type="search" value={query} aria-label={"Search "+tab}
+          placeholder={tab==="Quran"?"Search all surahs or enter 2:255":compact?"Verse":"Search "+tab}
           onChange={e=>search(e.target.value)} onKeyDown={e=>{
             if(e.key==="Enter" && tab!=="Quran") {
               e.preventDefault();
@@ -57,26 +44,25 @@ export default function ReaderRail({chapters,chapter,verses,here,go,tab,select,n
       </label>
     </form>
     {tab==="Quran" ? <QuranSearch term={query} {...{go,chapters}} form="qr-rail-form"/> :
-      tab==="Saved" ? <div className="qr-scroll qr-list" ref={list}>
-        <SavedLinks term={query} {...{chapters,chapter,verses,notes,saved,open,go,noteStore}}/>
-      </div> :
-    <div ref={list} className={"qr-rail-list"+(compact?" compact":"")} key={tab}>
+    <div className={compact?"qr-verse-split":"qr-nav-results"}>
+      {compact && <VerseChapter {...{chapter,chapters}} number={surah} change={s=>{choose(s);search("");}}/>}
+    <div ref={list} className={"qr-rail-list"+(compact?" compact":"")} key={tab+surah}>
       {tab==="Surah" && chapters.filter(c=>matches(c.number,[c.englishName,c.englishNameTranslation,c.name].join(" "))).map(c=>
-        <Link key={c.number} aria-current={current===c.number} to={"/quran/"+c.number} onClick={()=>{if (chapter.number===c.number) window.scrollTo(0,0);}}>
+        <Link key={c.number} aria-current={current===c.number} to={"/quran/"+c.number} onClick={()=>{if(mobile)close();if (chapter.number===c.number) window.scrollTo(0,0);}}>
           <span>{c.number}</span>{c.englishName}
         </Link>)}
       {tab==="Juz" && juzData.filter(j=>matches(j.id,chapters[j.surahs[0]-1]?.englishName || "")).map(j=>
-        <button key={j.id} aria-current={current===j.id} onClick={()=>go(j.surahs[0],j.ayah)}>
+        <button key={j.id} aria-current={current===j.id} onClick={()=>range("juz",j.id)}>
           <span>{j.id}</span>{chapters[j.surahs[0]-1]?.englishName} · {j.surahs[0]}:{j.ayah}
         </button>)}
       {tab==="Hizb" && hizbRanges.map(([s,n],i)=>matches(i+1,chapters[s-1]?.englishName || "") &&
-        <button key={i} aria-current={current===i+1} onClick={()=>go(s,n)}>
+        <button key={i} aria-current={current===i+1} onClick={()=>range("hizb",i+1)}>
           <span>{i+1}</span>{chapters[s-1]?.englishName} · {s}:{n}
         </button>)}
-      {compact && Array.from({length:tab==="Page"?604:verses.length},(_,i)=>i+1).filter(verseMatch).map(n=>
-        <button key={n} aria-label={"Go to "+tab+" "+n} disabled={busy} aria-current={current===n}
-          onClick={()=>tab==="Page"?showPage(n):go(chapter.number,n)}>{n}</button>)}
+      {(compact || tab==="Page") && Array.from({length:tab==="Page"?604:verseCount},(_,i)=>i+1).filter(verseMatch).map(n=>
+        <button key={n} aria-label={"Go to "+tab+" "+n} aria-current={current===n}
+          onClick={()=>tab==="Page"?range("page",n):go(surah,n)}>{compact?n:"Page "+n}</button>)}
       <small>{tab==="Surah" && !chapters.length ? "Surah list unavailable" : "No matches"}</small>
-    </div>}
+    </div></div>}
   </aside>;
 }

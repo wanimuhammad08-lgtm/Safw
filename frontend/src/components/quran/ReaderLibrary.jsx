@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Bookmark, ChevronRight, Pin, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Bookmark, ChevronDown, ChevronRight, Pin, X } from "lucide-react";
 import { toast } from "sonner";
 import { quran } from "../../lib/api";
 import { qurancom } from "../../lib/qurancom";
@@ -7,18 +7,20 @@ import { useAuth } from "../../context/AuthContext";
 import { privateHeaders } from "../../lib/privateHeaders";
 import { credit, plain } from "./reader";
 
-export function Places({chapter,chapters,verses,panel,go}) {
+export function Places({chapter,chapters,verses,panel,go,close}) {
   const {session}=useAuth();
   const [places,set]=useState(null);
   const [saving,busy]=useState(false);
   const [attempt,retry]=useState(0);
+  const [expanded,expand]=useState(false);
+  const [editing,edit]=useState(false);
   const v=verses[panel.n-1];
   useEffect(()=>{
     let live=true;
     (async()=>{
       try {
         const result=await quran.places(privateHeaders(session));
-        if(live) set(result);
+        if(live) set(Array.isArray(result) && result.length===3 ? result : false);
       } catch {if(live) set(false);}
     })();
     return ()=>{live=false;};
@@ -28,32 +30,45 @@ export function Places({chapter,chapters,verses,panel,go}) {
     try {
       const key=await quran.place(slot+1,clear?null:{surah:chapter.number,ayah:panel.n},privateHeaders(session));
       set(old=>old.map((item,i)=>slot===i?key:item));
-      toast.success(clear?"Reading bookmark cleared":"Reading bookmark updated");
+      toast.success(clear?"Reading bookmark cleared":"Reading bookmark updated",{id:"reading-place"});
     } catch {toast.error("Unable to save. Please try again.");}
     finally {busy(false);}
   }
   if(places===false) return <button onClick={()=>{set(null);retry(a=>a+1);}}>Reading bookmarks unavailable · Retry</button>;
   if(!places) return <p role="status">Loading bookmarks…</p>;
-  return <div className="qr-scroll">
-    <div className="qr-current"><Bookmark/><strong>{chapter.englishName} · {v.verse_key}</strong><small>Page {v.page_number}</small></div>
-    <p>Keep up to three places {session?"in your account":"for this browser"}. Move a bookmark as you read.</p>
-    {places.map((key,i)=>{
-      const [s,n]=key?key.split(":").map(Number):[];
-      return <section key={i} className="qr-slot">
-        <h3>Reading bookmark {i+1}</h3>
-        {key && <button className="qr-destination" onClick={()=>go(s,n)}>{chapters[s-1]?.englishName} · {key}<ChevronRight/></button>}
-        <div className="qr-flex">
-          <button className="qr-primary" disabled={saving || key===v.verse_key} onClick={()=>put(i)}>
-            {key===v.verse_key?"Placed here":key?"Move to "+v.verse_key:"Set at "+v.verse_key}
+  const here=places.indexOf(v.verse_key);
+  const first=here<0?0:here;
+  return <>
+    <div className="qr-places-list">
+      {(expanded?[0,1,2]:[first]).map(i=>{
+        const key=places[i];
+        const [s,n]=key?key.split(":").map(Number):[];
+        const label="Reading Bookmark "+(i+1);
+        const placed=key===v.verse_key;
+        return <div key={i} className="qr-place-row" data-slot={i}>
+          <button className="qr-place-main" disabled={saving || (!key && editing)}
+            aria-pressed={placed} onClick={()=>key?go(s,n):put(i)}>
+            <Bookmark fill={placed?"currentColor":"none"}/>
+            <span><strong>{label}</strong>
+              <small>{placed?"Placed here · "+key:key?(chapters[s-1]?.englishName || "Surah "+s)+" · "+key:"Not placed – tap to set here"}</small>
+            </span>
           </button>
-          {key && <button disabled={saving} onClick={()=>put(i,true)}>Clear</button>}
-        </div>
-      </section>;
-    })}
-  </div>;
+          {i===(expanded?0:first) && <button aria-label="All reading bookmarks" className="qr-place-toggle" aria-expanded={expanded}
+            onClick={()=>{expand(!expanded);edit(false);}}><ChevronDown/></button>}
+          {key && editing && <div className="qr-place-edit">
+            {!placed && <button disabled={saving} onClick={()=>put(i)}>Move to {v.verse_key}</button>}
+            <button disabled={saving} aria-label={"Clear "+label} onClick={()=>put(i,true)}>Clear</button>
+          </div>}
+        </div>;
+      })}
+    </div>
+    {expanded && <button className="qr-place-manage" aria-pressed={editing} disabled={saving}
+      onClick={()=>edit(!editing)}>{editing?"Finish editing":"Edit Bookmarks"}</button>}
+    <div className="qr-bottom"><button className="qr-primary" disabled={saving} onClick={close}>Done</button></div>
+  </>;
 }
 
-const tabs = ["Surah","Verse","Juz","Page","Hizb","Quran","Saved"];
+const tabs = ["Surah","Verse","Juz","Page","Hizb","Quran"];
 
 export function NavigationTabs({tab,select}) {
   return <div role="group" aria-label="Navigation" className="qr-rail-tabs">
@@ -61,28 +76,21 @@ export function NavigationTabs({tab,select}) {
   </div>;
 }
 
-export function SavedLinks({term,chapter,chapters,verses,notes,saved,open,go,noteStore}) {
-  const matches = str=>str.toLowerCase().includes(term.trim().toLowerCase());
-  const keys = [...new Set([...Object.keys(notes),...saved])].filter(key=>{
-    const chapterName = chapters[Number(key.split(":")[0])-1]?.englishName;
-    return matches([key,chapterName,notes[key]].join(" "));
-  });
-  return <>
-    {noteStore.loading && <p role="status">Loading notes…</p>}
-    {noteStore.error && <button onClick={noteStore.retry}>Notes unavailable · Retry</button>}
-    {!noteStore.loading && !noteStore.error && !keys.length && <p>{term?"No matches found.":"Your bookmarks and notes will appear here."}</p>}
-    {keys.map(key=>{
-      const [s,n]=key.split(":").map(Number);
-      const noted=!!notes[key];
-      return <button className="qr-saved-item" key={key} onClick={()=>{
-        if (noted && chapter.number===s && verses[n-1]) open("note",n);
-        else go(s,n,noted);
-      }}>
-        <span><b>{chapters[s-1]?.englishName} · {key}</b>
-          <small dir="auto">{notes[key]?.slice(0,100) || "Bookmark"}</small></span><ChevronRight/>
-      </button>;
-    })}
-  </>;
+export function VerseChapter({chapters,chapter,number,change}) {
+  const [term,search]=useState("");
+  const list=useRef(null);
+  useEffect(()=>{
+    const el=list.current.querySelector("[aria-pressed=true]");
+    if(el && !term) list.current.scrollTop=Math.max(0,el.offsetTop-60);
+  },[number,term,chapters]);
+  return <div className="qr-verse-chapter">
+    <input type="search" placeholder="Search Surah" aria-label="Surah for verse" value={term} onChange={e=>search(e.target.value)}/>
+    <div ref={list} className="qr-rail-list">
+      {(chapters.length?chapters:[chapter]).filter(c=>[c.number,c.englishName,c.name].join(" ").toLowerCase().includes(term.trim().toLowerCase()))
+        .map(c=><button key={c.number} aria-pressed={number===c.number} onClick={()=>change(c.number)}><span>{c.number}</span>{c.englishName}</button>)}
+      <small>No matching surahs</small>
+    </div>
+  </div>;
 }
 
 export function QuranSearch({term,go,chapters,form="qr-navigation"}) {

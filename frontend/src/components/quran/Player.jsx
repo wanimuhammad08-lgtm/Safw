@@ -10,7 +10,7 @@ const Player = forwardRef(function Player({ area, open, status, covered, ...opti
   const { active, playing, verse, word, elapsed, duration, plan, phase, loading } = state;
   const audio = useRef(null), engine = useRef(null), latest = useRef();
   useLayoutEffect(() => { latest.current = { ...options, error:toast.error }; });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const player = new Recitation(audio.current, () => latest.current, update);
     engine.current = player;
     return () => player.destroy();
@@ -34,7 +34,7 @@ const Player = forwardRef(function Player({ area, open, status, covered, ...opti
   useEffect(() => {
     status({ verse, playing, active });
     if (!active) return;
-    const row = area.current.querySelector('[data-ayah-row="' + verse + '"]');
+    const row = area.current.querySelector('[data-chapter="'+number+'"] [data-ayah-row="' + verse + '"]');
     row?.classList.add("reciting");
     if (row && playing && prefs.follow && !covered) {
       const box = row.getBoundingClientRect();
@@ -43,12 +43,12 @@ const Player = forwardRef(function Player({ area, open, status, covered, ...opti
       }
     }
     return () => row?.classList.remove("reciting");
-  }, [verse, playing, active, area, status, prefs.follow, prefs.mode, verses, covered]);
+  }, [verse, playing, active, area, number, status, prefs.follow, prefs.mode, verses, covered]);
 
   useEffect(() => {
     if (!active) return;
     const root = area.current;
-    const el = word ? root.querySelector('[data-ayah-row="' + verse + '"] [data-word="' + word + '"]') : null;
+    const el = word ? root.querySelector('[data-chapter="'+number+'"] [data-ayah-row="' + verse + '"] [data-word="' + word + '"]') : null;
     el?.classList.add("spoken");
     if (el && playing && prefs.follow && !covered) {
       const box = el.getBoundingClientRect();
@@ -59,7 +59,7 @@ const Player = forwardRef(function Player({ area, open, status, covered, ...opti
       el?.classList.remove("spoken");
       root.dispatchEvent(new CustomEvent("reciting"));
     };
-  }, [word, verse, active, area, prefs, playing, verses, covered]);
+  }, [word, verse, active, area, number, prefs, playing, verses, covered]);
 
   const label = reciterName(reciters,prefs.reciter);
   useEffect(() => {
@@ -68,25 +68,27 @@ const Player = forwardRef(function Player({ area, open, status, covered, ...opti
     } catch { /* Playback still works with browser storage disabled. */ }
   }, [playing, name, number, label]);
   const player = engine.current;
+  const start=state.single?0:(player?.times?.[(options.first || 1)-1]?.start || 0)/1000;
+  const stop=(!state.single && player?.times?.[options.last]?.start/1000) || duration;
   const repeating = plan && (plan.each !== 1 || plan.times !== 1);
   return <>
     <audio ref={audio} preload="none" />
     {active && <section className="qr-player" aria-label="Recitation player">
       <div className="qr-progress">
-        <span>{clock(elapsed)}</span>
-        <input type="range" min={0} step=".1" max={duration || 1} value={elapsed || 0} disabled={!!phase || !duration}
+        <span>{clock(Math.max(0,elapsed-start))}</span>
+        <input type="range" min={start} step=".1" max={stop || start+1} value={elapsed || start} disabled={!!phase || !duration}
           aria-label={state.single ? "Verse position" : "Surah position"} onChange={e => player.seek(+e.target.value)} />
-        <span>{clock(duration)}</span>
+        <span>{clock(stop-start)}</span>
       </div>
       <div className="qr-flex">
         <button className="qr-track" onClick={() => open("Audio",verse)}>
           <b>{name} · {number}:{verse}</b><small>{phase || label}</small>
         </button>
-        <button aria-label="Previous verse" disabled={options.single || verse <= 1} onClick={() => player.start(verse-1)}><SkipBack/></button>
+        <button aria-label="Previous verse" disabled={options.single || verse <= (options.first || 1)} onClick={() => player.start(verse-1)}><SkipBack/></button>
         <button className="qr-primary" aria-label={playing ? "Pause recitation" : "Resume recitation"} onClick={() => player.toggle()}>
           {loading ? <Loader2 className="animate-spin"/> : playing ? <Pause/> : <Play/>}
         </button>
-        <button aria-label="Next verse" disabled={options.single || verse >= verses.length} onClick={() => player.start(verse+1)}><SkipForward/></button>
+        <button aria-label="Next verse" disabled={options.single || verse >= (options.last || verses.length)} onClick={() => player.start(verse+1)}><SkipForward/></button>
         <button className="qr-repeat" aria-label="Repeat settings" aria-pressed={repeating} onClick={() => open("repeat",verse,{plan})}>
           <Repeat/>{repeating && <small>{plan.pass}/{plan.each} · {plan.round}/{plan.times || "∞"}</small>}
         </button>

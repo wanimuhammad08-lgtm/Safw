@@ -85,7 +85,7 @@ export class Recitation {
 
   start(n, repeat = {}) {
     this.continuous = Object.keys(repeat).length === 0;
-    this.plan = { from:n, to:this.options().verses.length, times:1, each:1, delay:0, pass:1, round:1, ...repeat };
+    this.plan = { from:n, to:this.options().last || this.options().verses.length, times:1, each:1, delay:0, pass:1, round:1, ...repeat };
     this.load(n);
   }
 
@@ -183,9 +183,15 @@ export class Recitation {
 
   seek(seconds) {
     if (!["paused","playing"].includes(this.state)) return;
+    const {first=1,last}=this.options();
+    if(this.track) {
+      const start=this.times[first-1].start;
+      const end=this.times[last]?.start;
+      seconds=Math.max(start,Math.min(seconds*1000,end?end-1:Infinity))/1000;
+    }
     const { verse, word } = positionAt(this.times,seconds*1000);
     if (verse < this.plan.from || verse > this.plan.to) {
-      this.plan = { from:1, to:this.options().verses.length, each:1, pass:1, times:1, round:1, delay:0 };
+      this.plan = { from:this.options().first || 1, to:this.options().last || this.options().verses.length, each:1, pass:1, times:1, round:1, delay:0 };
     }
     this.n = verse;
     this.audio.currentTime = seconds;

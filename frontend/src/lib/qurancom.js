@@ -88,6 +88,17 @@ export const qurancom = {
   }),
   footnote: (id,source) => source==="quran-foundation" ? quran.readerFootnote(id)
     : quranApi.get("/foot_notes/" + id).then(r => r.data.foot_note.text),
+  pageKeys: async (page,signal) => {
+    const keys=[];
+    for(let index=1;index<=6;index++){
+      const {data}=await quranApi.get("/verses/by_page/"+page,{signal,params:{per_page:50,page:index}});
+      if(!data.verses?.length || data.verses.some(v=>v.page_number!==page)) break;
+      keys.push(...data.verses.map(v=>v.verse_key));
+      if(!data.pagination?.next_page) return keys;
+      if(data.pagination.next_page!==index+1) break;
+    }
+    throw Error("Incomplete Mushaf page");
+  },
   pageStart: page => quranApi.get("/verses/by_page/" + page, { params: { per_page: 1 } }).then(r => r.data.verses[0]),
   verse: (key, translations, signal) => quranApi.get("/verses/by_key/"+key,{
     signal, params:{fields:"text_uthmani,text_indopak",translations:translations.join(",")}

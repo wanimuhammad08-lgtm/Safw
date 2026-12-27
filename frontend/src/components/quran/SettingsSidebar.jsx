@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { qurancom } from "../../lib/qurancom";
-import { Minus, Plus, RotateCcw, ChevronRight, AudioLines } from "lucide-react";
+import { Minus, Plus, RotateCcw, ChevronRight, AudioLines, AlignLeft, AlignJustify, List } from "lucide-react";
 import { defaults, credit, languages, reciterName } from "./reader";
 import { RuleLegend } from "./TajweedKey";
 import useIndopak from "./useIndopak";
@@ -30,6 +30,12 @@ function TextSize({label,value,min,max,change}) {
 export function Toggle({ label, checked, change, disabled }) {
   return <label className="qr-toggle"><input type="checkbox" checked={checked} disabled={disabled} onChange={e=>change(e.target.checked)}/>{label}</label>;
 }
+
+const layouts=[
+  ["lines","Line by line","Start each verse on a new line",List],
+  ["text","Text","Read verses as flowing text",AlignLeft],
+  ["justified","Justified","Align text evenly on both sides",AlignJustify]
+];
 
 function TranslationPreview({v,draft,editions}) {
   const [extra,set]=useState([]);
@@ -76,10 +82,10 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
   return <>
     <Choices label="Settings sections" choices={tabs} value={tab} change={switchTab}/>
     <div className="qr-scroll" ref={scroll}>
-      {tab !== "Audio" && <div ref={preview} className="qr-preview" aria-label={"Preview " + v.verse_key}>
+      {tab !== "Audio" && <div ref={preview} className="qr-preview" style={{"--sample-size":draft.size+"px","--sample-translation":draft.translationSize+"px"}} aria-label={"Preview " + v.verse_key}>
         <div className="qr-preview-title">Preview <span>{v.verse_key}</span></div>
         {tab==="Translation" ? <TranslationPreview key={v.verse_key} {...{v,draft,editions}}/> :
-          <><div inert><Words verse={v} limit={v.words.length>10?6:undefined} prefs={draft} font={font}/></div>
+          <><div inert><Words verse={v} limit={v.words.length>8?5:undefined} prefs={draft} font={font}/></div>
             {tab==="Arabic" && <TranslationPreview key={v.verse_key} {...{v,draft,editions}}/>}</>}
       </div>}
       {tab === "Arabic" && <>
@@ -96,7 +102,7 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
           <RuleLegend/>
         </>}
         {toggle("mushafLines","Match Mushaf lines")}
-        <p>At sizes up to 32, Arabic reading follows the printed lines. Larger text and word labels wrap to fit your screen.</p>
+        <p>Uthmani and Tajweed use printed lines at sizes up to 32. Larger sizes and word labels wrap to fit.</p>
         {(draft.script === "tajweed" || (draft.script === "uthmani" && /^v[12]$/.test(draft.font))) && toggle("glyphCopy","Copy as glyphs for the selected page font")}
         <button className="qr-voice" onClick={()=>switchTab("Audio")}>
           <AudioLines/><span><small>Selected reciter</small>{reciterName(reciters,draft.reciter)}</span><ChevronRight/>
@@ -104,7 +110,12 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
       </>}
       {tab === "Translation" && <>
         {size("translationSize","Translation size",13,32)}
-        {choices("layout","Translation reading layout",{lines:"Line by line",text:"Text",justified:"Justified"})}
+        <fieldset className="qr-layouts"><legend>Translation layout</legend>
+          {layouts.map(([id,name,description,Icon])=><label key={id}>
+            <Icon/><span>{name}<small>{description}</small></span>
+            <input type="radio" name="translation-layout" checked={draft.layout===id} onChange={()=>change("layout")(id)}/>
+          </label>)}
+        </fieldset>
         <h3>Selected translations</h3>
         {draft.translations.map((id,i)=><div key={id} className="qr-flex qr-selected">
           <Toggle label={credit(editions,id)} checked disabled={draft.translations.length === 1} change={()=>toggleId(id,false)}/>
@@ -124,7 +135,7 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
           {Object.entries(languages).map(([key,name])=><option key={key} value={key}>{name}</option>)}
         </select></label>
         <p>Quran Foundation word meanings are independent of the verse translation. Language changes apply when you choose Done.</p>
-        <small>Word translations · QuranWBW</small>
+        <small>Word translations · <a className="underline" href="https://quranwbw.com/" target="_blank" rel="noreferrer">QuranWBW</a></small>
         <h3>On click or tap</h3>{toggle("pronounce","Recite word")}
         <h3>On hover, focus or tap</h3>{toggle("hoverMeaning","Translation")}{toggle("hoverLatin","Transliteration")}
         <h3>Below each word</h3>{toggle("meaning","Translation")}{toggle("latin","Transliteration")}

@@ -207,7 +207,7 @@ export default function Quran() {
             <div key={juz.id} className="sf-juz rounded-xl bg-card p-4 sm:p-6 bg-accent/5">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="font-medium text-[15px] text-foreground">Juz {juz.id}</h3>
-                <Link to={`/quran/${juz.surahs[0]}#ayah=${juz.ayah}`} className="text-[13px] font-medium text-foreground underline hover:no-underline hover:text-primary transition-colors">
+                <Link to={"/quran/juz/"+juz.id} className="text-[13px] font-medium text-foreground underline hover:no-underline hover:text-primary transition-colors">
                   Read Juz
                 </Link>
               </div>

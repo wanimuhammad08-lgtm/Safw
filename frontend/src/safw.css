@@ -195,3 +195,24 @@ a.cream, button.cream, .city { transition: background .16s ease; }
 .dua-topic {border-bottom:1px solid hsl(var(--border))}
 .dua-topic>button:hover,.dua-topic>button[aria-expanded=true] {background:hsl(var(--accent))}
 .dua-topic a {min-height:48px}
+
+/* Shared light palette for saved changes, background connections and failures. */
+.safw-notices .safw-notice[data-sonner-toast] {
+  --normal-bg:#f4f9f7;--normal-text:#133b35;--normal-border:#d4e6df;
+  background:var(--normal-bg);color:var(--normal-text);border:1px solid var(--normal-border);
+  border-radius:14px;box-shadow:0 5px 18px #143f3514;
+  padding:13px 16px;font-size:14px;font-weight:550;gap:11px;
+}
+.safw-notices [data-sonner-toast].safw-notice[data-type=success] {--normal-bg:#e7f3ef;--normal-text:#07433b;--normal-border:#cce4dc}
+.safw-notices [data-sonner-toast].safw-notice[data-type=loading] {--normal-bg:#e8f3f5;--normal-text:#105869;--normal-border:#cbe2e6}
+.safw-notices [data-sonner-toast].safw-notice[data-type=error] {--normal-bg:#fff3f0;--normal-text:#882f24;--normal-border:#f3d3c9}
+.safw-notices [data-sonner-toast].safw-notice[data-type=warning] {--normal-bg:#fff7e7;--normal-text:#76460e;--normal-border:#f3dfb5}
+.safw-notices .safw-notice [data-icon] {color:inherit}
+
+/* Keep a single keyboard focus indicator on the complete search control. */
+:root :is(.sf-search-field, .qr-rail-search, label:has(>svg.lucide-search), div:has(>svg.lucide-search)):has(>input:focus-visible) {
+  outline:2px solid #086156;outline-offset:2px;border-radius:12px;
+}
+:root :is(.sf-search-field, .qr-rail-search, label:has(>svg.lucide-search), div:has(>svg.lucide-search))>input:focus-visible {
+  outline:none;box-shadow:none;
+}

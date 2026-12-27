@@ -12,6 +12,7 @@ export default function StudyDialog(props) {
   const {kind,n}=panel;
   const [linked,setLinked]=useState(panel.linkedEdition);
   const tafsir=linked || prefs.tafsir;
+  const [sizing,setSizing]=useState(false);
   const [size,resize]=useState(prefs.translationSize);
   const v=verses[n-1], key=v.verse_key;
   const kept=pinned.includes(key);
@@ -45,12 +46,13 @@ export default function StudyDialog(props) {
       <Close aria-label="Close panel"><X/></Close>
     </div>
     <div ref={scroll} className="qr-scroll qr-study-scroll" key={key} style={{"--study-size":size+"px"}}>
-      <details className="qr-study-verse" open={v.words.length<=16}>
-        <summary>Quran {key}</summary>
-        <div dir="rtl" lang="ar" className="qr-quote">{v.text_uthmani}</div>
-        {v.translations.map(t=><div key={t.resource_id} dir="auto">{plain(t.text)}
-          <small className="qr-by">{credit(editions,t.resource_id)}</small></div>)}
-      </details>
+      <div className="qr-study-verse">
+        {v.translations.map(t=><div key={t.resource_id} dir="auto" title={credit(editions,t.resource_id)}>{plain(t.text)}</div>)}
+        <details><summary>Quran {key} · Arabic and sources</summary>
+          <div dir="rtl" lang="ar" className="qr-quote">{v.text_uthmani}</div>
+          {v.translations.map(t=><small key={t.resource_id} className="qr-by">{credit(editions,t.resource_id)}</small>)}
+        </details>
+      </div>
       <div className="qr-resource-bar">
         <ScrollActions tabs label="Study resources">
           {Object.entries(studyTabs).map(([id,[label,Icon]])=><button key={id} aria-pressed={kind===id}
@@ -60,10 +62,11 @@ export default function StudyDialog(props) {
       <div className="qr-resource-tools qr-edition-tabs">
         <button aria-label="Share study link" onClick={shareResource}><Share2/></button>
         <button aria-label="Write a note" onClick={()=>open("note",n)}><PenLine/></button>
-        <TextControls {...{size,resize}}/>
+        <button aria-expanded={sizing} aria-label="Adjust text size" onClick={()=>setSizing(!sizing)}>Aa</button>
         {kind==="tafsir" && <Editions tafsirs={props.tafsirs} prefs={{...prefs,tafsir}}
           save={next=>{setLinked(null);props.save(next);}}/>}
       </div>
+      {sizing && <TextControls {...{size,resize}}/>}
       <div className="qr-resource-content" key={kind}>
         {kind==="tafsir"?<TafsirModal {...props} prefs={{...prefs,tafsir}} studySize={size}/>:<VerseStudy {...props}/>}
       </div>

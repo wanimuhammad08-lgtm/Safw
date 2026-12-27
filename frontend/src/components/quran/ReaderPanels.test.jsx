@@ -2,9 +2,15 @@ import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import ReaderPanels from "./ReaderPanels";
+import { quran } from "../../lib/api";
 import { defaults } from "./reader";
 import { qurancom } from "../../lib/qurancom";
 
+vi.mock("../../context/AuthContext",()=>({useAuth:()=>({session:null})}));
+vi.mock("../../lib/api",()=>({quran:{
+  places:vi.fn().mockResolvedValue([null,"1:2",null]),
+  place:vi.fn().mockResolvedValue("1:1"),
+}}));
 vi.mock("../../lib/qurancom",()=>({qurancom:{
   chapterSummary:vi.fn().mockResolvedValue({source:"source",text:"summary"}),
   chapterInfo:vi.fn().mockResolvedValue({source:"other",text:"other summary"}),
@@ -47,6 +53,7 @@ test("study stays centered, changes verse and retains the chosen edition",async(
   expect(qurancom.tafsir).toHaveBeenLastCalledWith(160,"1:2");
   expect(control("Tafsir language").value).toBe("urdu");
   expect(control("Study resources").textContent).toContain("Related verses");
+  expect(control("Study resources").textContent).not.toContain("Qira");
 });
 test("Surah Info can be dismissed without leaving the reader locked",async()=>{
   await render("info");
@@ -55,4 +62,25 @@ test("Surah Info can be dismissed without leaving the reader locked",async()=>{
   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,30));});
   expect(host.textContent).toBe("Closed");
   expect(document.querySelector("[role=dialog]")).toBeNull();
+});
+
+test("page bookmarks use one expandable centered dialog and update only the selected slot",async()=>{
+  await render("places");
+  const dialog=document.querySelector(".qr-places-panel");
+  expect(dialog.querySelector("h2").textContent).toBe("Save Page 1");
+  expect(dialog.querySelectorAll(".qr-place-main")).toHaveLength(1);
+  await click("All reading bookmarks");
+  expect(dialog.querySelectorAll(".qr-place-main")).toHaveLength(3);
+  await act(async()=>dialog.querySelector(".qr-place-main").click());
+  expect(quran.place).toHaveBeenCalledWith(1,{surah:1,ayah:1},expect.any(Object));
+  expect(dialog.textContent).toContain("Placed here");
+  expect(dialog.textContent).toContain("1:2");
+  await act(async()=>dialog.querySelector(".qr-place-manage").click());
+  await act(async()=>dialog.querySelector('[data-slot="1"] .qr-place-edit button').click());
+  expect(quran.place).toHaveBeenLastCalledWith(2,{surah:1,ayah:1},expect.any(Object));
+  expect(dialog.querySelector('[data-slot="0"]').textContent).toContain("Placed here");
+  quran.place.mockResolvedValueOnce(null);
+  await click("Clear Reading Bookmark 2");
+  expect(quran.place).toHaveBeenLastCalledWith(2,null,expect.any(Object));
+  expect(dialog.textContent).not.toContain("1:2");
 });

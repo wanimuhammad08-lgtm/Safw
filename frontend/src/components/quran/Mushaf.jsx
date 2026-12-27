@@ -28,7 +28,9 @@ export default memo(function Mushaf({list, prefs, font, page, single, active}) {
       width = root.clientWidth;
       const available = width - 2;
       const printed = prefs.mushafLines && !single && prefs.size <= 32;
-      const size = prefs.size * Math.min(1, available / 492);
+      // Use the measured glyph widths for printed lines. Scale a larger
+      // selection even after the reading column reaches its maximum width.
+      const size = prefs.size * Math.min(1, root.parentElement.clientWidth / 462);
       root.style.setProperty("--page-size", size + "px");
       const measure = () => tokens.map(el => ({
         line: Number(el.dataset.line),
@@ -48,7 +50,7 @@ export default memo(function Mushaf({list, prefs, font, page, single, active}) {
       const center = page < 3 || single;
       for (const {start, count, width:used} of rows) {
         const space = count > 1 ? Math.max(0, (available - used) / (count - 1)) : 0;
-        const justify = !center && used > available * .68 && space < size * .65;
+        const justify = !center && used > available * .6 && space < size * .72;
         for (let i = start; i < start + count; i++) {
           const last = i === start + count - 1;
           tokens[i].style.marginInlineEnd = (last ? 0 : justify ? space : gap) + "px";
@@ -74,7 +76,7 @@ export default memo(function Mushaf({list, prefs, font, page, single, active}) {
     if (active && fitted) showLines(ref.current);
   },[active, fitted]);
   return <div ref={ref} dir="rtl" data-active={active || undefined} className={"qr-mushaf " + (fitted ? "qr-fitted" : "")}
-    style={{"--line-width": Math.max(prefs.size, 32) * 15.4 + "px"}}>
+    style={{"--line-width": Math.min(740,prefs.size * 17.8) + "px"}}>
     {list.map(v => <span key={v.id} className="qr-anchor" data-ayah-row={v.verse_number}>
       <Words inline fitted={fitted} verse={v} prefs={prefs} font={font}/>{!fitted && " "}
     </span>)}
