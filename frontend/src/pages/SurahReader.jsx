@@ -102,12 +102,13 @@ function Reader({unit,id}) {
   const pending = useRef(null);
   const pages=useMemo(()=>groupPages(parts,single),[parts,single]);
   const visible=useMemo(()=>parts.flatMap(part=>part.visible),[parts]);
+  const fallback=useMemo(()=>visible.some(v=>v.translations.some(t=>t.source!=="quran-foundation")),[visible]);
   const open = useCallback((kind,n=1,props={})=>setPanel({kind,n,...props}),[]);
   const close = ()=>setPanel(null);
   const studySurah = id=>navigate("/quran/"+id,{state:{resource:panel.kind}});
   useEffect(()=>{
     const kind=location.state?.resource;
-    if (verses.length && ["tafsir","lessons","reflections","answers","hadith","related","study"].includes(kind)) {
+    if (verses.length && ["tafsir","lessons","reflections","answers","hadith","related","study","inspect"].includes(kind)) {
       open(kind,1);
       navigate(location.pathname,{replace:true,state:null});
     }
@@ -351,7 +352,7 @@ function Reader({unit,id}) {
           <button aria-pressed={prefs.mode==="arabic"} onClick={()=>save({...prefs,mode:"arabic"})}>Arabic</button>
           <button aria-pressed={prefs.mode==="translation"} onClick={()=>save({...prefs,mode:"translation"})}>Translation</button>
         </div>;
-  const controls = {studySurah,single,first:part.start,last:part.end,action,status:part===audioPart?status:{},panel,chapter,chapters,verses,prefs,save,
+  const controls = {studySurah,single,first:single || part.start,last:single || part.end,action,status:part===audioPart?status:{},panel,chapter,chapters,verses,prefs,save,
     open:(kind,n,options)=>open(kind,n,{surah:number,...options}),range,close,reciters,editions,tafsirs,go,play,player,notes,noteStore,saved,bookmark,copy,share,pinned,pin};
   return <div className={readerClass} style={{"--translation-size":prefs.translationSize+"px"}}>
     <div className={"qr-bar"+(compact || scoped?" compact":"")}>
@@ -390,7 +391,6 @@ function Reader({unit,id}) {
     {scoped ? <div className="qr-range-tools">
       <h1>{unit[0].toUpperCase()+unit.slice(1)} {id}</h1>
       <button onClick={()=>open("Translation",current)}>{credit(editions,prefs.translations[0])}<ChevronDown/></button>
-      {readingChoice}
     </div> : <header className="qr-heading">
       <div className="qr-heading-title">
         <div><div className="sf-kicker">Surah {number}</div><h1>{chapter.englishName}</h1><p>{chapter.englishNameTranslation} · {chapter.revelationType} · {chapter.versesCount} verses</p></div>
@@ -410,6 +410,10 @@ function Reader({unit,id}) {
       <button disabled={single>=verses.length} aria-label="Next ayah" onClick={()=>navigate("?verse="+(single+1))}><ArrowRight/></button>
     </div> : null}
     {busy && <p role="status">Updating translations…</p>}
+    {!busy && fallback && prefs.mode!=="arabic" && <div className="qr-version" role="status">
+      Some translations use the public Quran.com edition. Wording and footnotes may differ.
+      <button onClick={()=>{pending.current=current;retry();}}>Retry latest edition</button>
+    </div>}
     {pinned.length>0 && <div className="qr-flex qr-pins">
       <button onClick={()=>open("compare",current)}><Pin/>Compare · {pinned.join("  ·  ")}</button>
     </div>}

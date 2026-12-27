@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Root, Portal, Overlay, Content, Title, Close } from "@radix-ui/react-dialog";
-import { ChevronLeft, ChevronRight, Volume2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pin, Volume2, X } from "lucide-react";
 import { VerseRow } from "./VersePage";
 import { usePageFont } from "./Words";
 import { plain } from "./reader";
@@ -14,9 +14,10 @@ export default function WordDialog(props) {
 }
 
 function WordStudy({panel,chapter,chapters,verses,prefs,go,open,close,player,
-  status,saved,notes,action,editions}) {
+  status,saved,notes,action,editions,pin,pinned=[],studySurah,first=1,last=verses.length}) {
   const body = useRef();
   const [v] = useIndopak([verses[panel.n-1]],prefs.script==="indopak");
+  const kept=pinned.includes(v.verse_key);
   const [position,select] = useState(panel.word);
   const words = v.words.filter(w=>w.char_type_name==="word");
   const index = words.findIndex(w=>w.position===position);
@@ -28,7 +29,7 @@ function WordStudy({panel,chapter,chapters,verses,prefs,go,open,close,player,
     if (prefs.pronounce && w.audio_url) player.current.sample(w.audio_url);
   }
   function verse(n) {
-    open("inspect",n,{word:verses[n-1].words[0].position});
+    open("inspect",n,position?{word:verses[n-1].words[0].position}:{});
   }
   useEffect(()=>{
     const el = body.current?.querySelector('[data-word="'+position+'"]');
@@ -38,21 +39,24 @@ function WordStudy({panel,chapter,chapters,verses,prefs,go,open,close,player,
     const button = e.target.closest("button");
     if (!button) return;
     if (button.dataset.word) return pick(words.find(w=>w.position===Number(button.dataset.word)));
+    if (button.dataset.action==="inspect") return select(undefined);
     action(e);
     if (button.dataset.action==="play") close();
   }
   return <Content className="qr qr-inspect" aria-describedby={undefined} key={v.verse_key}>
-      <Title className="sr-only">Word study · {v.verse_key}</Title>
+      <Title className="sr-only">{word?"Word study":"Verse study"} · {v.verse_key}</Title>
       <div className="qr-inspect-head">
-        <select aria-label="Select surah" value={chapter.number} onChange={e=>go(Number(e.target.value),1)}>
+        <select aria-label="Select surah" value={chapter.number} onChange={e=>studySurah?studySurah(+e.target.value):go(+e.target.value,1)}>
           {(chapters.length?chapters:[chapter]).map(c=><option key={c.number} value={c.number}>{c.englishName}</option>)}
         </select>
         <select aria-label="Select verse" value={panel.n} onChange={e=>verse(Number(e.target.value))}>
-          {verses.map(row=><option key={row.verse_number}>{row.verse_number}</option>)}
+          {verses.slice(first-1,last).map(row=><option key={row.verse_number}>{row.verse_number}</option>)}
         </select>
-        <button aria-label="Previous ayah" disabled={panel.n===1} onClick={()=>verse(panel.n-1)}><ChevronLeft/></button>
-        <button aria-label="Next ayah" disabled={panel.n===verses.length} onClick={()=>verse(panel.n+1)}><ChevronRight/></button>
-        <Close aria-label="Close word study"><X/></Close>
+        <button aria-label="Previous ayah" disabled={panel.n<=first} onClick={()=>verse(panel.n-1)}><ChevronLeft/></button>
+        <button aria-label="Next ayah" disabled={panel.n>=last} onClick={()=>verse(panel.n+1)}><ChevronRight/></button>
+        {pin && <button aria-pressed={kept} aria-label={kept?"Unpin verse":"Pin verse"} disabled={!kept && pinned.length>=6}
+          onClick={()=>pin(kept?pinned.filter(id=>id!==v.verse_key):[...pinned,v.verse_key])}><Pin fill={kept?"currentColor":"none"}/></button>}
+        <Close aria-label={word?"Close word study":"Close verse study"}><X/></Close>
       </div>
       {word && <div className="qr-word-nav">
         <button aria-label="Previous word" disabled={index<1} onClick={()=>pick(words[index-1])}><ChevronLeft/></button>

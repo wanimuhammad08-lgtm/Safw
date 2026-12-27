@@ -80,7 +80,7 @@ export default memo(function VersePage({ list:source, prefs, editions, saved, no
       <div dir="auto">{list.map(v => {
         const t = v.translations.find(x => x.resource_id === id);
         return <span key={v.id} className={i===0?"qr-passage qr-anchor":"qr-passage"} data-ayah-row={i === 0 ? v.verse_number : undefined} data-n={v.verse_number}>
-          <button data-action="more" className="qr-number">{v.verse_number}</button>{" "}
+          <button data-action="inspect" data-n={v.verse_number} aria-label={"Study "+v.verse_key} className="qr-number">{v.verse_number}</button>{" "}
           {t ? <Translation item={t} n={v.verse_number}/> : <small>Translation unavailable</small>}{" "}
         </span>;
       })}</div>

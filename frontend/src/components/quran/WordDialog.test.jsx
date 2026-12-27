@@ -66,3 +66,17 @@ test("desktop navigation exposes direct surah links, verse jumps, juz and page c
   choose("Page");
   expect(host.querySelectorAll(".qr-rail-list button")).toHaveLength(604);
 });
+
+test("verse study opens without a preselected word and remains inside the current page",()=>{
+  const pin=vi.fn();
+  const props={panel:{kind:"inspect",n:1},chapter,chapters:[chapter],verses,
+    prefs:{...defaults,font:"qpc"},status:{},player:{current:{}},saved:new Set(),notes:{},editions:[],pin,first:1,last:1};
+  act(()=>root.render(<MemoryRouter><WordDialog {...props}/></MemoryRouter>));
+  const dialog=document.querySelector(".qr-inspect");
+  expect(dialog.textContent).toContain("Verse study · 1:1");
+  expect(dialog.querySelector(".qr-word-nav")).toBeNull();
+  expect(dialog.querySelector('[aria-label="Next ayah"]').disabled).toBe(true);
+  act(()=>dialog.querySelector('[aria-label="Pin verse"]').click());
+  expect(pin).toHaveBeenCalledWith(["1:1"]);
+  expect(dialog.querySelector('[data-action="tafsir"]')).toBeTruthy();
+});

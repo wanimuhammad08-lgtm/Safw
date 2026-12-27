@@ -53,8 +53,8 @@ export const Words = memo(function Words({ verse, selected, prefs, font, inline 
       const glyph = font && w[map + "_page"] === verse.page_number && w["code_" + map];
       const nastaleeq = prefs.script === "indopak" && w.text_indopak_nastaleeq;
       const content = nastaleeq || glyph || (prefs.script === "tajweed" ? colored(w) : arabic);
-      if (end) return <span key={w.position} data-line={w.line_number}><button className="qr-end" data-action="more" data-n={verse.verse_number}
-        aria-label={"Verse options " + verse.verse_key}>{nastaleeq || glyph || "﴿" + arabic + "﴾"}</button></span>;
+      if (end) return <span key={w.position} data-line={w.line_number}><button className="qr-end" data-action="inspect" data-n={verse.verse_number}
+        aria-label={"Study " + verse.verse_key}>{nastaleeq || glyph || "﴿" + arabic + "﴾"}</button></span>;
       return <span key={w.position} data-line={w.line_number}><button type="button" data-n={verse.verse_number} data-word={w.position}
         data-meaning={meaning} data-latin={latin} data-src={w.audio_url} aria-label={[arabic,meaning,latin].filter(Boolean).join(" · ")}
         className={selected===w.position?"qr-word selected-word":"qr-word"}
