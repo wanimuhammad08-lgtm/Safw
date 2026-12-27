@@ -1,11 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { BookOpen, List, Bookmark, Pin, ArrowLeft, ArrowRight, ChevronDown, Info, Languages, Loader2, Pause, Play, Settings } from "lucide-react";
+import { Bookmark, Pin, ArrowLeft, ArrowRight, ChevronDown, Info, Languages, Loader2, Pause, Play, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { flushSync } from "react-dom";
 import usePassage from "../components/quran/usePassage";
 import { groupPages, limits } from "../components/quran/passage";
-import { RangeEnd, PageArrows, useReaderHeader } from "../components/quran/ReaderChrome";
+import { RangeEnd, PageArrows, ModeIcon, useReaderHeader } from "../components/quran/ReaderChrome";
 import { qurancom } from "../lib/qurancom";
 import { useBookmarks } from "../lib/bookmarks";
 import { trackEvent } from "../lib/analytics";
@@ -95,7 +95,7 @@ function Reader({unit,id}) {
     try { localStorage.setItem("safw:quran:rail",expand?"open":"closed"); }
     catch { /* The current tab still works. */ }
   }
-  const [compact,compactBar]=useState(false);
+
   const current=single || (cursor?.surah===number?cursor.n:part?.start) || 1;
   useReaderHeader(!!panel);
   const player = useRef(null), area = useRef(null), bar = useRef(null);
@@ -217,16 +217,11 @@ function Reader({unit,id}) {
     if (!visible.length || error) return;
 
     const rows = area.current.getElementsByClassName("qr-anchor");
-    let frame, previous, lastCompact;
+    let frame, previous;
     function measure() {
       frame = 0;
       const height = document.documentElement.scrollHeight - window.innerHeight;
       if (bar.current) bar.current.style.width = (height ? window.scrollY/height*100 : 0)+"%";
-      const collapsed=window.scrollY>90;
-      if(lastCompact!==collapsed) {
-        lastCompact=collapsed;
-        compactBar(collapsed);
-      }
       const headerHeight=bar.current?.parentElement.offsetHeight || 80;
       const line=(bar.current?.parentElement.getBoundingClientRect().bottom || headerHeight)+48;
       let lo=0, hi=rows.length;
@@ -355,7 +350,7 @@ function Reader({unit,id}) {
   const controls = {studySurah,single,first:single || part.start,last:single || part.end,action,status:part===audioPart?status:{},panel,chapter,chapters,verses,prefs,save,
     open:(kind,n,options)=>open(kind,n,{surah:number,...options}),range,close,reciters,editions,tafsirs,go,play,player,notes,noteStore,saved,bookmark,copy,share,pinned,pin};
   return <div className={readerClass} style={{"--translation-size":prefs.translationSize+"px"}}>
-    <div className={"qr-bar"+(compact || scoped?" compact":"")}>
+    <div className={"qr-bar"+(scoped?" compact":"")}>
       <div className="qr-place">
         <button aria-label={"Save Page "+here.page_number} title="Reading bookmarks" onClick={()=>open("places",here.verse_number)}><Bookmark/></button>
         <button onClick={()=>toggleRail("Page",false)}>Page {here.page_number}</button>
@@ -369,19 +364,19 @@ function Reader({unit,id}) {
           aria-controls={desktop && rail?"quran-navigator":undefined} onClick={()=>toggleRail()}><span>{number}. {chapter.englishName}</span><ChevronDown/></button>
       </div>
       <div className="qr-toolbar">
-        <div className="qr-choice" role="group" aria-label="Reading mode">
+        <div className="qr-choice qr-modes" role="group" aria-label="Reading mode">
           {Object.entries(modes).filter(([key])=>key!=="translation" || prefs.mode!=="verse").map(([mode,name])=>{
             const title=mode==="arabic" && prefs.mode==="verse"?"Reading":name;
-            const Icon=mode==="verse"?List:mode==="arabic"?BookOpen:Languages;
+
             return <button key={mode} title={title} aria-label={title} aria-pressed={prefs.mode===mode}
-              onClick={()=>save({...prefs,mode})}><Icon/><span>{title}</span></button>;
+              onClick={()=>save({...prefs,mode})}><ModeIcon mode={title==="Reading"?"reading":mode}/><span>{title}</span></button>;
           })}
         </div>
-        <button aria-label="Reading settings" title="Reading settings" onClick={()=>open("Arabic",current)}><Settings/></button>
+        <button aria-label="Reading settings" title="Reading settings" onClick={()=>open("Arabic",current)}><Settings className="qr-settings-icon" fill="currentColor"/></button>
       </div>
       <div className="qr-phone-tabs" role="group" aria-label="Reading mode">
-        <button aria-pressed={prefs.mode==="verse"} onClick={()=>save({...prefs,mode:"verse"})}><List/>Verse by Verse</button>
-        <button aria-pressed={prefs.mode!=="verse"} onClick={()=>save({...prefs,mode:prefs.mode==="verse"?"arabic":prefs.mode})}><BookOpen/>Reading</button>
+        <button aria-pressed={prefs.mode==="verse"} onClick={()=>save({...prefs,mode:"verse"})}><ModeIcon mode="verse"/>Verse by Verse</button>
+        <button aria-pressed={prefs.mode!=="verse"} onClick={()=>save({...prefs,mode:prefs.mode==="verse"?"arabic":prefs.mode})}><ModeIcon mode="reading"/>Reading</button>
       </div>
       <div ref={bar} className="qr-meter"/>
     </div>

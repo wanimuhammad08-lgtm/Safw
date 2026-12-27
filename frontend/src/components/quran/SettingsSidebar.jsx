@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { qurancom } from "../../lib/qurancom";
 import { Minus, Plus, RotateCcw, ChevronRight, AudioLines, AlignLeft, AlignJustify, List } from "lucide-react";
-import { defaults, credit, languages, reciterName } from "./reader";
+import { defaults, credit, languages, reciterName, plain } from "./reader";
 import { RuleLegend } from "./TajweedKey";
 import useIndopak from "./useIndopak";
 import { usePageFont, Words, Translation } from "./Words";
@@ -70,9 +70,13 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
   const preview = useRef();
   const [v] = useIndopak([verses[panel.n-1] || verses[0]],draft.script==="indopak" && tab!=="Audio");
   const font = usePageFont(tab==="Audio" ? 0 : v.page_number,draft,preview);
+  const sample=v.words.find(w=>w.char_type_name==="word" && w.translation?.text);
+  const label=sample && [draft.hoverMeaning && plain(sample.translation.text),
+    draft.hoverLatin && sample.transliteration?.text].filter(Boolean).join(" · ");
   const scroll = useRef();
   const switchTab = key => { setTab(key); filter(""); scroll.current.scrollTop=0; };
-  const change = key => value => set(prev=>({ ...prev,[key]:value }));
+  const change = key => value => set(prev=>({ ...prev,[key]:value,
+    ...(value && ["meaning","hoverMeaning"].includes(key)?{noMeanings:false}:{}) }));
   const toggle = (key,label) => <Toggle label={label} checked={draft[key]} change={change(key)}/>;
   const size = (key,label,min,max) => <TextSize {...{label,min,max}} value={draft[key]} change={change(key)}/>;
   const choices = (key,label,options) => <><h3>{label}</h3><Choices choices={options} value={draft[key]} change={change(key)} label={label}/></>;
@@ -85,7 +89,9 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
       {tab !== "Audio" && <div ref={preview} className="qr-preview" style={{"--sample-size":draft.size+"px","--sample-translation":draft.translationSize+"px"}} aria-label={"Preview " + v.verse_key}>
         <div className="qr-preview-title">Preview <span>{v.verse_key}</span></div>
         {tab==="Translation" ? <TranslationPreview key={v.verse_key} {...{v,draft,editions}}/> :
-          <><div inert><Words verse={v} limit={v.words.length>8?5:undefined} prefs={draft} font={font}/></div>
+          <>
+            {label && <div className="qr-preview-word" dir="auto" style={{fontSize:draft.wordSize}}>{label}</div>}
+            <div inert><Words verse={v} selected={label?sample.position:undefined} limit={v.words.length>8?5:undefined} prefs={draft} font={font}/></div>
             {tab==="Arabic" && <TranslationPreview key={v.verse_key} {...{v,draft,editions}}/>}</>}
       </div>}
       {tab === "Arabic" && <>
@@ -131,7 +137,13 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
         {!editions.length && <p role="status">Waiting for translation catalog…</p>}
       </>}
       {tab === "Words" && <>
-        <label>Word by word language<select value={draft.language} onChange={e=>change("language")(e.target.value)}>
+        {size("wordSize","Word size",10,26)}
+        <label>Word by word language<select value={draft.noMeanings?"none":draft.language} onChange={e=>{
+          const language=e.target.value;
+          set(prev=>language==="none"?{...prev,noMeanings:true,meaning:false,hoverMeaning:false}:
+            {...prev,language,noMeanings:false,hoverMeaning:prev.noMeanings || prev.hoverMeaning});
+        }}>
+          <option value="none">None</option>
           {Object.entries(languages).map(([key,name])=><option key={key} value={key}>{name}</option>)}
         </select></label>
         <p>Quran Foundation word meanings are independent of the verse translation. Language changes apply when you choose Done.</p>

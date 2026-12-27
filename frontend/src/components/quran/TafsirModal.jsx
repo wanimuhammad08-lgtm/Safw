@@ -10,13 +10,13 @@ function Article({html,size}) {
     .flatMap((block,i)=>plain(block).split(/\n+/).filter(Boolean)
       .map(body=>({heading:i%2===1,body}))),[html]);
   return <div className="qr-prose" style={{fontSize:size}}>
+    {blocks.map(({heading,body},i)=>heading?<h3 key={i} id={"qr-section-"+i} dir="auto">{body}</h3>:<p key={i} dir="auto">{body}</p>)}
     {blocks.filter(b=>b.heading).length>2 && <details className="qr-section-picker"><summary>Jump to section</summary><select aria-label="Jump to section" defaultValue="" onChange={e=>{
       document.getElementById("qr-section-"+e.target.value)?.scrollIntoView({block:"start"});
     }}>
       <option disabled value="">Jump to section</option>
       {blocks.map(({heading,body},i)=>heading && <option key={i} value={i}>{body}</option>)}
     </select></details>}
-    {blocks.map(({heading,body},i)=>heading?<h3 key={i} id={"qr-section-"+i} dir="auto">{body}</h3>:<p key={i} dir="auto">{body}</p>)}
   </div>;
 }
 
@@ -87,11 +87,12 @@ export default function TafsirModal({ panel, prefs, verses, editions, chapter, s
       </>}
     </div>}
     <div key={resource} className="qr-publication">
-      <small dir="auto">{edition ? credit(editions,edition) : result?.resource_name || result?.source}</small>
+      {!tafsir && <small dir="auto">{edition ? credit(editions,edition) : result?.resource_name || result?.source}</small>}
       {tafsir && result?.verses?.length>1 && <small>Commentary on {result.verses[0]}–{result.verses.at(-1)}</small>}
       {!result ? <Loader2 aria-label="Loading text" className="animate-spin"/> :
         result.text || result.short_text ? <Article html={result.text || result.short_text} size={studySize || size}/> :
         <div role="status"><p>This resource is currently unavailable.</p><button className="qr-primary" onClick={()=>retry(a=>a+1)}>Retry</button></div>}
+      {tafsir && <small dir="auto">{result?.resource_name || result?.source}</small>}
       <small>Quran {info?chapter.number:v.verse_key} · Quran Foundation</small>
     </div>
   </div>;

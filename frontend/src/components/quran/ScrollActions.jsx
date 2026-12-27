@@ -16,7 +16,11 @@ export default function ScrollActions({children,label,tabs=false}) {
     for (const item of el.children) observer.observe(item);
     el.addEventListener("scroll",measure,{passive:true});
     const selected=el.querySelector("[aria-pressed=true]");
-    if(selected) el.scrollLeft=selected.offsetLeft-(el.clientWidth-selected.offsetWidth)/2;
+    if(selected) {
+      const left=selected.offsetLeft-(el.clientWidth-selected.offsetWidth)/2;
+      if(el.scrollTo && el.scrollLeft && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) el.scrollTo({left,behavior:"smooth"});
+      else el.scrollLeft=left;
+    }
     measure();
     return ()=>{observer.disconnect();el.removeEventListener("scroll",measure);};
   },[chosen]);

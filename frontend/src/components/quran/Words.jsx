@@ -44,7 +44,7 @@ export const Words = memo(function Words({ verse, selected, prefs, font, inline 
     : prefs.font === "naskh" && prefs.script === "uthmani" ? undefined : "QpcHafs, 'Noto Naskh Arabic', serif";
   const words = limit ? verse.words.slice(0,limit) : verse.words;
   return <span dir="rtl" lang="ar" className={"qr-words " + (inline ? "flow" : "") + (below ? " stacked" : "")}
-    style={{ "--qr-size":prefs.size+"px", fontFamily: font || family }}>
+    style={{ "--word-size":(prefs.wordSize || 14)+"px", "--qr-size":prefs.size+"px", fontFamily: font || family }}>
     {words.map(w => {
       const end = w.char_type_name === "end";
       const arabic = prefs.script === "indopak" ? w.text_indopak || w.text_uthmani : w.text_uthmani;
@@ -87,7 +87,7 @@ export function WordTip({ container, prefs }) {
       hide();
       const { meaning, latin } = button.dataset;
       const text = [prefs.hoverMeaning && meaning, prefs.hoverLatin && latin].filter(Boolean);
-      if (!text.length && playing && meaning) text.push(meaning);
+      if (!text.length && playing && !prefs.noMeanings && meaning) text.push(meaning);
       if (!text.length) return;
       target = button;
       if (!playing) button.classList.add("pointed");
@@ -147,7 +147,7 @@ export function WordTip({ container, prefs }) {
       window.removeEventListener("resize",hide);
     };
   },[container,prefs]);
-  return <button hidden ref={tip} dir="auto" aria-label="Open word study" className="qr-tip"/>;
+  return <button hidden ref={tip} style={{fontSize:prefs.wordSize}} dir="auto" aria-label="Open word study" className="qr-tip"/>;
 }
 
 export function Translation({ item, n }) {

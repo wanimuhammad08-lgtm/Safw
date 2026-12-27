@@ -113,12 +113,15 @@ export default function ReaderPanels(props) {
   const study=["tafsir","reflections","lessons","related","study","answers","hadith"].includes(kind);
   const Body = kind==="share" ? ShareVerse : kind==="places" ? Places : kind==="compare" ? Compare : study ? StudyDialog : kind==="note" ? VerseNote : settings ? SettingsSidebar : ["info","footnote"].includes(kind) ? TafsirModal :
     kind==="navigate" ? Navigation : kind==="repeat" ? RepeatPanel : kind==="advanced" ? AdvancedCopy : VerseTools;
-  const layout = kind==="places" ? "qr-centered qr-places-panel" : study || kind==="compare" ? "qr-centered qr-study-panel" :
+  const layout = kind==="places" ? "qr-centered qr-places-panel" : study ? "qr-centered qr-study-panel qr-study-sheet" : kind==="compare" ? "qr-centered qr-study-panel" :
     ["info","footnote"].includes(kind) ? "qr-centered qr-info-panel" :
     kind==="navigate" ? "qr-nav-panel" : settings ? "qr-settings-panel" : "";
   return <Root open={!leaving} onOpenChange={value=>{if (!value) dismiss();}}><Portal>
-    <Overlay style={kind==="navigate"?{top:panel.top}:undefined} className={"qr-overlay"+(settings?" qr-settings-shade":"")}/>
-    <Content style={kind==="navigate"?{"--nav-top":panel.top+"px"}:undefined} onCloseAutoFocus={()=>{if(leaving)close();}} className={"qr qr-panel "+layout} aria-describedby={undefined}>
+    <Overlay style={kind==="navigate"?{top:panel.top}:undefined} className={"qr-overlay"+(settings?" qr-settings-shade":study?" qr-study-dim":"")}/>
+    <Content onOpenAutoFocus={study?event=>{
+      event.preventDefault();
+      event.target.focus({preventScroll:true});
+    }:undefined} style={kind==="navigate"?{"--nav-top":panel.top+"px"}:undefined} onCloseAutoFocus={()=>{if(leaving)close();}} className={"qr qr-panel "+layout} aria-describedby={undefined}>
       {study ? <Title className="sr-only">{titles[kind]} · {chapter.number}:{n}</Title> : <div className="qr-flex qr-panel-head"><Title className={kind==="navigate"?"sr-only":undefined}>{kind==="places"?"Save Page "+props.verses[n-1].page_number:titles[kind]}{!settings && !["navigate","info","places","compare"].includes(kind) && " · "+chapter.number+":"+n}</Title>
         <Close aria-label="Close panel"><X/></Close>
       </div>}

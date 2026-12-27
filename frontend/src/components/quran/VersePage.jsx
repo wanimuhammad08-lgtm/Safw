@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom";
 import { memo, useEffect, useRef, useState } from "react";
-import { Library, Network, MessageCircleQuestion, Bookmark, Play, Pause, Share2, Copy, PenLine, MoreHorizontal, BookOpen, Layers, GraduationCap, MessagesSquare } from "lucide-react";
+import { Book, Network, Lightbulb, Bookmark, Play, Pause, Share2, Copy, PenLine, MoreHorizontal, BookOpen, Layers, GraduationCap, MessagesSquare } from "lucide-react";
 import useIndopak from "./useIndopak";
 import Mushaf from "./Mushaf";
 import ScrollActions from "./ScrollActions";
 import { Words, usePageFont, Translation } from "./Words";
 import { credit, plain } from "./reader";
 
-function Row({ v, selected, saved, noted, active, font, prefs, editions, single }) {
+function Row({ v, selected, saved, noted, active, font, prefs, editions, single, inStudy=false }) {
   const key = v.verse_key;
   return <article className="qr-row qr-anchor" data-ayah-row={v.verse_number}>
     <div className="qr-flex qr-actions">
@@ -21,19 +21,19 @@ function Row({ v, selected, saved, noted, active, font, prefs, editions, single 
       <button data-action="more" aria-label={"More options " + key}><MoreHorizontal/></button>
     </div>
     <Words verse={v} prefs={prefs} font={font} selected={selected}/>
-    {v.translations.map(t => <div key={t.resource_id} className="qr-trans">
+    {v.translations.map(t => <div key={t.resource_id} className="qr-trans" title={inStudy?credit(editions,t.resource_id):undefined}>
       <Translation item={t} n={v.verse_number}/>
-      <div className="qr-by">{credit(editions,t.resource_id)}</div>
+      {(!inStudy || v.translations.length>1) && <div className="qr-by">{credit(editions,t.resource_id)}</div>}
     </div>)}
-    <ScrollActions label={"Study "+key}>
+    {!inStudy && <ScrollActions label={"Study "+key}>
       <button data-action="tafsir"><BookOpen/>Tafsir</button>
       <button data-action="lessons"><GraduationCap/>Lessons</button>
       <button data-action="reflections"><MessagesSquare/>Reflections</button>
-      <button data-action="answers"><MessageCircleQuestion/>Answers</button>
-      <button data-action="hadith"><Library/>Hadith</button>
+      <button data-action="answers"><Lightbulb/>Answers</button>
+      <button data-action="hadith"><Book/>Hadith</button>
       <button data-action="related"><Network/>Related verses</button>
       <button data-action="study"><Layers/>Related content</button>
-    </ScrollActions>
+    </ScrollActions>}
   </article>;
 }
 

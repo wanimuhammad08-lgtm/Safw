@@ -2,6 +2,7 @@ import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import ReaderPanels from "./ReaderPanels";
+import { useReaderHeader, ModeIcon } from "./ReaderChrome";
 import { quran } from "../../lib/api";
 import { defaults } from "./reader";
 import { qurancom } from "../../lib/qurancom";
@@ -43,13 +44,19 @@ const control=label=>document.querySelector('[aria-label="'+label+'"]');
 const click=label=>act(async()=>{control(label).click();});
 test("study stays centered, changes verse and retains the chosen edition",async()=>{
   await render("tafsir");
-  expect(document.querySelector("[role=dialog]").classList.contains("qr-centered")).toBe(true);
+  const sheet=document.querySelector("[role=dialog]");
+  expect(sheet.classList.contains("qr-study-sheet")).toBe(true);
+  expect(sheet.querySelector(".qr-study-passage details")).toBeNull();
+  expect(control("Play 1:1")).toBeTruthy();
+  expect(control("Bookmark 1:1")).toBeTruthy();
   await act(async()=>{
     const lang=control("Tafsir language");
     lang.value="urdu";
     lang.dispatchEvent(new Event("change",{bubbles:true}));
   });
   await click("Next ayah");
+  expect(control("Play 1:2")).toBeTruthy();
+  expect(document.querySelector("[role=dialog]")).toBe(sheet);
   expect(qurancom.tafsir).toHaveBeenLastCalledWith(160,"1:2");
   expect(control("Tafsir language").value).toBe("urdu");
   expect(control("Study resources").textContent).toContain("Related verses");
@@ -83,4 +90,40 @@ test("page bookmarks use one expandable centered dialog and update only the sele
   await click("Clear Reading Bookmark 2");
   expect(quran.place).toHaveBeenLastCalledWith(2,null,expect.any(Object));
   expect(dialog.textContent).not.toContain("1:2");
+});
+
+function HeaderProbe({locked}) {
+  useReaderHeader(locked);
+  return ["verse","reading","arabic","translation"].map(mode=><ModeIcon key={mode} mode={mode}/>);
+}
+test("the logo and reading controls share one scroll state across quick reversals and locks",async()=>{
+  const html=document.documentElement;
+  const height=Object.getOwnPropertyDescriptor(html,"scrollHeight");
+  Object.defineProperty(html,"scrollHeight",{configurable:true,value:4000});
+  function scroll(y) {
+    vi.stubGlobal("scrollY",y);
+    window.dispatchEvent(new Event("scroll"));
+    return html.dataset.readerHeader;
+  }
+  try {
+    scroll(0);
+    await act(async()=>root.render(<HeaderProbe locked={false}/>));
+    expect(host.querySelectorAll("svg rect")).toHaveLength(4);
+    expect(scroll(45)).toBe("start");
+    expect(scroll(65)).toBe("compact");
+    expect(scroll(300)).toBe("compact");
+    expect(scroll(270)).toBe("compact");
+    expect(scroll(210)).toBe("full");
+    expect(scroll(214)).toBe("full");
+    expect(scroll(250)).toBe("compact");
+    await act(async()=>root.render(<HeaderProbe locked/>));
+    expect(scroll(140)).toBe("compact");
+    await act(async()=>root.render(<HeaderProbe locked={false}/>));
+    expect(scroll(0)).toBe("start");
+    await act(async()=>root.render(null));
+    expect(html.dataset.readerHeader).toBeUndefined();
+  } finally {
+    if(height) Object.defineProperty(html,"scrollHeight",height);
+    else delete html.scrollHeight;
+  }
 });

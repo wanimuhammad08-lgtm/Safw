@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen, ChevronRight, ArrowUpRight, Loader2, MessagesSquare, Layers, Network, Library, GraduationCap } from "lucide-react";
+import { BookOpen, ChevronRight, ArrowUpRight, Loader2, MessagesSquare, Layers, Network, Book, Lightbulb, GraduationCap } from "lucide-react";
 import ReadingPlan, { QuranDuas } from "./ReadingPlan";
 import { quran } from "../../lib/api";
 import { credit, plain } from "./reader";
@@ -7,7 +7,7 @@ import { credit, plain } from "./reader";
 export const studyTabs = {
   tafsir:["Tafsir",BookOpen],
   lessons: ["Lessons",GraduationCap], reflections:["Reflections",MessagesSquare],
-  answers:["Answers",BookOpen], hadith:["Hadith",Library],
+  answers:["Answers",Lightbulb], hadith:["Hadith",Book],
   related:["Related verses",Network], study:["Related content",Layers],
 };
 
@@ -25,10 +25,14 @@ function Article({item,kind,go}) {
   // Render provider text as text only. Strip basic Markdown emphasis in Q&A.
   const body = kind==="answers" ? item.body.replace(/\*\*([^*]+)\*\*/g,"$1").replace(/^\s*\\\s*$/gm,"") : item.body;
   const related = kind==="related";
+  if(kind==="answers" && item.title) return <details className="qr-answer">
+    <summary>{item.title}<ChevronRight/></summary>
+    <div className="qr-study-body" dir="auto">{body}</div>
+  </details>;
   return <article className="qr-resource">
     {item.author && <div className="qr-flex"><span className="qr-initial" aria-hidden>{Array.from(item.author)[0]}</span>
       <div><strong dir="auto">{item.author}</strong><small>QuranReflect</small></div></div>}
-    {related ? <><small>{item.relation}</small><h3>{item.title} · {item.id}{item.end!==item.id && " – "+item.end}</h3>
+    {related ? <><button className="qr-more qr-go-verse" onClick={()=>go(...item.id.split(":").map(Number))}>Go to verse <ChevronRight/></button><small>{item.relation}</small><h3>{item.title} · {item.id}{item.end!==item.id && " – "+item.end}</h3>
       {item.end!==item.id && <small>First verse in this passage</small>}
       <div className="qr-quote" dir="rtl" lang="ar">{item.arabic}</div></> :
       item.title && <h3>{item.title}</h3>}
@@ -36,13 +40,13 @@ function Article({item,kind,go}) {
     <div dir="auto" className="qr-study-body">{long && !expanded ? body.slice(0,470).replace(/\s+\S*$/,"")+"…" : body}</div>
     {long && <button className="qr-more" aria-expanded={expanded} onClick={()=>set(!expanded)}>{expanded?"Show less":"Read more"}</button>}
     {item.arabic && !related && <details><summary>Arabic narration</summary><div lang="ar" dir="rtl" className="qr-quote">{item.arabic}</div></details>}
-    {related && <button className="qr-more" onClick={()=>go(...item.id.split(":").map(Number))}>Read {item.id} in Safw <ChevronRight/></button>}
     {item.url && <a className="qr-attribution" target="_blank" href={item.url} rel="noreferrer">
       {item.author?"QuranReflect · Post "+item.id:"Sunnah.com · "+item.title}<ArrowUpRight/></a>}
   </article>;
 }
 
 function Feed({v,kind,go}) {
+  const [relation,filter]=useState("");
   const [items,update] = useState([]);
   const [page,fetchPage] = useState(1);
   const [more,next] = useState(null);
@@ -63,9 +67,13 @@ function Feed({v,kind,go}) {
       .finally(()=>{if (!ac.signal.aborted) setLoading(false);});
     return ()=>ac.abort();
   },[s,n,v.verse_key,kind,page,attempt]);
+  const relations=kind==="related"?[...new Set(items.map(i=>i.relation).filter(Boolean))]:[];
   return <>
     <p>{sourceName[kind]}</p>
-    {items.map(item=><Article key={item.id} {...{item,kind,go}}/>)}
+    {relations.length>1 && <select aria-label="Filter related verses" value={relation} onChange={e=>filter(e.target.value)}>
+      <option value="">All connections</option>{relations.map(name=><option key={name}>{name}</option>)}
+    </select>}
+    {items.filter(item=>!relation || item.relation===relation).map(item=><Article key={item.id} {...{item,kind,go}}/>)}
     {loading ? <div className="qr-flex qr-study-load" role="status"><Loader2 className="animate-spin"/>Loading {studyTabs[kind][0].toLowerCase()}…</div> :
       error ? <div role="alert"><p>Unable to load this resource right now.</p><button className="qr-primary" onClick={()=>retry(a=>a+1)}>Retry</button></div> :
       <>

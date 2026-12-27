@@ -1,14 +1,16 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useLayoutEffect } from "react";
 import { Close } from "@radix-ui/react-dialog";
-import { ChevronLeft, ChevronRight, X, Pin, Share2, PenLine } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, Pin, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import VerseStudy, { studyTabs } from "./VerseStudy";
 import ScrollActions from "./ScrollActions";
 import TafsirModal, { Editions, TextControls } from "./TafsirModal";
-import { credit, plain } from "./reader";
+import { VerseRow } from "./VersePage";
+import { usePageFont, WordTip } from "./Words";
+import useIndopak from "./useIndopak";
 
 export default function StudyDialog(props) {
-  const {panel,chapter,chapters,verses,editions,prefs,open,pinned,pin,studySurah}=props;
+  const {panel,chapter,chapters,verses,prefs,open,pinned,pin,studySurah}=props;
   const {kind,n}=panel;
   const [linked,setLinked]=useState(panel.linkedEdition);
   const tafsir=linked || prefs.tafsir;
@@ -18,6 +20,38 @@ export default function StudyDialog(props) {
   const kept=pinned.includes(key);
   const move=next=>open(kind,next);
   const scroll=useRef(null);
+  const verse=useRef(null);
+  const openRef=useRef(open);
+  useLayoutEffect(()=>{openRef.current=open;},[open]);
+  const font=usePageFont(v.page_number,prefs,verse);
+  const [row]=useIndopak([v],prefs.script==="indopak");
+
+  // Land on the translation, retaining the complete interactive verse above.
+  // Let a late page font adjust the landing only until the reader takes over.
+  useLayoutEffect(()=>{
+    const box=scroll.current, content=verse.current;
+    const translation=content.querySelector(".qr-trans");
+    const align=()=>{
+      if(translation) box.scrollTop+=translation.getBoundingClientRect().top-box.getBoundingClientRect().top-12;
+    };
+    const observer=new ResizeObserver(align);
+    const stop=()=>observer.disconnect();
+    const inspect=e=>openRef.current("inspect",n,{word:Number(e.detail.dataset.word)});
+    const events=["wheel","touchstart","pointerdown","keydown"];
+    events.forEach(event=>box.addEventListener(event,stop,{passive:true}));
+    content.addEventListener("studyword",inspect);
+    observer.observe(content);
+    align();
+    return ()=>{
+      stop();
+      events.forEach(event=>box.removeEventListener(event,stop));
+      content.removeEventListener("studyword",inspect);
+    };
+  },[key,n]);
+  function verseAction(event) {
+    props.action(event);
+    if(event.target.closest('[data-action="play"]')) props.close();
+  }
   function switchSection(id) {
     if(kind===id) return;
     scroll.current.scrollTop=0;
@@ -46,12 +80,10 @@ export default function StudyDialog(props) {
       <Close aria-label="Close panel"><X/></Close>
     </div>
     <div ref={scroll} className="qr-scroll qr-study-scroll" key={key} style={{"--study-size":size+"px"}}>
-      <div className="qr-study-verse">
-        {v.translations.map(t=><div key={t.resource_id} dir="auto" title={credit(editions,t.resource_id)}>{plain(t.text)}</div>)}
-        <details><summary>Quran {key} · Arabic and sources</summary>
-          <div dir="rtl" lang="ar" className="qr-quote">{v.text_uthmani}</div>
-          {v.translations.map(t=><small key={t.resource_id} className="qr-by">{credit(editions,t.resource_id)}</small>)}
-        </details>
+      <div ref={verse} className="qr-study-passage" onClick={verseAction}>
+        <VerseRow single inStudy v={row} prefs={prefs} font={font} editions={props.editions || []}
+          saved={props.saved?.has(key)} noted={!!props.notes?.[key]} active={props.status?.playing && props.status.verse===n}/>
+        <WordTip container={verse} prefs={prefs}/>
       </div>
       <div className="qr-resource-bar">
         <ScrollActions tabs label="Study resources">
@@ -61,7 +93,6 @@ export default function StudyDialog(props) {
       </div>
       <div className="qr-resource-tools qr-edition-tabs">
         <button aria-label="Share study link" onClick={shareResource}><Share2/></button>
-        <button aria-label="Write a note" onClick={()=>open("note",n)}><PenLine/></button>
         <button aria-expanded={sizing} aria-label="Adjust text size" onClick={()=>setSizing(!sizing)}>Aa</button>
         {kind==="tafsir" && <Editions tafsirs={props.tafsirs} prefs={{...prefs,tafsir}}
           save={next=>{setLinked(null);props.save(next);}}/>}
