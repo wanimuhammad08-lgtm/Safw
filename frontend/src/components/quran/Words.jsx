@@ -179,7 +179,7 @@ export function WordTip({ container, prefs }) {
   return <button hidden ref={tip} style={{fontSize:prefs.wordSize}} dir="auto" aria-label="Open word study" className="qr-tip"/>;
 }
 
-export function Translation({ item, n }) {
+export function Translation({ item, n, preview=false }) {
   // Attach the superscript to its preceding word even at narrow widths.
   const chunks=item.text.split(/(<sup\b[^>]*>.*?<\/sup>)/gi);
   return <span dir="auto" className="qr-translation">{chunks.map((part,i)=>{
@@ -188,7 +188,7 @@ export function Translation({ item, n }) {
     const tag=chunks[i+1] || "";
     const ref=tag.match(/foot_note=["']?(\d+)/);
     const label=tag.replace(/<[^>]+>/g,"");
-    if(!ref) return tag?<span key={i}>{text}<sup>{label}</sup></span>:text;
+    if(!ref || preview) return tag?<span key={i}>{text}<sup>{label}</sup></span>:text;
     const word=text.match(/\S+\s*$/u)?.[0] || "";
     return <span key={i}>{text.slice(0,text.length-word.length)}<span className="qr-footnote-word">{word.trimEnd()}<sup>
       <button data-action="footnote" data-n={n} data-id={ref[1]} data-edition={item.resource_id} data-source={item.source}

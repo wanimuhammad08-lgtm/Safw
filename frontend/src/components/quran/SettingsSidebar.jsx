@@ -44,38 +44,56 @@ const layouts=[
   ["justified","Justified","Align text evenly on both sides",AlignJustify]
 ];
 
-function TranslationPreview({v,draft,editions}) {
-  const [extra,set]=useState(null);
-  const [pending,wait]=useState(false);
-  const missing=draft.translations.filter(id=>!hasTranslation(v,id)).join(",");
+// Keep the preview in the active passage. Only fetch previews for newly
+// added editions. Missing entries never borrow a neighbouring verse.
+function PreviewText({row,id}) {
+  const [response,setResponse]=useState(null);
+  const missing=!hasTranslation(row,id);
+  const key=row.verse_key;
   useEffect(()=>{
     if(!missing) return;
     const ac=new AbortController();
-    wait(true);
-    qurancom.verse(v.verse_key,missing.split(",").map(Number),ac.signal).then(row=>{
-      if(!ac.signal.aborted)set(row.verse_key===v.verse_key?row:null);
-    }).catch(()=>{if(!ac.signal.aborted)set(null);}).finally(()=>{if(!ac.signal.aborted)wait(false);});
+    qurancom.verse(key,[id],ac.signal).then(extra=>{
+      if(!ac.signal.aborted) setResponse(extra.verse_key===key?extra:false);
+    }).catch(()=>{if(!ac.signal.aborted)setResponse(false);});
     return ()=>ac.abort();
-  },[missing,v.verse_key]);
-  return <div inert style={{"--translation-size":draft.translationSize+"px"}}>
-    {draft.translations.map(id=>{
-      const row=hasTranslation(v,id)?v:extra;
-      const t=row && translationItem(row,id);
-      return <div key={id} className="qr-trans">
-        {t?<Translation item={t} n={v.verse_number}/>:<small>{pending?"Loading preview…":"Preview unavailable"}</small>}
-        <small className="qr-by">{credit(editions,id)}{id===1014 && row?.muyassar && " · "+row.muyassar.label}</small>
-      </div>;
-    })}
+  },[missing,key,id]);
+  const source=missing?response:row;
+  const item=source && translationItem(source,id);
+  if(!item) return <small>{source===null?"Loading preview…":"Preview unavailable"}</small>;
+  return <>
+    {id===1014 && source.muyassar && <bdi className="qr-group-label">{source.muyassar.label} </bdi>}
+    <Translation item={item} n={row.verse_number} preview/>
+  </>;
+}
+
+export function TranslationPreview({rows,draft,editions}) {
+  return <div className="qr-sample-text" tabIndex={0} role="region" aria-label="Translation preview" style={{"--translation-size":draft.translationSize+"px"}}>
+    {draft.translations.map(id=><div key={id} className={"qr-trans qr-reading "+draft.layout}>
+      <div dir="auto">
+        {rows.map((row,i)=>{
+          if(id===1014 && i && row.muyassar && row.muyassar===rows[i-1].muyassar) return null;
+          return <span key={row.verse_key} className="qr-passage">
+            {rows.length>1 && !(id===1014 && row.muyassar) && <bdi>{row.verse_number}. </bdi>}
+            <PreviewText row={row} id={id}/>{" "}
+          </span>;
+        })}
+      </div>
+      <small className="qr-by">{credit(editions,id)}</small>
+    </div>)}
   </div>;
 }
 
 const tabs = { Arabic:"Arabic", Translation:"Translation", Words:"Word by Word", Audio:"Audio" };
-export default function SettingsSidebar({ panel, prefs, save, verses, editions, reciters, tafsirs, close }) {
+export default function SettingsSidebar({ panel, prefs, save, verses, editions=[], reciters=[], tafsirs=[], close, last=verses.length }) {
   const [tab, setTab] = useState(panel.kind);
   const [draft, set] = useState(prefs);
   const [search, filter] = useState("");
   const [lang, setLang] = useState("");
   const preview = useRef();
+  const selected=useRef();
+  const start=Math.max(0,panel.n-1);
+  const rows=verses.slice(start,Math.min(last,start+3));
   const [v] = useIndopak([verses[panel.n-1] || verses[0]],draft.script==="indopak" && tab!=="Audio");
   const font = usePageFont(tab==="Audio" ? 0 : v.page_number,draft,preview);
   const sample=v.words.find(w=>w.char_type_name==="word" && w.translation?.text);
@@ -89,18 +107,20 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
   const size = (key,label,min,max) => <TextSize {...{label,min,max}} value={draft[key]} change={change(key)}/>;
   const choices = (key,label,options) => <><h3>{label}</h3><Choices choices={options} value={draft[key]} change={change(key)} label={label}/></>;
   const matches = str => str.toLowerCase().includes(search.trim().toLowerCase());
+  const available=tab!=="Translation" ? [] : editions.filter(t=>!draft.translations.includes(t.id) && (!lang || lang===t.language_name) &&
+    matches([t.name,t.author_name,t.language_name,t.id===1014?"Al-Muyasser Al-Muyassar":""].join(" ")));
   const toggleId = (id,on) => change("translations")(on ? [...draft.translations,id] : draft.translations.filter(x=>x!==id));
 
   return <>
     <Choices label="Settings sections" choices={tabs} value={tab} change={switchTab}/>
     <div className="qr-scroll" ref={scroll}>
-      {tab !== "Audio" && <div ref={preview} className="qr-preview" style={{"--sample-size":draft.size+"px","--sample-translation":draft.translationSize+"px"}} aria-label={"Preview " + v.verse_key}>
-        <div className="qr-preview-title">Preview <span>{v.verse_key}</span></div>
-        {tab==="Translation" ? <TranslationPreview key={v.verse_key} {...{v,draft,editions}}/> :
+      {tab !== "Audio" && <div ref={preview} className="qr-preview" data-section={tab} style={{"--sample-size":draft.size+"px","--sample-translation":draft.translationSize+"px"}} aria-label={"Preview " + v.verse_key}>
+        <div className="qr-preview-title">Preview <span>{v.verse_key}{tab==="Translation" && rows.length>1 && "–"+rows.at(-1).verse_number}</span></div>
+        {tab==="Translation" ? <TranslationPreview {...{rows,draft,editions}}/> :
           <>
             {label && <div className="qr-preview-word" dir="auto" style={{fontSize:draft.wordSize}}>{label}</div>}
             <div inert><Words verse={v} selected={label?sample.position:undefined} limit={v.words.length>8?5:undefined} prefs={draft} font={font}/></div>
-            {tab==="Arabic" && <TranslationPreview key={v.verse_key} {...{v,draft,editions}}/>}</>}
+            {tab==="Arabic" && <TranslationPreview rows={[v]} {...{draft,editions}}/>}</>}
       </div>}
       {tab === "Arabic" && <>
         {choices("script","Script",{uthmani:"Uthmani",indopak:"IndoPak",tajweed:"Tajweed"})}
@@ -123,6 +143,12 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
         </button>
       </>}
       {tab === "Translation" && <>
+        <button className="qr-voice" onClick={()=>{
+          selected.current?.focus({preventScroll:true});
+          selected.current?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+        }}>
+          <span><small>Selected translations</small>{draft.translations.map(id=>credit(editions,id)).join(" · ")}</span><ChevronRight/>
+        </button>
         {size("translationSize","Translation size",13,32)}
         <fieldset className="qr-layouts"><legend>Translation layout</legend>
           {layouts.map(([id,name,description,Icon])=><label key={id}>
@@ -130,7 +156,7 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
             <input type="radio" name="translation-layout" checked={draft.layout===id} onChange={()=>change("layout")(id)}/>
           </label>)}
         </fieldset>
-        <h3>Selected translations</h3>
+        <h3 tabIndex={-1} ref={selected}>Manage translations</h3>
         {draft.translations.map((id,i)=><div key={id} className="qr-flex qr-selected">
           <Toggle label={credit(editions,id)} checked disabled={draft.translations.length === 1} change={()=>toggleId(id,false)}/>
           {i>0 && <button onClick={()=>change("translations")([id,...draft.translations.filter(x=>x!==id)])}>Make first</button>}
@@ -140,8 +166,8 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
           {[...new Set(editions.map(t=>t.language_name))].sort().map(l=><option key={l}>{l}</option>)}
         </select>
         <input type="search" aria-label="Find a translation" placeholder="Search by translator or language" value={search} onChange={e=>filter(e.target.value)}/>
-        {editions.filter(t=>!draft.translations.includes(t.id) && (!lang || lang === t.language_name) && matches([t.name,t.author_name,t.language_name].join(" ")))
-          .map(t=><Toggle key={t.id} label={t.name + " · " + t.language_name} checked={false} change={()=>toggleId(t.id,true)}/>)}
+        {!!editions.length && !available.length && <p role="status">No other matching translations.</p>}
+        {available.map(t=><Toggle key={t.id} label={t.name + " · " + t.language_name} checked={false} change={()=>toggleId(t.id,true)}/>)}
         {!editions.length && <p role="status">Waiting for translation catalog…</p>}
       </>}
       {tab === "Words" && <>
@@ -167,6 +193,7 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
         <div className="qr-reciter-list">{reciters.filter(r=>matches(reciterName(reciters,r.id))).map(r=><label key={r.id} className="qr-toggle">
           <input type="radio" name="reciter" checked={r.id === draft.reciter} onChange={()=>change("reciter")(r.id)}/>{reciterName(reciters,r.id)}
         </label>)}</div>
+        {reciters.length>0 && !reciters.some(r=>matches(reciterName(reciters,r.id))) && <p role="status">No matching reciters.</p>}
         {!reciters.length && <p>Reciter catalog unavailable</p>}
         <h3>Playback</h3>
         {toggle("autoNext","Continue to the next surah")}

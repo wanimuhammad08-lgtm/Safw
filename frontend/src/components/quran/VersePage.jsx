@@ -1,7 +1,9 @@
-import { Root, Trigger, Portal, Content, Item } from "@radix-ui/react-dropdown-menu";
+import { Root, Trigger, Portal, Content, Item, CheckboxItem, ItemIndicator, Label } from "@radix-ui/react-dropdown-menu";
 import { Link } from "react-router-dom";
 import { memo, useEffect, useRef, useState } from "react";
-import { Code2, Languages, Pin, Repeat, Settings, MessageSquareText, AudioLines, Book, Network, Lightbulb, Bookmark, Play, Pause, Share2, Copy, PenLine, MoreHorizontal, BookOpen, Layers, GraduationCap, MessagesSquare } from "lucide-react";
+import { Check, ChevronDown, Code2, Languages, Pin, Repeat, Settings, MessageSquareText, AudioLines, Book, Network, Lightbulb, Bookmark, Play, Pause, Share2, Copy, PenLine, MoreHorizontal, BookOpen, Layers, GraduationCap, MessagesSquare } from "lucide-react";
+import { toast } from "sonner";
+import { formatVerse } from "./exportVerse";
 import useIndopak from "./useIndopak";
 import Mushaf from "./Mushaf";
 import ScrollActions from "./ScrollActions";
@@ -35,6 +37,49 @@ function VerseMenu({verseKey}) {
   </Root>;
 }
 
+// One-off copy choices stay local to the menu and do not change reading
+// preferences. Multi-edition selections always retain each author's credit.
+function CopyOptions({v,prefs,editions,chapterName}) {
+  const [options,set]=useState({arabic:true,translation:true,reference:true,translator:true,link:false,glyph:prefs.glyphCopy});
+  const ids=v.translations.map(t=>t.resource_id);
+  const [surah,n]=v.verse_key.split(":");
+  const font=prefs.script==="tajweed"?"v2":prefs.font;
+  const glyphs=prefs.script!=="indopak" && /^v[12]$/.test(font) && v.words.every(w=>w["code_"+font]);
+  const include=options.translation && ids.length>0;
+  const choice=(key,title,disabled=false)=><CheckboxItem checked={!!options[key]} disabled={disabled}
+    onSelect={e=>e.preventDefault()} onCheckedChange={on=>set(old=>({...old,[key]:on}))}>
+    <span><ItemIndicator><Check/></ItemIndicator></span>{title}
+  </CheckboxItem>;
+  async function copy(){
+    try {
+      const text=formatVerse(v,{
+        ...options,ids:include?ids:[],glyph:glyphs && options.glyph && font,
+        script:options.arabic?(prefs.script==="indopak"?"indopak":"uthmani"):""
+      },{englishName:chapterName || "Surah "+surah},editions,window.location.origin+"/quran/"+surah+"#ayah="+n);
+      if(!text) return;
+      await navigator.clipboard.writeText(text);
+      toast.success("Copied");
+    } catch {toast.error("Unable to copy selection. Try Advanced copy.");}
+  }
+  return <Root>
+    <Trigger className="qr-copy-toggle" aria-label={"Copy options "+v.verse_key} title="Copy options"><ChevronDown/></Trigger>
+    <Portal>
+      <Content className="qr qr-verse-menu qr-copy-menu" aria-label="Copy options" sideOffset={6} align="end" collisionPadding={12}>
+        <Label>Copy options · {v.verse_key}</Label>
+        {choice("arabic","Arabic")}
+        {ids.length ? choice("translation","Translation") : <small>No standalone translation</small>}
+        {choice("reference","Surah name and reference")}
+        {ids.length===1 && !(ids[0]===1014 && v.muyassar) && choice("translator","Translator name",!include)}
+        {choice("link","Verse URL")}
+        {glyphs && choice("glyph","Copy verse as glyphs",!options.arabic)}
+        <Item className="qr-primary" disabled={!(options.arabic || include || options.reference || options.link)} onSelect={copy}>
+          <Copy/>Copy
+        </Item>
+      </Content>
+    </Portal>
+  </Root>;
+}
+
 function SharedPassage({group,n,expanded,author}) {
   const [shown,toggle]=useState(!!expanded);
   return <span className="qr-shared">
@@ -54,7 +99,7 @@ function MissingEntry({id,v,editions,inStudy}) {
   </span>;
 }
 
-function Row({ v, selected, saved, noted, active, font, prefs, editions, single, inStudy=false, unavailable=[] }) {
+function Row({ chapterName, v, selected, saved, noted, active, font, prefs, editions, single, inStudy=false, unavailable=[] }) {
   const key = v.verse_key;
   return <article className="qr-row qr-anchor" data-ayah-row={v.verse_number}>
     <div className="qr-flex qr-actions">
@@ -62,6 +107,7 @@ function Row({ v, selected, saved, noted, active, font, prefs, editions, single,
       <button data-action="play" aria-label={(active ? "Pause " : "Play ") + key}>{active ? <Pause/> : <Play/>}</button>
       <button data-action="bookmark" aria-label={"Bookmark " + key} aria-pressed={saved}><Bookmark fill={saved ? "currentColor" : "none"}/></button>
       <div className="grow"/>
+      <CopyOptions {...{v,prefs,editions,chapterName}}/>
       <button data-action="copy" aria-label={"Copy " + key}><Copy/></button>
       <button data-action="share" aria-label={"Share " + key}><Share2/></button>
       <button data-action="note" aria-label={"Note for " + key} aria-pressed={noted}><PenLine/></button>
@@ -110,7 +156,7 @@ function useNearby(container) {
   },[container]);
   return visible;
 }
-export default memo(function VersePage({ list:source, prefs, editions, saved, notes, active, eager,single,showFolio=true }) {
+export default memo(function VersePage({ chapterName, list:source, prefs, editions, saved, notes, active, eager,single,showFolio=true }) {
   // A whole page without an edition gets one notice instead of a warning
   // under every ayah. Keep every Arabic anchor navigable in reading mode.
   const unavailable=single || source.length<2 ? [] : prefs.translations.filter(id=>source.every(v=>!hasTranslation(v,id)));
@@ -131,7 +177,7 @@ export default memo(function VersePage({ list:source, prefs, editions, saved, no
     </section>;
   }
   return <section ref={container} className={"qr-page " + prefs.mode}>
-    {prefs.mode === "verse" ? list.map(v => <VerseRow unavailable={unavailable} single={single} key={v.id} v={v} prefs={prefs} font={font} editions={editions}
+    {prefs.mode === "verse" ? list.map(v => <VerseRow chapterName={chapterName} unavailable={unavailable} single={single} key={v.id} v={v} prefs={prefs} font={font} editions={editions}
       saved={saved.has(v.verse_key)} noted={!!notes[v.verse_key]} active={active === v.verse_number}/>) :
     prefs.mode === "arabic" ? <Mushaf {...{list, prefs, font, page, single, active}}/> :
     prefs.translations.map((id,i) => <div className={"qr-reading " + prefs.layout} key={id}>

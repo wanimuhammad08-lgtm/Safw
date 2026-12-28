@@ -2,6 +2,7 @@ import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import ReaderPanels from "./ReaderPanels";
+import { TranslationPreview } from "./SettingsSidebar";
 import { WordTip } from "./Words";
 import { useReaderHeader, ModeIcon, PageArrows } from "./ReaderChrome";
 import { quran } from "../../lib/api";
@@ -248,4 +249,25 @@ test("a source gap offers another named tafsir on exactly the same verse",async(
   expect(qurancom.tafsir).toHaveBeenLastCalledWith(16,"16:64");
   expect(document.querySelector(".qr-missing-study")).toBeNull();
   expect(document.querySelector(".qr-commentary").textContent).toContain("commentary");
+});
+
+test("translation preview follows verse order, layout and size without live footnote controls",()=>{
+  const rows=[1,2,3].map(n=>({verse_number:n,verse_key:"1:"+n,translations:[
+    {resource_id:20,text:"item"+n+'<sup foot_note="9">1</sup>'}
+  ]}));
+  for (const layout of ["lines","text","justified"]) {
+    act(()=>root.render(<TranslationPreview rows={rows} editions={[]} draft={{...defaults,translationSize:24,layout}}/>));
+    expect(host.querySelectorAll(".qr-reading."+layout+" .qr-passage")).toHaveLength(3);
+    expect(host.querySelector(".qr-sample-text").style.getPropertyValue("--translation-size")).toBe("24px");
+    expect(host.textContent).toMatch(/1\. item1.*2\. item2.*3\. item3/);
+    expect(host.querySelector("button")).toBeNull();
+  }
+});
+
+test("a shared preview shows the shared range once",()=>{
+  const muyassar={label:"37:1–4",item:{resource_id:1014,text:"shared"}};
+  const rows=[1,2,3].map(n=>({verse_number:n,verse_key:"37:"+n,translations:[],muyassar}));
+  act(()=>root.render(<TranslationPreview rows={rows} editions={[]} draft={{...defaults,translations:[1014]}}/>));
+  expect(host.querySelectorAll(".qr-passage")).toHaveLength(1);
+  expect(host.textContent).toContain("37:1–4 shared");
 });

@@ -81,7 +81,7 @@ export default function StudyDialog(props) {
     </div>
     <div ref={scroll} className="qr-scroll qr-study-scroll" key={key} style={{"--study-size":size+"px"}}>
       <div ref={verse} className="qr-study-passage" onClick={verseAction}>
-        <VerseRow single inStudy v={row} prefs={prefs} font={font} editions={props.editions || []}
+        <VerseRow chapterName={chapter.englishName} single inStudy v={row} prefs={prefs} font={font} editions={props.editions || []}
           saved={props.saved?.has(key)} noted={!!props.notes?.[key]} active={props.status?.playing && props.status.verse===n}/>
         <WordTip container={verse} prefs={prefs}/>
       </div>

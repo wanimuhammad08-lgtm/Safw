@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bookmark, ChevronDown, ChevronRight, Pin, X } from "lucide-react";
 import { toast } from "sonner";
 import { quran } from "../../lib/api";
+import { destination, matchesChapter } from "./search";
 import { translationItem } from "./translationGroups";
 import { qurancom } from "../../lib/qurancom";
 import { useAuth } from "../../context/AuthContext";
@@ -87,14 +88,14 @@ export function VerseChapter({chapters,chapter,number,change}) {
   return <div className="qr-verse-chapter">
     <input type="search" placeholder="Search Surah" aria-label="Surah for verse" value={term} onChange={e=>search(e.target.value)}/>
     <div ref={list} className="qr-rail-list">
-      {(chapters.length?chapters:[chapter]).filter(c=>[c.number,c.englishName,c.name].join(" ").toLowerCase().includes(term.trim().toLowerCase()))
+      {(chapters.length?chapters:[chapter]).filter(c=>matchesChapter(c,term))
         .map(c=><button key={c.number} aria-pressed={number===c.number} onClick={()=>change(c.number)}><span>{c.number}</span>{c.englishName}</button>)}
       <small>No matching surahs</small>
     </div>
   </div>;
 }
 
-export function QuranSearch({term,go,chapters,form="qr-navigation"}) {
+export function QuranSearch({term,go,range,chapters,form="qr-navigation"}) {
   const [query,submit]=useState("");
   const [page,select]=useState(1);
   const [data,set]=useState(null);
@@ -108,19 +109,19 @@ export function QuranSearch({term,go,chapters,form="qr-navigation"}) {
     }).catch(()=>{if(!ac.signal.aborted)set(false);});
     return ()=>ac.abort();
   },[query,page,attempt]);
-  const target=term.trim().match(/^([1-9]\d{0,2}):([1-9]\d{0,2})$/);
+  const target=destination(term,chapters);
   function run(){
     if(target) {
-      const s=+target[1],n=+target[2];
-      if(n<=chapters[s-1]?.numberOfAyahs) go(s,n);
-      else toast.error("Check the surah and verse numbers");
+      if(target.error) toast.error(target.error);
+      else if(target.type) range(target.type,target.number);
+      else go(target.s,target.n);
       return;
     }
     select(1);submit(term.trim());retry(a=>a+1);
   }
   return <>
     <button className="qr-primary" type="submit" form={form} disabled={!term.trim()} onClick={e=>{e.preventDefault();run();}}>
-      {target?"Go to "+term:"Search the Quran"}
+      {target?"Go to "+(target.label || term):"Search the Quran"}
     </button>
     {query && query===term.trim() && <div key={page} className="qr-scroll qr-list">
       {data===null ? <p role="status">Searching…</p> : !data ? <p role="alert">Search unavailable. Try again.</p> : <>

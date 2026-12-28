@@ -24,3 +24,16 @@ test("a second word catalog binds only by verse key, language and word position"
   expect(()=>attachMeanings([v],[page],"sq")).toThrow();
   expect(()=>attachMeanings([v],[],"fr")).toThrow();
 });
+
+test("quick copy supports URL only, Arabic only and a single translation without a byline",()=>{
+  const copy=options=>formatVerse(v,options,{englishName:"Chapter"},[],"url");
+  expect(copy({ids:[],link:true})).toBe("url");
+  expect(copy({script:"uthmani",ids:[]})).toBe("one");
+  expect(copy({translator:false,ids:[20]})).toBe("example");
+  expect(copy({translator:false,ids:[20,5]})).toContain("Saheeh International");
+});
+
+test("copy preserves group boundaries even when translator labels are off",()=>{
+  const grouped={...v,muyassar:{label:"37:1–4"},translations:[{resource_id:1014,text:"shared"}]};
+  expect(formatVerse(grouped,{ids:[1014],translator:false},{},[],"")).toContain("37:1–4");
+});

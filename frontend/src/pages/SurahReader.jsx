@@ -226,7 +226,6 @@ function Reader({unit,id}) {
     function measure() {
       frame = 0;
       const height = document.documentElement.scrollHeight - window.innerHeight;
-      if (bar.current) bar.current.style.width = (height ? window.scrollY/height*100 : 0)+"%";
       const headerHeight=bar.current?.parentElement.offsetHeight || 80;
       const line=(bar.current?.parentElement.getBoundingClientRect().bottom || headerHeight)+48;
       let lo=0, hi=rows.length;
@@ -242,7 +241,13 @@ function Reader({unit,id}) {
           visible[lo]?.page_number!==visible.at(-1).page_number && lo<visible.length) {
         lo=visible.findIndex(v=>v.page_number===visible.at(-1).page_number);
       }
-      const row=visible[(single || (atLink?target:Math.min(lo+1,rows.length)))-1];
+      const index=single || (atLink?target:Math.min(lo+1,rows.length));
+      const row=visible[index-1];
+      // Track ayahs, not header height, player space or footer padding.
+      if (bar.current && row) {
+        const finished=height>0 && window.scrollY>=height-1;
+        bar.current.style.width=(single || finished?100:index/visible.length*100)+"%";
+      }
       if(!row || row.verse_key===previous) return;
       previous=row.verse_key;
       const [number,n]=row.verse_key.split(":").map(Number);
@@ -359,7 +364,10 @@ function Reader({unit,id}) {
   </div></div>;
   const readingChoice=prefs.mode!=="verse" && <div role="group" aria-label="Reading text" className="qr-choice qr-reading-choice">
           <button aria-pressed={prefs.mode==="arabic"} onClick={()=>save({...prefs,mode:"arabic"})}>Arabic</button>
-          <button aria-pressed={prefs.mode==="translation"} onClick={()=>save({...prefs,mode:"translation"})}>Translation</button>
+          {prefs.mode==="translation" ?
+            <button aria-pressed="true" aria-label="Choose translation edition" title={credit(editions,prefs.translations[0])}
+              onClick={()=>open("Translation",current)}>Translation<ChevronDown/></button> :
+            <button aria-pressed="false" onClick={()=>save({...prefs,mode:"translation"})}>Translation</button>}
         </div>;
   const controls = {studySurah,single,first:single || part.start,last:single || part.end,action,status:part===audioPart?status:{},panel,chapter,chapters,verses,prefs,save,
     open:(kind,n,options)=>open(kind,n,{surah:number,...options}),range,close,reciters,editions,tafsirs,go,play,player,notes,noteStore,saved,bookmark,copy,share,pinned,pin};
@@ -408,8 +416,8 @@ function Reader({unit,id}) {
       <div className="qr-flex">
         <button className="qr-primary" onClick={()=>status.active?player.current.toggle():play(single || 1)}>{status.playing?<Pause/>:<Play/>}{status.playing?"Pause":status.active?"Resume":"Listen"}</button>
         <button aria-label="Info" onClick={()=>open("info")}><Info/><span className="qr-info-label">Info</span></button>
-        <button aria-label="Choose translation edition" className={"qr-edition"+(prefs.mode!=="verse"?" qr-reading-edition":"")} onClick={()=>open("Translation",current)}><Languages/><span>{credit(editions,prefs.translations[0])}</span>
-          {prefs.translations.length>1 && " +"+(prefs.translations.length-1)}<ChevronDown/></button>
+        {!readingChoice && <button aria-label="Choose translation edition" className="qr-edition" onClick={()=>open("Translation",current)}><Languages/><span>{credit(editions,prefs.translations[0])}</span>
+          {prefs.translations.length>1 && " +"+(prefs.translations.length-1)}<ChevronDown/></button>}
         {readingChoice}
       </div>
     </header>}
@@ -442,7 +450,7 @@ function Reader({unit,id}) {
             <Link to={"/quran/"+s} className="qr-part-name">{s}. {section.chapter.englishName}</Link>
             {s!==1 && s!==9 && prefs.mode!=="translation" && <img src="/bismillah.svg" className="qr-bismillah" alt="Bismillah"/>}
           </>}
-          <VersePage {...{list,prefs,editions,notes,saved,single,showFolio}}
+          <VersePage chapterName={section.chapter.englishName} {...{list,prefs,editions,notes,saved,single,showFolio}}
             eager={pages.length<5 || (!scoped && page===verses[target-1]?.page_number) || (audioPart===section && page===section.verses[status.verse-1]?.page_number)}
             active={status.playing && audioPart===section && page===section.verses[status.verse-1]?.page_number ? status.verse : 0}/>
         </div>;

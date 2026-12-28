@@ -20,7 +20,10 @@ export function formatVerse(v, options, chapter, editions, url, footnotes={}) {
       notes.push("["+ (notes.length+1) +"] "+footnotes[noteKey]);
       return "["+notes.length+"]";
     });
-    return [plain(body),"— "+credit(editions,id),...notes].join("\n");
+    const range=id===1014 && v.muyassar?.label;
+    const attribution=options.translator!==false || ids.length>1 || range;
+    const byline=attribution ? "— "+credit(editions,id)+(range?" · "+range:"") : "";
+    return [plain(body),byline,...notes].filter(Boolean).join("\n");
   });
   return [script && text,...translations,reference && chapter.englishName+" · Quran "+v.verse_key,link && url].filter(Boolean).join("\n\n");
 }

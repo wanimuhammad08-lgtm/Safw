@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Search, X } from "lucide-react";
 import { hizbRanges } from "../../lib/hizbRanges";
 import { juzData } from "../../lib/juz";
+import { digits, matchesChapter, searchKey } from "./search";
 import { NavigationTabs, QuranSearch, VerseChapter } from "./ReaderLibrary";
 
 export default function ReaderRail({chapters,chapter,verses,here,go,tab,select,range,mobile,close}) {
@@ -21,10 +22,10 @@ export default function ReaderRail({chapters,chapter,verses,here,go,tab,select,r
       view.scrollTop = Math.max(0,top - view.clientHeight*.38);
     }
   },[tab,current,chapters,query,surah]);
-  const term = query.trim().toLowerCase();
-  const matches = (number,text="") => !term || String(number).startsWith(term) || text.toLowerCase().includes(term);
+  const term = digits(query).toLowerCase();
+  const matches = (number,text="") => !term || String(number).startsWith(term) || searchKey(text).includes(searchKey(term));
   const verseMatch = n=>local && tab==="Verse" && term && !/^\d+$/.test(term)
-    ? [verses[n-1]?.text_uthmani,...(verses[n-1]?.translations || []).map(t=>t.text)].join(" ").toLowerCase().includes(term)
+    ? [verses[n-1]?.text_uthmani,...(verses[n-1]?.translations || []).map(t=>t.text)].some(text=>text && searchKey(text).includes(searchKey(term)))
     : matches(n);
   const compact = tab==="Verse";
   return <aside id="quran-navigator" className={"qr-rail"+(mobile?" qr-mobile-rail":"")+(compact?" qr-tab-verse":"")} aria-label="Quran navigator">
@@ -44,11 +45,11 @@ export default function ReaderRail({chapters,chapter,verses,here,go,tab,select,r
           }}/>
       </label>
     </form>
-    {tab==="Quran" ? <QuranSearch term={query} {...{go,chapters}} form="qr-rail-form"/> :
+    {tab==="Quran" ? <QuranSearch term={query} {...{go,range,chapters}} form="qr-rail-form"/> :
     <div className={compact?"qr-verse-split":"qr-nav-results"}>
       {compact && <VerseChapter {...{chapter,chapters}} number={surah} change={s=>{choose(s);search("");}}/>}
     <div ref={list} className={"qr-rail-list"+(compact?" compact":"")} key={tab+surah}>
-      {tab==="Surah" && chapters.filter(c=>matches(c.number,[c.englishName,c.englishNameTranslation,c.name].join(" "))).map(c=>
+      {tab==="Surah" && chapters.filter(c=>matchesChapter(c,term)).map(c=>
         <Link key={c.number} aria-current={current===c.number} to={"/quran/"+c.number} onClick={()=>{if(mobile)close();if (chapter.number===c.number) window.scrollTo(0,0);}}>
           <span>{c.number}</span>{c.englishName}
         </Link>)}

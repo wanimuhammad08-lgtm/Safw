@@ -295,8 +295,8 @@ html[data-reader-header=compact] .qr-bar {box-shadow:0 5px 8px -8px #17392f40}
 
 .qr-phone-tabs,.qr-reading-choice {display:none}
 @media(max-width:700px) {
-  html[data-reader-header=start] .qr-bar .qr-place,html[data-reader-header=start] .qr-bar .qr-toolbar .qr-choice,
-  .qr-heading .qr-reading-edition {display:none}
+  html[data-reader-header=start] .qr-bar .qr-meter,
+  html[data-reader-header=start] .qr-bar .qr-place,html[data-reader-header=start] .qr-bar .qr-toolbar .qr-choice {display:none}
   html[data-reader-header=start] .qr-bar .qr-location {grid-area:1 / 1}
   html[data-reader-header=start] .qr-bar .qr-toolbar {grid-area:1 / 2}
   html[data-reader-header=start] .qr-bar .qr-extra {display:flex}
@@ -380,10 +380,10 @@ html[data-reader-header=compact] .qr-bar {box-shadow:0 5px 8px -8px #17392f40}
 .qr .qr-word>span {display:inline-block;transition:filter .15s ease;white-space:nowrap}
 .qr .qr-word:is(:hover,:focus-visible,.pointed,.spoken,.selected-word)>span {
   /* Recolor the ink only, including the embedded color layers of COLRv1. */
-  filter:brightness(0) saturate(100%) invert(57%) sepia(100%) saturate(270%) hue-rotate(-1deg) drop-shadow(0 0 .28px #805009);
+  filter:brightness(0) saturate(100%) invert(36%) sepia(85%) saturate(804%) hue-rotate(139deg) brightness(89%) contrast(102%) drop-shadow(0 0 .23px #065f61);
 }
 .qr .qr-word.spoken>span {transition-duration:80ms}
-.qr .qr-word:is(.selected-word,.spoken) small {color:#88570d}
+.qr .qr-word:is(.selected-word,.spoken) small {color:var(--brand)}
 .qr .qr-end:hover {color:#127792}
 .qr-fitted {position:relative;isolation:isolate}
 .qr-fitted::before {
@@ -464,7 +464,6 @@ html[data-reader-header=compact] .qr-bar {box-shadow:0 5px 8px -8px #17392f40}
   .qr-bar .qr-toolbar,.qr-bar .qr-location {gap:0}
   .qr-bar .qr-place button {font-size:12px;padding-inline:2px}
 }
-.qr-heading .qr-reading-edition {display:none}
 .qr-heading .qr-reading-choice {display:flex;margin-left:auto;background:var(--paper)}
 /* Keep the color key attached to the toolbar, without shifting the page. */
 .qr-tajweed-key {position:sticky;top:calc(67px + var(--reader-offset,0px));z-index:14;height:0;max-width:660px;margin:0 auto;transform:translateY(-14px);text-align:center;font-size:13px}
@@ -568,11 +567,11 @@ html[data-reader-header=compact] .qr-bar {box-shadow:0 5px 8px -8px #17392f40}
   @keyframes qr-close-left {to{translate:-100% 0}}
   .qr-nav-panel {animation:qr-from-left .23s ease-out}
   .qr-rail-list {animation:qr-appear .16s ease-out}
-  .qr-settings-panel {animation:qr-from-right .23s ease-out}
+  .qr-settings-panel {animation:qr-from-right .16s ease-out}
   .qr-centered,.qr-inspect {animation:qr-up .21s ease-out}
   .qr-resource-content,.qr-publication {animation:qr-appear .19s ease-out}
   @keyframes qr-fade {from{opacity:0}}
-  @keyframes qr-from-left {from{opacity:0;translate:-36px 0}}
+  @keyframes qr-from-left {from{translate:-100% 0}}
   @keyframes qr-from-right {from{translate:100% 0}}
   @keyframes qr-up {from{opacity:0;translate:0 16px;scale:.985}}
 }
@@ -662,7 +661,7 @@ html[data-reader-header=compact]:has(.sf-site-header:has(:focus-visible) + main 
   .qr-reader :is(.qr-bar,.qr-rail,.qr-tajweed-key) {transition:top .16s ease-out}
   .qr-reader .qr-rail {transition:top .16s ease-out,height .16s ease-out}
   .qr-reader .qr-phone-tabs button {transition:color .4s,border-color .4s}
-  .qr-reader .qr-meter {transition:width .12s linear}
+  .qr-reader .qr-meter {transition:width .25s ease-out}
   .qr-bar .qr-chapter svg {transition:transform .2s ease}
 }
 @media(max-width:700px){
@@ -678,7 +677,9 @@ html[data-reader-header=compact]:has(.sf-site-header:has(:focus-visible) + main 
   html[data-reader-header=full] .qr-bar .qr-place {visibility:hidden}
   .qr-reader .qr-tajweed-key {top:calc(95px + var(--reader-offset));transition:none}
   @media(prefers-reduced-motion:no-preference) {
-    html[data-reader-header=start] .qr-phone-tabs {animation:qr-tabs-in .16s ease-out}
+    html[data-reader-header=start] .qr-phone-tabs,
+    html[data-reader-header=compact] .qr-place,
+    html[data-reader-header]:not([data-reader-header=start]) .qr-bar .qr-modes {animation:qr-tabs-in .16s ease-out}
     @keyframes qr-tabs-in {from{opacity:0;transform:translateY(-6px)}}
   }
 }
@@ -723,7 +724,7 @@ html[data-reader-header=compact]:has(.sf-site-header:has(:focus-visible) + main 
 .qr-layouts input {width:18px;height:18px}
 .qr-settings-panel .qr-preview {padding:calc(var(--sample-translation)*.65);min-height:calc(50px + var(--sample-size)*2 + var(--sample-translation)*2);max-height:none;overflow:visible}
 .qr-settings-panel .qr-preview .qr-words {font-size:var(--sample-size)}
-.qr-settings-panel .qr-preview .qr-translation {font-size:var(--sample-translation);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.qr-settings-panel .qr-preview .qr-translation {font-size:var(--sample-translation)}
 .qr-settings-panel .qr-preview .qr-trans+.qr-trans {margin-top:12px}
 .qr-settings-panel .qr-preview .qr-word {max-width:100%}
 .qr-settings-panel .qr-preview .qr-word>span {white-space:normal;overflow-wrap:anywhere}
@@ -877,3 +878,64 @@ html[data-reader-header=compact]:has(.sf-site-header:has(:focus-visible) + main 
 .qr-missing button+button,.qr-missing-study button {margin-inline-end:14px}
 .qr-missing button+button {display:block}
 .qr-missing-study p+p {margin-top:14px}
+
+/* The edition picker stays reachable in continuous translation mode. */
+.qr .qr-reading-choice button {display:flex;justify-content:center;align-items:center;gap:4px}
+.qr .qr-reading-choice button svg {width:14px;height:14px}
+.qr .qr-reading-choice button[aria-pressed=true] {background:var(--pill);color:var(--on)}
+.qr-settings-panel .qr-preview[data-section=Translation] {min-height:0}
+.qr-settings-panel .qr-preview .qr-reading {margin:0;font-size:var(--sample-translation);line-height:1.55}
+.qr-settings-panel .qr-preview .qr-translation {line-height:inherit}
+.qr-settings-panel .qr-preview .qr-passage {margin-bottom:.55em}
+.qr-settings-panel .qr-preview .qr-passage:last-child {margin-bottom:0}
+.qr-settings-panel .qr-sample-text {max-height:max(28dvh,10em);overflow:auto;scrollbar-width:thin}
+.qr-settings-panel .qr-sample-text:focus-visible {outline-offset:2px;border-radius:4px}
+.qr-settings-panel .qr-voice span {flex:1;min-width:0;overflow-wrap:anywhere}
+.qr-settings-panel .qr-scroll h3[tabindex] {scroll-margin-top:6px}
+.qr-group-label {font-size:.82em;color:var(--brand)}
+@media(max-width:700px) {
+  .qr-panel.qr-settings-panel {
+    inset:auto 0 0;width:100%;height:calc(100dvh - max(6.4dvh,env(safe-area-inset-top)));
+    padding:10px 14px max(12px,env(safe-area-inset-bottom));border-radius:16px 16px 0 0;
+  }
+  .qr-settings-panel .qr-panel-head {min-height:32px}
+  .qr-settings-panel .qr-panel-head button {min-height:36px}
+  .qr-settings-panel .qr-choice[aria-label="Settings sections"] {grid-template-columns:1fr 1.3fr 1.55fr .82fr}
+  .qr-settings-panel .qr-scroll {padding-inline:4px;scrollbar-width:thin}
+  .qr-settings-panel .qr-bottom button {min-height:44px}
+  .qr-settings-panel .qr-bottom button.qr-primary {min-width:86px}
+  .qr-settings-panel .qr-preview {padding:12px}
+  .qr .qr-heading .qr-reading-choice button {gap:2px}
+  @media(prefers-reduced-motion:no-preference) {
+    .qr-panel.qr-settings-panel[data-state=open] {animation:qr-settings-up .4s cubic-bezier(.22,.75,.22,1)}
+    .qr-panel.qr-settings-panel[data-state=closed] {animation:qr-settings-down .28s ease-in both}
+    .qr-overlay.qr-settings-shade[data-state=closed] {animation:qr-dim-out .28s ease-in both}
+    @keyframes qr-settings-up {from{transform:translateY(100%)}}
+    @keyframes qr-settings-down {to{transform:translateY(100%)}}
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .qr-settings-panel .qr-choice button,.qr .qr-reading-choice button {transition:background-color .18s,color .18s,border-color .18s}
+  .qr-settings-panel .qr-preview .qr-translation,.qr-settings-panel .qr-preview .qr-reading,
+  .qr-settings-panel .qr-preview .qr-words {transition:font-size .14s ease}
+  .qr-actions button,.qr-study-tabs button {transition:background-color .14s,color .14s}
+  .qr-reader .qr-actions button:active {transform:scale(.94)}
+}
+
+.qr-actions .qr-copy-toggle {width:26px;margin-inline-end:-8px}
+.qr-actions .qr-copy-toggle svg {width:15px}
+@media(max-width:700px) {
+  .qr-actions .qr-copy-toggle {display:none}
+}
+.qr-copy-menu>div:first-child,.qr-copy-menu>small {display:block;padding:8px 10px;color:var(--soft);font-size:13px}
+.qr-copy-menu [role=menuitemcheckbox] {
+  display:flex;align-items:center;gap:10px;min-height:38px;padding:6px 10px;
+  font-size:14px;cursor:pointer;border-radius:8px;
+}
+.qr-copy-menu [role=menuitemcheckbox]>span {display:grid;place-items:center;border-radius:5px;border:1px solid var(--soft);width:18px;height:18px}
+.qr-copy-menu [data-state=checked]>span {background:var(--brand);border-color:var(--brand)}
+.qr-copy-menu [role=menuitemcheckbox] svg {width:14px;height:14px;color:var(--on)}
+.qr-copy-menu [role=menuitemcheckbox][data-highlighted] {background:var(--tint);outline:none}
+.qr-copy-menu [data-disabled] {opacity:.45;pointer-events:none}
+.qr-copy-menu [role=menuitem].qr-primary {justify-content:center;margin-top:6px}
+.qr-copy-menu .qr-primary svg {color:inherit}

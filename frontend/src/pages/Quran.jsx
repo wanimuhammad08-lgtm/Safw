@@ -1,7 +1,8 @@
 import { juzData } from "@/lib/juz";
 import { LibraryHeader } from "@/components/LibraryHeader";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { destination, digits, matchesChapter } from "@/components/quran/search";
+import { Link, useNavigate } from "react-router-dom";
 import { 
   Search, ChevronDown, BookOpen,
   Layers, Calendar, Star, Bookmark, BookmarkCheck
@@ -21,6 +22,7 @@ const LAST_SEEN_KEY = "deenguide:last-seen-surah";
 const FAV_KEY = "deenguide:fav-surahs";
 
 export default function Quran() {
+  const navigate=useNavigate();
   const [list, setList] = useState([]);
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
@@ -96,6 +98,7 @@ export default function Quran() {
     localStorage.setItem(FAV_KEY, JSON.stringify(next));
   };
 
+  const direct=destination(q,list);
   const filteredSurahs = useMemo(() => {
     let base = [...list];
     
@@ -103,15 +106,7 @@ export default function Quran() {
       base = base.filter((s) => favorites.includes(s.number));
     }
 
-    if (q) {
-      const t = q.toLowerCase();
-      base = base.filter(
-        (s) =>
-          s.englishName.toLowerCase().includes(t) ||
-          s.englishNameTranslation.toLowerCase().includes(t) ||
-          String(s.number).includes(t)
-      );
-    }
+    if (q) base=base.filter(s=>matchesChapter(s,q));
 
     if (tab === "revelation") {
       base.sort((a, b) => a.revelationOrder - b.revelationOrder);
@@ -137,13 +132,26 @@ export default function Quran() {
             value={q}
             autoFocus
             onChange={(e) => setQ(e.target.value)}
-            aria-label="Search surahs" placeholder="Search by name or surah number"
+            onKeyDown={event=>{
+              if(event.key==="Escape") setShowSearch(false);
+              if(event.key!=="Enter" || event.nativeEvent.isComposing || !q.trim()) return;
+              if(direct?.url) navigate(direct.url);
+              else if(!direct) {
+                const exact=filteredSurahs.find(s=>String(s.number)===digits(q));
+                const match=exact || (filteredSurahs.length===1 && filteredSurahs[0]);
+                if(match) navigate("/quran/"+match.number);
+              }
+            }}
+            aria-label="Search surahs" placeholder="Surah, 2:255, page, juz or hizb"
             className="w-full rounded-2xl border border-border/80 bg-card py-4 pl-12 pr-5 text-[15px] shadow-sm outline-none transition-colors focus:border-[#178b50]/50 focus:ring-2 focus:ring-[#178b50]/10"
           />
         </div>
       )}
 
-      {lastSeen?.number && <Link className="dg-textlink mb-4 inline-flex" to={`/quran/${lastSeen.number}#ayah=${lastSeen.ayah || 1}`}>
+      {direct && tab!=="juz" && !loading && (direct.error ?
+        <p role="status" className="mb-5 text-sm text-muted-foreground">{direct.error}</p> :
+        <Link to={direct.url} className="dg-textlink mb-5 flex items-center gap-2"><BookOpen size={17}/>Go to {direct.label}</Link>)}
+      {!q.trim() && lastSeen?.number && <Link className="dg-textlink mb-4 inline-flex" to={`/quran/${lastSeen.number}#ayah=${lastSeen.ayah || 1}`}>
         <BookOpen size={17}/>Continue reading {lastSeen.englishName} · Ayah {lastSeen.ayah || 1}
       </Link>}
 
@@ -152,7 +160,7 @@ export default function Quran() {
         {TABS.map((t) => (
           <button
             key={t.key}
-            aria-pressed={tab === t.key} onClick={() => setTab(t.key)}
+            aria-pressed={tab === t.key} onClick={() => {setTab(t.key);if(t.key==="juz")setShowSearch(false);}}
           >
             {t.label}
           </button>
@@ -160,7 +168,7 @@ export default function Quran() {
       </div>
 
       {/* Sort By Toggle */}
-      {tab !== "juz" && (
+      {tab !== "juz" && !direct && (
         <div className="sf-sort mb-4 flex justify-end">
           <h2>{tab === "favorites" ? "Favorites" : "Surahs"} <small>{filteredSurahs.length}</small></h2>
           <button 
@@ -200,7 +208,7 @@ export default function Quran() {
         </div>
       ) : error ? (
         <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error}</div>
-      ) : tab === "juz" ? (
+      ) : direct && tab!=="juz" ? null : tab === "juz" ? (
         // JUZ VIEW
         <div className="space-y-6">
           {juzData.map((juz) => (
