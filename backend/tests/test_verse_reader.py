@@ -217,3 +217,22 @@ def test_reader_info_and_catalog_validate_source(monkeypatch):
         assert client.get(url + "?language=ur").json()["language"] == "ur"
         info["chapter_id"] = 1
         assert client.get(url + "?language=ur").status_code == 502
+
+
+def test_reader_editions_only_returns_ordered_word_fields(monkeypatch):
+    app = FastAPI()
+    app.include_router(verse_study.router)
+    word = {"id": 10, "position": 1, "text_uthmani": "test", "internal": "omit",
+            "translation": {"language_name": "english", "text": "meaning"}}
+
+    async def resource(path, params):
+        assert path.endswith("verses/by_chapter/1")
+        assert params["mushaf"] == 19
+        return {"verses": [{"verse_key": "1:1", "verse_number": 1, "words": [word]}]}
+
+    monkeypatch.setattr(verse_study, "fetch", resource)
+    with TestClient(app) as client:
+        path = "/quran/reader-editions/1?ids=20"
+        assert client.get(path).json()["words"] == {"1:1": [[10, "test", "meaning"]]}
+        word["position"] = 2
+        assert client.get(path).status_code == 502

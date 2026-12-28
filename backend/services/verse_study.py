@@ -284,7 +284,11 @@ async def reader_translations(surah: int, ids: str = Query(..., pattern=r"^[1-9]
     # Use the authenticated content catalog when the public host omits an edition.
     key = verse_key(surah, ayah if ayah is not None else 1)
     path = "verses/by_key/" + key if ayah is not None else "verses/by_chapter/" + str(surah)
-    data = await fetch(CONTENT + path, {"translations": ids, "per_page": 50, "page": page})
+    params = {"translations": ids, "per_page": 50, "page": page}
+    if ayah is None:
+        params.update(words="true", word_fields="text_uthmani", language="en", mushaf=19)
+    data = await fetch(CONTENT + path, params)
+    word_rows = {}
     allowed = {int(n) for n in ids.split(",")}
     try:
         rows = [data["verse"]] if ayah is not None else data["verses"]
@@ -293,10 +297,23 @@ async def reader_translations(surah: int, ids: str = Query(..., pattern=r"^[1-9]
             actual = verse_key(surah, v["verse_number"])
             if actual != v["verse_key"] or (ayah is not None and actual != key):
                 raise provider_error()
+            if actual in result:
+                raise provider_error()
+            if ayah is None:
+                words = []
+                for pos, word in enumerate(v["words"], start=1):
+                    arabic = word["text_uthmani"]
+                    if (word["position"] != pos or not isinstance(word["id"], int)
+                            or not isinstance(arabic, str) or not arabic.strip()):
+                        raise provider_error()
+                    gloss = word.get("translation") or {}
+                    english = gloss.get("text") if gloss.get("language_name") == "english" else None
+                    words.append([word["id"], arabic, english if isinstance(english, str) else None])
+                word_rows[actual] = words
             result[actual] = [{"resource_id": t["resource_id"], "text": t["text"]}
                               for t in v.get("translations") or []
                               if t["resource_id"] in allowed and isinstance(t.get("text"), str)]
-        return {"source": "quran-foundation", "verses": result}
+        return {"source": "quran-foundation", "verses": result, "words": word_rows}
     except (KeyError, TypeError, AttributeError):
         raise provider_error() from None
 

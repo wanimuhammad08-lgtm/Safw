@@ -107,7 +107,8 @@ test("a sparse chapter cue uses the same reciter's paired verse file and falls b
   audio.onerror();
   engine.tick();
   expect(audio.src).toBe(file.audio_url);
-  expect(status).toMatchObject({single:false,word:null});
+  expect(status.single).toBe(false);
+  expect(status.word).toBeNull();
   engine.stop();
 });
 

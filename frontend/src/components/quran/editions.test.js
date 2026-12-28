@@ -32,3 +32,19 @@ test("chapter summaries reject silent provider language or chapter fallbacks",as
   await expect(qurancom.chapterSummary(2,"ar")).rejects.toThrow();
   await expect(qurancom.chapterSummary(3,"ur")).rejects.toThrow();
 });
+
+test("current word records require matching IDs and respect the selected language",async()=>{
+  const words=[{id:10,position:1,text_uthmani:"old",translation:{language_name:"english",text:"old"}},
+    {id:11,position:2,text_uthmani:"old",translation:{language_name:"urdu",text:"original"}}];
+  const rows=[{verse_key:"1:1",words}];
+  const request=async id=>{
+    quran.readerTranslations.mockResolvedValueOnce({source:"quran-foundation",verses:{},
+      words:{"1:1":[[10,"updated","current"],[id,"updated","current"]]}});
+    return (await currentEditions(rows,[20],1,1))[0].words;
+  };
+  expect(await request(42)).toEqual(words);
+  const result=await request(11);
+  expect(result[0].text_uthmani).toBe("updated");
+  expect(result[0].translation.text).toBe("current");
+  expect(result[1].translation.text).toBe("original");
+});

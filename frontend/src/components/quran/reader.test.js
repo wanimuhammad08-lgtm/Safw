@@ -110,16 +110,31 @@ test("overlapping source timestamps fall back to verse recordings without leakin
   expect(positionAt(times,290)).toEqual({verse:1,word:null});
 });
 
-test("missing words and inconsistent order cannot shift a highlight onto the next word",()=>{
+test("incomplete cues preserve source positions, skip invalid spans and never fill gaps",()=>{
   const verse={words:[1,2,3].map(position=>({position})).concat({position:4,char_type_name:"end"})};
-  for (const segments of [
-    [[0,1,0,40],[2,3,40,100]],
-    [[0,1,0,40],[2,3,40,100],[1,2,100,130]],
-    [[0,1,0,40],[1,2,40,100]],
-    [[0,1,0,40],[1,3,0,100]]
-  ]) expect(verseTiming({segments},1,verse)[0].segments).toHaveLength(0);
+  const partial=verseTiming({segments:[[0,1,0,40],[1,2,80,40],[2,3,80,100]]},1,verse);
+  expect(partial[0].partial).toBe(true);
+  expect(positionAt(partial,39).word).toBe(1);
+  expect(positionAt(partial,40).word).toBeNull();
+  expect(positionAt(partial,79).word).toBeNull();
+  expect(positionAt(partial,80).word).toBe(3);
+  expect(positionAt(partial,100).word).toBeNull();
+  const isolated=verseTiming({segments:[[0,1,5650,7250]]},4,verse);
+  expect(positionAt(isolated,6000).word).toBeNull();
+  const tied=verseTiming({segments:[[0,1,0,40],[1,3,0,100]]},1,verse);
+  expect(tied[0].segments).toHaveLength(0);
   const track=verseTiming({segments:[[0,2,0,75],[2,3,60,100],[0,2,100,140]]},1,verse);
   expect(positionAt(track,59)).toEqual({verse:1,word:1,through:2});
   expect(positionAt(track,60)).toEqual({verse:1,word:3});
   expect(positionAt(track,100)).toEqual({verse:1,word:1,through:2});
+});
+
+test("the reader rejects misplaced words, incorrect verse numbers and mismatched end markers",()=>{
+  const chapter={number:1,versesCount:1};
+  const words=[{position:1,char_type_name:"word",text_uthmani:"بِسْمِ"},{position:2,char_type_name:"end",text_uthmani:"١"}];
+  const row={verse_key:"1:1",verse_number:1,text_uthmani:words[0].text_uthmani,words};
+  expect(formatVerses(chapter,[row],[])).toHaveLength(1);
+  for(const changes of [{verse_number:2},{words:[words[1],words[0]]},{words:[words[0],{...words[1],text_uthmani:"٢"}]}]) {
+    expect(()=>formatVerses(chapter,[{...row,...changes}],[])).toThrow();
+  }
 });

@@ -8,12 +8,14 @@ const quranApi = axios.create({ timeout: 22000, baseURL: "https://api.quran.com/
 export async function currentEditions(rows, requested, chapter, page, ayah, signal) {
   const ids = requested.map(Number);
   const updates = new Map();
+  let wordRows;
   for (let start=0; start<ids.length; start+=10) {
     if (signal?.aborted) return rows;
     const batch=ids.slice(start,start+10);
     const complete = rows.every(v=>batch.every(id=>v.translations?.some(t=>t.resource_id===id)));
     const data = await quran.readerTranslations(chapter,batch,page,ayah,signal,complete?6000:20000).catch(()=>null);
     if (data?.source !== "quran-foundation") continue;
+    wordRows ??= data.words;
     for (const row of rows) {
       const byId = updates.get(row.verse_key) || new Map();
       for (const item of data.verses?.[row.verse_key] || []) {
@@ -24,8 +26,24 @@ export async function currentEditions(rows, requested, chapter, page, ayah, sign
       updates.set(row.verse_key,byId);
     }
   }
-  return rows.map(row=>({...row,translations:ids.map(id=>updates.get(row.verse_key)?.get(id)
-    || row.translations?.find(t=>t.resource_id===id)).filter(Boolean)}));
+  return rows.map(row=>{
+    const records=wordRows?.[row.verse_key];
+    let words=row.words;
+    // The chapter and word IDs must agree before adopting a newer edition.
+    // Never replace the selected non-English word language with English.
+    if (Array.isArray(records) && words?.length===records.length &&
+        words.every((w,i)=>w.position===i+1 && w.id===records[i]?.[0] &&
+          typeof records[i][1]==="string" && records[i][1].trim())) {
+      words=words.map((w,i)=>{
+        const [,arabic,meaning]=records[i];
+        const translation=w.translation?.language_name==="english" && typeof meaning==="string" && meaning.trim()
+          ? {...w.translation,text:meaning} : w.translation;
+        return {...w,text_uthmani:arabic,translation};
+      });
+    }
+    return {...row,words,translations:ids.map(id=>updates.get(row.verse_key)?.get(id)
+      || row.translations?.find(t=>t.resource_id===id && t.text?.trim())).filter(Boolean)};
+  });
 }
 
 export const qurancom = {
@@ -43,6 +61,7 @@ export const qurancom = {
   // Get chapter info
   chapter: (id) => quranApi.get(`/chapters/${id}?language=en`).then((r) => {
     const c = r.data.chapter;
+    if (c?.id!==Number(id)) throw Error("Incorrect surah");
     return {
       number: c.id,
       name: c.name_arabic,
@@ -103,6 +122,7 @@ export const qurancom = {
   verse: (key, translations, signal) => quranApi.get("/verses/by_key/"+key,{
     signal, params:{fields:"text_uthmani,text_indopak",translations:translations.join(",")}
   }).then(async r=>{
+    if (r.data.verse?.verse_key!==key) throw Error("Incorrect verse");
     const [s,n]=key.split(":");
     return (await currentEditions([r.data.verse],translations,s,1,n,signal))[0];
   }),
@@ -111,12 +131,12 @@ export const qurancom = {
   }).then(r=>r.data.search),
   chapterAudio: (chapter, reciter, signal) => quranApi.get(
     "/chapter_recitations/" + reciter + "/" + chapter, { params: { segments: true }, signal }
-  ).then(r => r.data.audio_file),
+  ).then(r => r.data.audio_file?.chapter_id===Number(chapter) ? r.data.audio_file : null),
 
   // Verse reciter IDs and chapter reciter IDs are separate Quran Foundation catalogs.
   verseAudio: (key, reciter, signal) => quranApi.get("/verses/by_key/" + key, {
     params: { audio: reciter }, signal
-  }).then(r => r.data.verse.audio),
+  }).then(r => r.data.verse?.verse_key===key ? r.data.verse.audio : null),
 
   verses: async (chapter, translations, language, signal) => {
     const fetchPage = page => quranApi.get("/verses/by_chapter/" + chapter, {

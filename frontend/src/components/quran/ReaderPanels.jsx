@@ -112,14 +112,15 @@ export default function ReaderPanels(props) {
   if (kind==="inspect") return <WordDialog key={n} {...props}/>;
   const settings = ["Arabic","Translation","Words","Audio"].includes(kind);
   const study=["tafsir","reflections","lessons","related","study","answers","hadith"].includes(kind);
+  const sheet = study || kind==="info";
   const Body = kind==="share" ? ShareVerse : kind==="places" ? Places : kind==="compare" ? Compare : study ? StudyDialog : kind==="note" ? VerseNote : settings ? SettingsSidebar : ["info","footnote"].includes(kind) ? TafsirModal :
     kind==="navigate" ? Navigation : kind==="repeat" ? RepeatPanel : kind==="advanced" ? AdvancedCopy : VerseTools;
-  const layout = kind==="places" ? "qr-centered qr-places-panel" : study ? "qr-centered qr-study-panel qr-study-sheet" : kind==="compare" ? "qr-centered qr-study-panel" :
-    ["info","footnote"].includes(kind) ? "qr-centered qr-info-panel" :
+  const layout = kind==="places" ? "qr-centered qr-places-panel" : sheet ? "qr-centered qr-study-sheet "+(study?"qr-study-panel":"qr-info-panel") : kind==="compare" ? "qr-centered qr-study-panel" :
+    kind==="footnote" ? "qr-centered qr-info-panel" :
     kind==="navigate" ? "qr-nav-panel" : settings ? "qr-settings-panel" : "";
   return <Root open={!leaving} onOpenChange={value=>{if (!value) dismiss();}}><Portal>
-    <Overlay style={kind==="navigate"?{top:panel.top}:undefined} className={"qr-overlay"+(settings?" qr-settings-shade":study?" qr-study-dim":"")}/>
-    <Content onOpenAutoFocus={study?event=>{
+    <Overlay style={kind==="navigate"?{top:panel.top}:undefined} className={"qr-overlay"+(settings?" qr-settings-shade":sheet?" qr-study-dim":"")}/>
+    <Content onOpenAutoFocus={sheet?event=>{
       event.preventDefault();
       event.target.focus({preventScroll:true});
     }:undefined} style={kind==="navigate"?{"--nav-top":panel.top+"px"}:undefined} onCloseAutoFocus={()=>{if(leaving)close();}} className={"qr qr-panel "+layout} aria-describedby={undefined}>

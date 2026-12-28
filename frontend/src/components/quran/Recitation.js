@@ -119,12 +119,14 @@ export class Recitation {
       // reciter's verse file. Always change the audio and timings together.
       const chapter=this.fallback ? null : this.chapterTrack;
       let track=chapter;
-      if (!chapter || (!skipAlternate && prefs.playTip && !chapter.times[n-1].segments.length)) {
+      if (!chapter || (!skipAlternate && prefs.playTip && chapter.times[n-1].partial)) {
         const file = await qurancom.verseAudio(verses[n-1].verse_key,prefs.reciter,signal).catch(()=>null);
         if (token !== this.generation) return;
         if (file?.url) {
           const times=verseTiming(file,n,verses[n-1]);
-          if (!chapter || times[0].segments.length) track={url:audioUrl(file.url),times};
+          // For two incomplete files retain the chapter clock, unless only
+          // the verse file has usable cues. Never splice two clocks.
+          if (!chapter || !times[0].partial || (!chapter.times[n-1].segments.length && times[0].segments.length)) track={url:audioUrl(file.url),times};
         }
         if (!track) throw Error();
       }
@@ -200,7 +202,7 @@ export class Recitation {
       const { speakTranslation, speakTafsir } = this.options().prefs;
       // Continuous playback used to bypass load() and its paired verse
       // fallback. Re-enter it only at a boundary that needs another file.
-      const needsFile=this.options().prefs.playTip && !this.times[verse-1]?.segments.length;
+      const needsFile=this.options().prefs.playTip && this.times[verse-1]?.partial;
       if (next?.next !== this.n + 1 || verse!==next.next || needsFile ||
           this.plan.delay || speakTranslation || speakTafsir) {
         this.advance();

@@ -68,7 +68,7 @@ export default function TafsirModal({ panel, prefs, verses, editions, chapter, s
       .catch(()=>{if(mounted)set({resource,value:{}});});
     return ()=>{mounted=false;};
   },[resource,id,panel.source,chapter.number,tafsir,info,prefs.tafsir,v.verse_key,language,author]);
-  return <div className={tafsir?"qr-commentary":"qr-scroll"}>
+  return <div className={tafsir?"qr-commentary":info?"qr-scroll qr-study-scroll":"qr-scroll"}>
     {info && <>
       <div className="qr-heading-title">
         <div><h3>{chapter.number}. {chapter.englishName}</h3><p>{chapter.englishNameTranslation}</p></div>

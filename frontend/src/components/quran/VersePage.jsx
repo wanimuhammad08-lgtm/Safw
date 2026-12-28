@@ -52,6 +52,8 @@ function Row({ v, selected, saved, noted, active, font, prefs, editions, single,
       <Translation item={t} n={v.verse_number}/>
       {(!inStudy || v.translations.length>1) && <div className="qr-by">{credit(editions,t.resource_id)}</div>}
     </div>)}
+    {prefs.translations?.filter(id=>!v.translations.some(t=>t.resource_id===id)).map(id=>
+      <p key={id} className="qr-by">{credit(editions,id)} · Translation unavailable for {key}</p>)}
     {!inStudy && <ScrollActions label={"Study "+key}>
       <button data-action="tafsir"><BookOpen/>Tafsir</button>
       <button data-action="lessons"><GraduationCap/>Lessons</button>

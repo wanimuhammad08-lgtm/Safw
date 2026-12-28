@@ -66,6 +66,10 @@ test("study stays centered, changes verse and retains the chosen edition",async(
 });
 test("Surah Info can be dismissed without leaving the reader locked",async()=>{
   await render("info");
+  const sheet=document.querySelector('[role="dialog"].qr-study-sheet.qr-info-panel');
+  expect(sheet.querySelector("h2").textContent).toBe("Surah Info");
+  expect(sheet.querySelectorAll(".qr-study-scroll")).toHaveLength(1);
+  expect(document.querySelector(".qr-study-dim")).toBeTruthy();
   expect(qurancom.chapterSummary).toHaveBeenCalledWith(1,"en");
   await click("Close panel");
   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,30));});

@@ -70,7 +70,13 @@ export function attachMeanings(rows, pages, language) {
 export function formatVerses(chapter, verses, ids) {
   if (verses.length !== chapter.versesCount) throw Error("Incomplete chapter");
   return verses.map((v, i) => {
-    if (v.verse_key !== chapter.number + ":" + (i+1) || !v.text_uthmani || !v.words?.length) throw Error("Incomplete verse");
+    const words=v.words;
+    const marker=String(i+1).replace(/\d/g,digit=>"٠١٢٣٤٥٦٧٨٩"[digit]);
+    if (v.verse_number!==i+1 || v.verse_key!==chapter.number+":"+(i+1) || !v.text_uthmani?.trim() ||
+        !Array.isArray(words) || words.length<2 || words.some((word,index)=>
+          word?.position!==index+1 || (index===words.length-1
+            ? word.char_type_name!=="end" || word.text_uthmani!==marker
+            : word.char_type_name!=="word" || !word.text_uthmani?.trim()))) throw Error("Incomplete verse");
     return { ...v, words:pageWords(v), translations: ids.map(id => v.translations?.find(t => t.resource_id === id)).filter(Boolean) };
   });
 }
@@ -117,23 +123,26 @@ function timedWords(segments,verse,individual) {
   return result.sort((a,b)=>a[1]-b[1]);
 }
 
-// A reciter may repeat a passage or deliver several words in one cue.
-// Skipping a position before its first occurrence can instead mean that
-// the source alignment is shifted. Never stretch a neighbour to fill it.
+// A gap is not a license to renumber the remaining words. Preserve the
+// provider's explicit positions, including repetitions. Prefer a complete
+// paired file when available, but never extrapolate into an untimed gap.
 function verifiedCues(cues,verse) {
   const count=verse?.words?.filter(w=>w.char_type_name!=="end").length;
-  let reached=0;
+  const covered=new Set();
+  const segments=[];
+  let ordered=true;
   for (let i=0;i<cues.length;i++) {
-    const [first,start,,last]=cues[i];
-    if(count && first>reached+1) return [];
-    reached=Math.max(reached,last);
-    if(i && cues[i-1][2]>start) {
-      // The new cue owns its start. Reject ambiguous simultaneous starts.
-      if(cues[i-1][1]===start) return [];
-      cues[i-1][2]=start;
-    }
+    const [first,start,end,last]=cues[i];
+    // No tie-breaker exists for two labels starting at the same instant.
+    if(cues[i-1]?.[1]===start || cues[i+1]?.[1]===start) continue;
+    if(first>covered.size+1) ordered=false;
+    if(count) for(let pos=first;pos<=last;pos++) covered.add(pos);
+    segments.push([first,start,Math.min(end,cues[i+1]?.[1] ?? end),last]);
   }
-  return count && reached!==count ? [] : cues;
+  // An isolated label in a multi-word verse can be for the wrong
+  // word (e.g. AbdulBaset Mujawwad 1:4). A complete phrase is valid.
+  if(count>1 && covered.size===1) return {segments:[],partial:true};
+  return {segments,partial:!segments.length || (!!count && (!ordered || covered.size!==count))};
 }
 
 // Duration comes from the actual media element, never the API file size.
@@ -169,14 +178,13 @@ export function timeline(file, verses) {
       if(from<start-1000 || from>=stop || to<=start) continue;
       segments.push([first,Math.max(from,start),Math.min(to,stop),last]);
     }
-    track.push({n:i+1,start,stop:t.timestamp_to,segments:verifiedCues(segments,verses[i])});
+    track.push({n:i+1,start,stop:t.timestamp_to,...verifiedCues(segments,verses[i])});
   }
   return track;
 }
 
 export function verseTiming(audio, n, verse) {
-  const segments=verifiedCues(timedWords(audio.segments,verse,true),verse);
-  return [{n,start:0,segments}];
+  return [{n,start:0,...verifiedCues(timedWords(audio.segments,verse,true),verse)}];
 }
 
 function latest(list, ms, start) {
