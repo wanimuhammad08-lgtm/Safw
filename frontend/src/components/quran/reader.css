@@ -293,17 +293,8 @@ html[data-reader-header=compact] .qr-bar {box-shadow:0 5px 8px -8px #17392f40}
 
 .qr-grid button[aria-current=true] {background:#073e37;color:white}
 
-.qr-phone-tabs,.qr-reading-choice {display:none}
+.qr-reading-choice {display:none}
 @media(max-width:700px) {
-  html[data-reader-header=start] .qr-bar .qr-meter,
-  html[data-reader-header=start] .qr-bar .qr-place,html[data-reader-header=start] .qr-bar .qr-toolbar .qr-choice {display:none}
-  html[data-reader-header=start] .qr-bar .qr-location {grid-area:1 / 1}
-  html[data-reader-header=start] .qr-bar .qr-toolbar {grid-area:1 / 2}
-  html[data-reader-header=start] .qr-bar .qr-extra {display:flex}
-  html[data-reader-header=start] .qr-bar {padding-bottom:0}
-  html[data-reader-header=start] .qr-bar .qr-phone-tabs {display:flex;grid-area:2 / 1 / 3 / -1}
-  .qr-bar .qr-phone-tabs button {flex:1;border-radius:0;border-bottom:2px solid transparent;min-height:40px;font-size:14px;font-weight:550}
-  .qr .qr-phone-tabs button[aria-pressed=true] {color:var(--brand);border-color:currentColor;background:transparent}
   .qr-heading .qr-reading-choice {display:flex;gap:0;padding:3px;margin-left:auto;background:var(--paper)}
   .qr-heading .qr-reading-choice button {min-height:33px;padding-inline:9px;font-size:13px}
   .qr-mushaf,.qr-mushaf .qr-words.flow,.qr-mushaf .qr-word,.qr-mushaf .qr-end {line-height:1.72}
@@ -315,7 +306,6 @@ html[data-reader-header=compact] .qr-bar {box-shadow:0 5px 8px -8px #17392f40}
 @media(max-width:355px) {
   .qr-heading .qr-flex {flex-wrap:wrap}
   .qr-heading .qr-reading-choice button {padding-inline:5px}
-  .qr-bar .qr-phone-tabs button {font-size:13px}
 }
 @font-face {
   font-family:SafwIndoPak;
@@ -660,27 +650,21 @@ html[data-reader-header=compact]:has(.sf-site-header:has(:focus-visible) + main 
   html[data-reader-header] .sf-site-header:has(+ main .qr-reader) {transition:transform .16s ease-out}
   .qr-reader :is(.qr-bar,.qr-rail,.qr-tajweed-key) {transition:top .16s ease-out}
   .qr-reader .qr-rail {transition:top .16s ease-out,height .16s ease-out}
-  .qr-reader .qr-phone-tabs button {transition:color .4s,border-color .4s}
   .qr-reader .qr-meter {transition:width .25s ease-out}
   .qr-bar .qr-chapter svg {transition:transform .2s ease}
 }
 @media(max-width:700px){
-  /* While reading, the brand and folio occupy exactly the same slot.
-     Only the brand slides. The chapter row never moves on reversal. */
-  html[data-reader-header=full] {--reader-offset:0px}
+  /* Keep the same buttons mounted in all header states. A focused page
+     control must not disappear when the browser scrolls it into view. */
   .qr-reader .qr-bar {
     grid-template-rows:repeat(2,var(--site-header-height));height:calc(2 * var(--site-header-height) + 1px);
     padding:0;align-content:start;transition:none;
   }
   .qr-reader .qr-place button {min-height:var(--site-header-height)}
-  html[data-reader-header=compact]:has(.sf-site-header:has(:focus-visible) + main .qr-reader) {--reader-offset:0px}
-  html[data-reader-header=full] .qr-bar .qr-place {visibility:hidden}
+  .qr-reader .qr-place button:first-child {min-width:36px}
   .qr-reader .qr-tajweed-key {top:calc(95px + var(--reader-offset));transition:none}
   @media(prefers-reduced-motion:no-preference) {
-    html[data-reader-header=start] .qr-phone-tabs,
-    html[data-reader-header=compact] .qr-place,
-    html[data-reader-header]:not([data-reader-header=start]) .qr-bar .qr-modes {animation:qr-tabs-in .16s ease-out}
-    @keyframes qr-tabs-in {from{opacity:0;transform:translateY(-6px)}}
+    .qr-reader .qr-bar,.qr-reader .qr-tajweed-key {transition:top .16s ease-out}
   }
 }
 .qr-range-tools {display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 20px}
@@ -742,7 +726,7 @@ html[data-reader-header=compact]:has(.sf-site-header:has(:focus-visible) + main 
 .qr-bar .qr-modes {gap:0;padding:1px;background:var(--tint);border:1px solid var(--edge)}
 .qr-bar .qr-modes button {position:relative;min-height:29px;font-weight:600;color:var(--soft);gap:5px}
 .qr-bar .qr-modes button[aria-pressed=true] {background:var(--paper);color:var(--brand)}
-.qr-bar .qr-modes button[aria-pressed=true] svg,.qr-bar .qr-phone-tabs [aria-pressed=true] svg {color:var(--brand)}
+.qr-bar .qr-modes button[aria-pressed=true] svg {color:var(--brand)}
 .qr-bar .qr-modes:has(button:nth-child(3)) button:not(:first-child) {border-radius:0 18px 18px 0;background:var(--paper)}
 .qr-bar .qr-modes:has(button:nth-child(3)) button:nth-child(2) {border-radius:18px 0 0 18px}
 .qr-bar .qr-modes button:nth-child(3)::before {content:"";position:absolute;left:0;height:50%;border-left:1px solid #cbd9d6}

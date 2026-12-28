@@ -409,10 +409,6 @@ function Reader({unit,id}) {
         </div>
         <button aria-label="Reading settings" title="Reading settings" onClick={()=>open("Arabic",current)}><Settings className="qr-settings-icon" fill="currentColor"/></button>
       </div>
-      <div className="qr-phone-tabs" role="group" aria-label="Reading mode">
-        <button aria-pressed={prefs.mode==="verse"} onClick={()=>save({...prefs,mode:"verse"})}><ModeIcon mode="verse"/>Verse by Verse</button>
-        <button aria-pressed={prefs.mode!=="verse"} onClick={()=>save({...prefs,mode:prefs.mode==="verse"?"arabic":prefs.mode})}><ModeIcon mode="reading"/>Reading</button>
-      </div>
       <div ref={bar} className="qr-meter"/>
     </div>
     {navigatorRail}
