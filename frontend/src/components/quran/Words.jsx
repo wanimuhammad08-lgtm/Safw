@@ -43,7 +43,7 @@ export const Words = memo(function Words({ verse, selected, prefs, font, inline 
     : prefs.font === "amiri" && prefs.script === "uthmani" ? "'Amiri Quran',serif"
     : prefs.font === "naskh" && prefs.script === "uthmani" ? undefined : "QpcHafs, 'Noto Naskh Arabic', serif";
   const words = limit ? verse.words.slice(0,limit) : verse.words;
-  return <span dir="rtl" lang="ar" className={"qr-words " + (inline ? "flow" : "") + (below ? " stacked" : "")}
+  return <span dir="rtl" lang="ar" data-highlight={prefs.highlight || "gold"} data-script={prefs.script} className={"qr-words " + (inline ? "flow" : "") + (below ? " stacked" : "")}
     style={{ "--word-size":(prefs.wordSize || 14)+"px", "--qr-size":prefs.size+"px", fontFamily: font || family }}>
     {words.map(w => {
       const end = w.char_type_name === "end";

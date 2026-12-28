@@ -29,7 +29,10 @@ function numberWords(input) {
 
 export function spokenQuery(text) {
   const clean=digits(text).slice(0,200).replace(/[.?!،؟]+$/, "").trim();
-  const command=clean.replace(/[,،]\s*/g," ").replace(/\s+/g," ");
+  if(!/[\p{L}\p{N}]/u.test(clean)) return "";
+  const command=clean.replace(/[,،:;]\s*/g," ").replace(/\s+/g," ").trim()
+    .replace(/^(?:please )?(?:open|go to|find|show me|read)\s+(?=(?:chapter|surah?)\s)/i,"")
+    .replace(/\s+please$/i,"").replace(/\bverse number\b/i,"verse").replace(/\bchapter number\b/i,"chapter");
   const ayah=command.match(/^(?:(?:surah?|chapter|سورة)\s+)?(.+?)\s+(?:verse|ayah?|آية|الآية|ايه|آيه|اية)\s+(.+)$/i);
   if(ayah) {
     const s=numberWords(ayah[1]),n=numberWords(ayah[2]);
@@ -55,6 +58,7 @@ const errors = {
 export default function VoiceSearch({onText, value}) {
   const token=useAuth()?.session?.access_token;
   const [backup,setBackup]=useState(false);
+  const [review,setReview]=useState("");
   const [open,show] = useState(false);
   const [listening,listen] = useState(false);
   const [lang,language] = useState("ar-SA");
@@ -73,6 +77,7 @@ export default function VoiceSearch({onText, value}) {
 
   function close() {
     setBackup(false);
+    setReview("");
     session.current?.cancel();
     listen(false);
     show(false);
@@ -103,6 +108,7 @@ export default function VoiceSearch({onText, value}) {
         const text=result?.[0]?.transcript?.trim();
         if (!text) return;
         if (!result.isFinal) {message(text);return;}
+        if(!spokenQuery(text)) {finish(errors["no-speech"],true);return;}
         finish("",true);
         listen(false);
         show(false);
@@ -123,7 +129,19 @@ export default function VoiceSearch({onText, value}) {
       {open?<X size={18}/>:<Mic size={18}/>}
     </button>
     {open && <div className="absolute top-full inset-x-0 z-30 mt-1 rounded-xl border border-border bg-card p-3 shadow-md text-sm">
-      <>
+      {review?<div>
+        <label className="block font-semibold">Check what we heard
+          <textarea aria-label="Voice transcript" maxLength={200} rows={2} dir="auto"
+            className="my-2 w-full rounded-lg bg-transparent border border-border p-2 font-normal"
+            value={review} onChange={e=>setReview(e.target.value || " ")}/>
+        </label>
+        <p className="text-xs text-muted-foreground">Edit the words or enter a verse reference like 2:5.</p>
+        <div className="flex gap-3 mt-3">
+          <button className="rounded-full bg-primary text-primary-foreground px-3 py-2" type="button"
+            disabled={!spokenQuery(review)} onClick={()=>{onText(spokenQuery(review));close();}}>Use text</button>
+          <button className="py-2 underline" type="button" onClick={()=>setReview("")}>Try again</button>
+        </div>
+      </div>:<>
         <div className="flex items-center justify-between gap-2 mb-2">
           <select className="bg-transparent min-w-0 p-1" aria-label="Voice language" value={lang} disabled={listening} onChange={e=>language(e.target.value)}>
             <option value="ar-SA">العربية</option><option value="en-US">English</option>
@@ -139,9 +157,14 @@ export default function VoiceSearch({onText, value}) {
             {backup?"Back to browser search":"Use a recording instead"}
           </button>
           {backup && <Suspense fallback={<p>Loading…</p>}><VoiceClip key={value} token={token} lang={lang}
-            done={text=>{close();onText(spokenQuery(text));}}/></Suspense>}
+            done={text=>{
+              const query=spokenQuery(text);
+              if(!query) return false;
+              if(!/^\d{1,3}:\d{1,3}$/.test(query)) {setReview(text);return true;}
+              close();onText(query);return true;
+            }}/></Suspense>}
         </>}
-      </>
+      </>}
     </div>}
   </>;
 }

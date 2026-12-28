@@ -3,7 +3,9 @@ import { pageWords } from "./pageMap";
 
 export const extendedLanguages = { sd:"سنڌي", zh:"简体中文", fr:"Français", sq:"Shqip", dv:"ދިވެހި", inh:"ʁəlʁɑj mot", ml:"മലയാളം" };
 export const languages = { en: "English", ur: "اردو", bn: "বাংলা", id: "Indonesia", hi: "हिन्दी", fa: "فارسی", tr: "Türkçe", ta: "தமிழ்", ...extendedLanguages };
+export const highlights={gold:"Gold",teal:"Teal",blue:"Blue",plum:"Plum"};
 export const defaults = {
+  highlight:"gold",
   script: "uthmani", font: "v2", size: 32, translationSize: 18, wordSize: 14,
   translations: [20], layout: "lines", language: "en", mode: "verse",
   hoverMeaning: true, hoverLatin: false, meaning: false, latin: false,
@@ -15,7 +17,7 @@ export const prefKey = "safw:reader:1";
 function sizes(prefs) {
   const clamp = (value,min,max,base) => Number.isFinite(Number(value)) ?
     Math.min(max,Math.max(min,Math.round(Number(value)))) : base;
-  return {...prefs,size:clamp(prefs.size,20,60,defaults.size),
+  return {...prefs,highlight:Object.hasOwn(highlights,prefs.highlight)?prefs.highlight:defaults.highlight,size:clamp(prefs.size,20,60,defaults.size),
     wordSize:clamp(prefs.wordSize,10,26,defaults.wordSize),
     translationSize:clamp(prefs.translationSize,13,32,defaults.translationSize)};
 }

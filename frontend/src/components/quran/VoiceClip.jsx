@@ -6,7 +6,21 @@ export default function VoiceClip({token,lang,done}) {
   const [phase,setPhase]=useState("ready");
   const [error,warn]=useState("");
   const [audio,preview]=useState(null);
+  const [devices,setDevices]=useState([]);
+  const [source,setSource]=useState("");
   const task=useRef(null);
+  useEffect(()=>{
+    let live=true;
+    async function inputs() {
+      try {
+        const all=await navigator.mediaDevices?.enumerateDevices?.();
+        if(live && all) setDevices(all.filter(item=>item.kind==="audioinput" && item.deviceId && item.deviceId!=="communications"));
+      } catch { /* The browser can still select its default input. */ }
+    }
+    inputs();
+    navigator.mediaDevices?.addEventListener?.("devicechange",inputs);
+    return ()=>{live=false;navigator.mediaDevices?.removeEventListener?.("devicechange",inputs);};
+  },[phase]);
   const input=useRef(null);
 
   useEffect(()=>()=>{task.current?.cancel();task.current=null;},[]);
@@ -54,7 +68,7 @@ export default function VoiceClip({token,lang,done}) {
     setPhase("requesting");
     timer=setTimeout(()=>cancelRecording("Microphone permission timed out. Check your browser or choose a clip."),15000);
     try {
-      stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,...(source?{deviceId:{exact:source}}:{})}});
       clearTimeout(timer);
       if(task.current!==operation) {release();return;}
       recorder=new MediaRecorder(stream);
@@ -100,7 +114,7 @@ export default function VoiceClip({token,lang,done}) {
       }
       const result=await response.json();
       if(!result.text?.trim()) throw Error();
-      if(task.current===operation) done(result.text);
+      if(task.current===operation && done(result.text)===false) warn("No clear speech detected. Record again.");
     } catch {
       if(task.current===operation) warn("Could not connect. Try again or type your search.");
     } finally {
@@ -123,6 +137,13 @@ export default function VoiceClip({token,lang,done}) {
   const action="rounded-full bg-primary text-primary-foreground px-3 py-2";
   return <div className="mt-2 border-t border-border pt-2 text-sm">
     <p className="text-xs leading-relaxed">Up to 12 seconds. Only “Transcribe” sends the clip to Safw and Groq for speech recognition. Safw doesn’t save audio.</p>
+    {phase==="ready" && !audio && devices.some(d=>d.deviceId!=="default") &&
+      <select aria-label="Microphone" className="w-full my-2 bg-transparent border border-border p-2 rounded-lg" value={source}
+        onChange={e=>setSource(e.target.value)}>
+        <option value="">Default microphone</option>
+        {devices.filter(d=>d.deviceId!=="default").map((d,i)=><option value={d.deviceId} key={d.deviceId}>{d.label || "Microphone "+(i+1)}</option>)}
+      </select>}
+    {phase==="recording" && <p className="mt-2 text-xs font-semibold" role="status">Listening… Say “chapter two, verse five” or a search phrase, then stop.</p>}
     {audio && <audio aria-label="Preview recording" className="w-full my-2 h-10" controls src={audio.url}/>}
     <div className="flex flex-wrap items-center gap-3 mt-2">
       {phase==="ready" && (audio?<><button type="button" className={action} onClick={send}>Transcribe</button>

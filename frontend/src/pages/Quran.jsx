@@ -175,7 +175,7 @@ export default function Quran() {
       </div>
 
       {/* Sort By Toggle */}
-      {tab !== "juz" && !direct && (
+      {tab !== "juz" && !direct && filteredSurahs.length>0 && (
         <div className="sf-sort mb-4 flex justify-end">
           <h2>{tab === "favorites" ? "Favorites" : "Surahs"} <small>{filteredSurahs.length}</small></h2>
           <button 
@@ -241,7 +241,8 @@ export default function Quran() {
         <div className="sf-surahs">
           {filteredSurahs.length === 0 ? (
             <div className="col-span-full py-12 text-center text-sm text-muted-foreground border border-dashed rounded-2xl border-border bg-card">
-              {tab === "favorites" ? "No favorites yet. Tap the bookmark icon on any Surah to add it." : "No Surahs found."}
+              {q.trim() ? "No matching Surah name. Use “Search the Quran” above for verse text, or enter a reference like 2:5." :
+                tab === "favorites" ? "No favorites yet. Tap the bookmark icon on any Surah to add it." : "No Surahs found."}
             </div>
           ) : (
             filteredSurahs.map((s) => (

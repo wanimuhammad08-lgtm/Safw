@@ -46,6 +46,7 @@ function useCatalog(fetch) {
 
 function Reader({unit,id}) {
   const owner=useAuth().user?.id;
+  const previewOnly=new URLSearchParams(window.location.search).get("preview")==="1";
   const location = useLocation(), navigate = useNavigate();
   const requested = Number(new URLSearchParams(location.search).get("verse"));
   const [prefs, setPrefs] = useState(preferences);
@@ -73,7 +74,7 @@ function Reader({unit,id}) {
   const saved = useMemo(()=>new Set(data.ayahs.map(a=>String(a.id))),[data.ayahs]);
   const noteStore = useVerseNotes();
   const {notes} = noteStore;
-  useReadingActivity(owner,cursor,!!cursor && !panel && !busy && !error);
+  useReadingActivity(owner,cursor,!previewOnly && !!cursor && !panel && !busy && !error);
   const [pinned,setPinned] = useState(()=>{
     try {
       const keys=JSON.parse(sessionStorage.getItem(readerKey("pinned",owner)) || "[]");
@@ -266,6 +267,7 @@ function Reader({unit,id}) {
       const [number,n]=row.verse_key.split(":").map(Number);
       const chapter=parts.find(p=>p.chapter.number===number).chapter;
       point({surah:number,n});
+      if(previewOnly) return;
       try { localStorage.setItem(readerKey("last",owner),JSON.stringify({
         number,englishName:chapter.englishName,name:chapter.name,ayah:n,timestamp:Date.now()
       })); } catch { /* Device storage may be disabled. */ }
@@ -282,7 +284,7 @@ function Reader({unit,id}) {
       window.removeEventListener("scroll",scroll);
       window.removeEventListener("resize",scroll);
     };
-  },[visible,parts,scoped,prefs.mode,error,target,single,owner]);
+  },[visible,parts,scoped,prefs.mode,error,target,single,owner,previewOnly]);
 
   function save(next) {
     if (prefs.mode!==next.mode || prefs.script!==next.script || prefs.size!==next.size || prefs.translationSize!==next.translationSize || prefs.wordSize!==next.wordSize || prefs.layout!==next.layout ||

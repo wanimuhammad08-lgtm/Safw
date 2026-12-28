@@ -1,4 +1,4 @@
-import { addTime, dayKey, latestReading, mergeLogs, readLog, readerKey, validateLog, versionLog } from "./readingLog";
+import { addTime, dayKey, excludeDeviceTime, latestReading, mergeLogs, readLog, readerKey, validateLog, versionLog } from "./readingLog";
 import { activityApi, importActivity, needsConsent, reconcile, updateActivity } from "./readingSync";
 
 vi.mock("../../lib/supabase",()=>({supabase:null}));
@@ -90,4 +90,16 @@ it("scopes writes to the authenticated owner and compares the previous revision"
   expect(table.insert).toHaveBeenCalledWith(expect.objectContaining({user_id:"A"}));
   expect(await api.write("prior",start())).toBe(false);
   expect(table.eq.mock.calls).toEqual([["user_id","A"],["revision","prior"]]);
+});
+
+it("excludes only the chosen browser and day without losing other devices, streaks or later reading",()=>{
+  const mixed=mergeLogs(log(a,194.57,1),log(b,320,2,second));
+  const original=addTime(mixed,new Date(2026,0,2,12),301,first,a);
+  const corrected=excludeDeviceTime(original,"2026-01-01",a,194.57);
+  expect(corrected.days[0]).toEqual(original.days[0]);
+  expect(corrected.days[1]).toMatchObject({seconds:320,place:second,goal:5});
+  expect(mergeLogs(corrected,original)).toEqual(corrected);
+  const later=addTime(original,new Date(2026,0,1,15),10,second,a);
+  expect(mergeLogs(later,corrected).days[1].seconds).toBeCloseTo(330);
+  expect(excludeDeviceTime(original,"2026-01-01",a,500)).toBe(original);
 });

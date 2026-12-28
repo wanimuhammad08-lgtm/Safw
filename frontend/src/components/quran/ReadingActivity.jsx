@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarDays, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
-import { dayKey, readLog, streak } from "./readingLog";
+import { dayKey, readLog, readerKey, streak } from "./readingLog";
 import { activityEvent, importActivity, needsConsent, syncNow, syncState, updateActivity } from "./readingSync";
 
 // A short foreground reading session counts only after an explicit opt-in.
@@ -86,6 +86,8 @@ export default function ReadingActivity({owner}) {
       else updateActivity(owner,action);
     } catch {toast.error("Could not save reading activity on this device.");}
   }
+  let device;
+  try { if(cloud) device=localStorage.getItem(readerKey("device",owner)); } catch { /* Storage disabled. */ }
   const count=streak(log.days,now);
   const fraction=log.goal?Math.min(1,(today?.seconds || 0)/(log.goal*60)):0;
   return <div className="mt-2 text-sm">
@@ -138,10 +140,25 @@ export default function ReadingActivity({owner}) {
       <h3 className="font-semibold">Reading history</h3>
       {!log.days.length && <p className="mt-1 text-xs">Your last verse each day will appear here.</p>}
       <div className="max-h-56 overflow-auto">
-        {log.days.map(({key,place,seconds})=><Link className="flex justify-between items-center gap-2 border-b border-primary/10 py-3" key={key}
-          to={"/quran/"+place.surah+"#ayah="+place.n}>
-          <span>{key} · {place.surah}:{place.n}</span><span>{seconds<60?"<1":Math.floor(seconds/60)} min</span>
-        </Link>)}
+        {log.days.map(({key,place,seconds,parts,excluded})=>{
+          const amount=parts?.[device] || 0;
+          const here=amount-(excluded?.[device] || 0);
+          const duration=s=>Math.floor(s/60)+"m "+Math.floor(s%60)+"s";
+          return <div key={key} className="border-b border-primary/10 py-2">
+            <Link className="flex justify-between items-center gap-2 py-1" to={"/quran/"+place.surah+"#ayah="+place.n}>
+              <span>{key} · {place.surah}:{place.n}</span><span>{seconds>0 && seconds<60?"<1":Math.floor(seconds/60)} min</span>
+            </Link>
+            {cloud && here>=1 && <details className="text-xs py-1">
+              <summary className="cursor-pointer">This browser · {duration(here)}</summary>
+              <p className="my-2">Other devices · {duration(Math.max(0,seconds-here))}</p>
+              <button type="button" className="underline py-1" disabled={status!=="saved"} onClick={()=>{
+                if(window.confirm("Exclude "+duration(here)+" read in this browser on "+key+"? Your other devices’ time stays the same. Your streak follows the corrected total.")) {
+                  save({exclude:key,amount});
+                }
+              }}>Exclude this browser’s time</button>
+            </details>}
+          </div>;
+        })}
       </div>
       {!!log.days.length && <button className="mt-3 underline" onClick={()=>{
         if (window.confirm(cloud?"Clear your Safw reading history and streak on all devices?":"Clear your reading history and streak on this device?")) save({clear:true});

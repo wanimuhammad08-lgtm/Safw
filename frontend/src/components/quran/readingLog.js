@@ -21,7 +21,7 @@ export function addTime(log, date, seconds, place, device="local") {
   const previous=log.days.find(d=>d.key===key);
   const parts={...previous?.parts};
   parts[device]=(previous?.parts ? parts[device] || 0 : previous?.seconds || 0)+seconds;
-  const today={key,seconds:totalTime(parts),place,goal:log.goal,goalAt:log.goalAt || 0,parts,at:date.getTime()};
+  const today={key,seconds:totalTime(parts,previous?.excluded),...(previous?.excluded?{excluded:previous.excluded}:{}),place,goal:log.goal,goalAt:log.goalAt || 0,parts,at:date.getTime()};
   return {...log, days:[today,...log.days.filter(d=>d.key!==key)].slice(0,366)};
 }
 
@@ -33,8 +33,17 @@ export function streak(days,now) {
   return count;
 }
 
-function totalTime(parts) {
-  return Object.values(parts).reduce((sum,n)=>sum+n,0);
+function totalTime(parts,excluded={}) {
+  return Object.entries(parts).reduce((sum,[device,n])=>sum+Math.max(0,n-(excluded[device] || 0)),0);
+}
+
+// Subtract only the confirmed cumulative count. An offline copy can never
+// add that time back, while later reading on the same browser still counts.
+export function excludeDeviceTime(log,key,device,amount) {
+  const day=log.days.find(d=>d.key===key);
+  if(!day || !Number.isFinite(amount) || amount<=0 || amount>day.parts?.[device]) return log;
+  const excluded={...day.excluded,[device]:Math.max(amount,day.excluded?.[device] || 0)};
+  return {...log,days:log.days.map(d=>d===day?{...day,excluded,seconds:totalTime(day.parts,excluded)}:d)};
 }
 
 export function versionLog(log,device) {
@@ -50,6 +59,7 @@ export function validateLog(log) {
   const validDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(d?.key) && validGoal(d.goal) && validTime(d.at) && validTime(d.goalAt ?? 0) &&
     Number.isInteger(d.place?.surah) && d.place.surah>=1 && d.place.surah<=114 &&
     Number.isInteger(d.place?.n) && d.place.n>=1 && d.place.n<=286 &&
+    (!d.excluded || Object.entries(d.excluded).every(([id,n])=>Number.isFinite(n) && n>=0 && n<=d.parts?.[id])) &&
     d.parts && Object.entries(d.parts).every(([id,n])=>/^[0-9a-f-]{36}$/.test(id) && Number.isFinite(n) && n>=0);
   if(log?.v!==1 || !validGoal(log.goal) || !validTime(log.goalAt) || !validTime(log.clearedAt) ||
      !Array.isArray(log.days) || log.days.length>366 || !log.days.every(validDay)) throw Error("Invalid activity");
@@ -68,13 +78,17 @@ export function mergeLogs(a,b) {
       const old=dates.get(day.key);
       const parts={...old?.parts};
       for(const [id,n] of Object.entries(day.parts)) parts[id]=Math.max(parts[id] || 0,n);
+      const excluded={...old?.excluded};
+      for(const [id,n] of Object.entries(day.excluded || {})) excluded[id]=Math.max(excluded[id] || 0,n);
+      const offsets=Object.fromEntries(Object.entries(excluded).sort(([a],[b])=>a.localeCompare(b)));
       const last=old && (old.at>day.at || (old.at===day.at &&
         old.place.surah*1000+old.place.n>day.place.surah*1000+day.place.n))?old:day;
       const target=old && ((old.goalAt || 0)>(day.goalAt || 0) ||
         ((old.goalAt || 0)===(day.goalAt || 0) && old.goal>day.goal))?old:day;
       const counters=Object.fromEntries(Object.entries(parts).sort(([a],[b])=>a.localeCompare(b)));
       dates.set(day.key,{key:day.key,at:last.at,place:{surah:last.place.surah,n:last.place.n},
-        goal:target.goal,goalAt:target.goalAt || 0,parts:counters,seconds:totalTime(counters)});
+        goal:target.goal,goalAt:target.goalAt || 0,parts:counters,seconds:totalTime(counters,offsets),
+        ...(Object.keys(offsets).length?{excluded:offsets}:{})});
     }
   }
   return {v:1,goal:latest.goal,goalAt:latest.goalAt,clearedAt,

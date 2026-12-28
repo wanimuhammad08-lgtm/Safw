@@ -1,5 +1,5 @@
 import { supabase } from "../../lib/supabase";
-import { addTime, dayKey, mergeLogs, readerKey, readLog, validateLog, versionLog } from "./readingLog";
+import { addTime, dayKey, excludeDeviceTime, mergeLogs, readerKey, readLog, validateLog, versionLog } from "./readingLog";
 
 const states=new Map();
 export const activityEvent="safw:activity";
@@ -38,7 +38,9 @@ export function updateActivity(owner,action) {
   const log=local?cached:versionLog(cached,device);
   const now=new Date();
   let next;
-  if(action.clear) {
+  if(action.exclude && !local) {
+    next=excludeDeviceTime(log,action.exclude,device,action.amount);
+  } else if(action.clear) {
     next={...log,days:[],clearedAt:Math.max(now.getTime(),(log.clearedAt || 0)+1)};
   } else if(action.goal!==undefined) {
     const goal=action.goal;

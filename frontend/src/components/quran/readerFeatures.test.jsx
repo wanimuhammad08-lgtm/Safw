@@ -1,6 +1,6 @@
 import { wave } from "./voiceClip.js";
 import VersePage from "./VersePage";
-import { defaults } from "./reader";
+import { defaults, prefKey, preferences } from "./reader";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import VoiceSearch, { spokenQuery } from "./VoiceSearch";
@@ -45,6 +45,8 @@ it("normalizes only spoken references",()=>{
   expect(spokenQuery("Surah 2 verse 255.")).toBe("2:255");
   expect(spokenQuery("سورة ٢ آية ٢٥٥")).toBe("2:255");
   expect(spokenQuery("mercy")).toBe("mercy");
+  expect(spokenQuery("Open chapter two, verse number five please.")).toBe("2:5");
+  expect(spokenQuery("Chapter 2: verse 5")).toBe("2:5");
 });
 
 function voice(lang="ar-SA") {
@@ -185,4 +187,18 @@ it("encodes only 16 kHz mono samples with a bounded PCM header",async()=>{
   expect(data.getUint32(24,true)).toBe(16000);
   expect(data.getUint32(40,true)).toBe(6);
   expect(data.getInt16(46,true)).toBe(-32767);
+});
+
+it("uses gold by default and accepts only supported highlight preferences",()=>{
+  expect(preferences().highlight).toBe("gold");
+  for(const highlight of ["blue","plum","teal","gold","unknown"]) {
+    localStorage.setItem(prefKey,JSON.stringify({highlight}));
+    expect(preferences().highlight).toBe(highlight==="unknown"?"gold":highlight);
+  }
+});
+it("does not silently replace the search with a punctuation-only transcript",()=>{
+  const {mic,onText}=voice();
+  act(()=>mic.onresult({results:[Object.assign([{transcript:"..."}],{isFinal:true})]}));
+  expect(onText).not.toHaveBeenCalled();
+  expect(host.textContent).toContain("No speech");
 });

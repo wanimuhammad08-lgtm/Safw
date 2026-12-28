@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { hasTranslation, translationItem } from "./translationGroups";
 import { qurancom } from "../../lib/qurancom";
 import { Minus, Plus, RotateCcw, ChevronRight, AudioLines, AlignLeft, AlignJustify, List } from "lucide-react";
-import { defaults, credit, languages, reciterName, plain } from "./reader";
+import { defaults, highlights, credit, languages, reciterName, plain } from "./reader";
 import { RuleLegend } from "./TajweedKey";
 import useIndopak from "./useIndopak";
 import { usePageFont, Words, Translation } from "./Words";
@@ -119,12 +119,19 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions=[
         {tab==="Translation" ? <TranslationPreview {...{rows,draft,editions}}/> :
           <>
             {label && <div className="qr-preview-word" dir="auto" style={{fontSize:draft.wordSize}}>{label}</div>}
-            <div inert><Words verse={v} selected={label?sample.position:undefined} limit={v.words.length>8?5:undefined} prefs={draft} font={font}/></div>
+            <div inert><Words verse={v} selected={sample?.position} limit={v.words.length>8?5:undefined} prefs={draft} font={font}/></div>
             {tab==="Arabic" && <TranslationPreview rows={[v]} {...{draft,editions}}/>}</>}
       </div>}
       {tab === "Arabic" && <>
         {choices("script","Script",{uthmani:"Uthmani",indopak:"IndoPak",tajweed:"Tajweed"})}
         {size("size","Arabic size",20,60)}
+        <fieldset className="qr-colors">
+          <legend>Word highlight color</legend>
+          <div>{Object.entries(highlights).map(([id,name])=>
+            <button type="button" key={id} data-highlight={id} aria-pressed={draft.highlight===id}
+              onClick={()=>change("highlight")(id)}><i aria-hidden="true"/>{name}</button>)}</div>
+          <p>Applies to hover, word selection and recitation.</p>
+        </fieldset>
         {draft.script === "uthmani" && <label>Font style
           <select value={draft.font} onChange={e=>change("font")(e.target.value)}>
             <option value="v2">King Fahd Complex V2</option><option value="v1">King Fahd Complex V1</option>
