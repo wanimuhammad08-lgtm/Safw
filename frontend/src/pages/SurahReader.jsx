@@ -385,6 +385,7 @@ function Reader({unit,id}) {
   const controls = {studySurah,single,first:single || part.start,last:single || part.end,action,status:part===audioPart?status:{},panel,chapter,chapters,verses,prefs,save,
     open:(kind,n,options)=>open(kind,n,{surah:number,...options}),range,close,reciters,editions,tafsirs,go,play,player,notes,noteStore,saved,bookmark,copy,share,pinned,pin};
   return <div className={readerClass} style={{"--translation-size":prefs.translationSize+"px"}}>
+    <div aria-hidden="true" className="qr-bar-space"/>
     <div className="qr-bar">
       <div className="qr-place">
         <button aria-label={"Save Page "+here.page_number} title="Reading bookmarks" onClick={()=>open("places",here.verse_number)}><Bookmark/></button>

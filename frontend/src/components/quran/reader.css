@@ -182,12 +182,16 @@
 .qr-wrap {flex-wrap:wrap;margin:10px 0}
 .qr-card-image {width:100%;border-radius:14px;margin:12px 0}
 .qr-panel input[aria-label="Share link"] {width:100%;padding:12px;background:var(--tint);border-radius:12px;margin-top:16px;font-size:15px}
-/* The reader toolbar takes over once the site header scrolls out of view. */
+/* Focus on sticky controls can scroll back to their original flow position.
+   Reserve that space and keep the interactive bar fixed to the viewport. */
+.qr-bar-space {height:var(--site-header-height);margin-bottom:14px}
+@media(max-width:700px){.qr-bar-space {height:calc(2 * var(--site-header-height) + 1px)}}
 .qr-bar {
-  position:sticky;top:0;z-index:25;display:grid;align-items:center;
+  position:fixed;inset-inline:0;top:0;z-index:25;display:grid;align-items:center;
+  width:min(940px,100% - clamp(32px,8vw,96px));margin-inline:auto;
   grid-template-columns:minmax(0,1fr) auto auto;gap:12px;
   background:var(--paper);border-bottom:1px solid var(--edge);
-  margin-bottom:14px;padding:7px 0;
+  padding:7px 0;
 }
 html[data-reader-header=compact] .qr-bar {box-shadow:0 5px 8px -8px #17392f40}
 .qr-location,.qr-toolbar,.qr-place,.qr-bar button,.qr-bar a {
@@ -355,7 +359,8 @@ html[data-reader-header=compact] .qr-bar {box-shadow:0 5px 8px -8px #17392f40}
 @media(min-width:1024px){
   main.dg-width:has(.qr-reader) {width:min(1240px,100% - 64px)}
   .qr-reader.with-rail {max-width:1240px;display:grid;grid-template-columns:clamp(340px,30vw,380px) minmax(0,1fr);column-gap:24px;align-items:start;grid-template-rows:auto 1fr}
-  .with-rail .qr-bar {grid-column:1/-1;margin:0}
+  .qr-reader .qr-bar {width:min(1240px,100% - 64px)}
+  .with-rail .qr-bar-space {grid-column:1/-1;margin-bottom:0}
   .with-rail .qr-content {padding-top:14px}
   .qr-rail {position:sticky;top:53px;height:calc(100dvh - 53px);display:flex;flex-direction:column;border-right:1px solid var(--edge);padding:15px 14px 18px 0;min-width:0}
   .with-rail .qr-player {left:calc(max(32px,50% - 620px) + clamp(340px,30vw,380px))}
