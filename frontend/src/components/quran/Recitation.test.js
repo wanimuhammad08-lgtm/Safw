@@ -93,3 +93,31 @@ test("pause, buffer and seek clear old cues and resume from the media clock",asy
   expect(status.word).toBeNull();
   engine.stop();
 });
+
+test("a sparse chapter cue uses the same reciter's paired verse file and falls back safely",async()=>{
+  const {engine,status,audio}=make(5);
+  engine.options().prefs.playTip=true;
+  engine.options().verses=[{verse_key:"1:1",words:[{position:1},{position:2},{position:3}]},file.timestamps[1]];
+  qurancom.verseAudio.mockResolvedValue({url:"verse.mp3",segments:[[0,2,0,65],[2,3,70,100]]});
+  await engine.load(1);
+  engine.tick();
+  expect(qurancom.verseAudio).toHaveBeenCalledWith("1:1",5,expect.anything());
+  expect(status).toMatchObject({single:true,word:1,through:2});
+  expect(audio.src).toContain("verse.mp3");
+  audio.onerror();
+  engine.tick();
+  expect(audio.src).toBe(file.audio_url);
+  expect(status).toMatchObject({single:false,word:null});
+  engine.stop();
+});
+
+test("a queued pause from a prior recording cannot interrupt the current one",async()=>{
+  const {engine,audio,status}=make();
+  await engine.load(1);
+  audio.paused=false;
+  audio.onpause();
+  expect(status.playing).toBe(true);
+  audio.paused=true;
+  audio.onpause();
+  expect(status.playing).toBe(false);
+});

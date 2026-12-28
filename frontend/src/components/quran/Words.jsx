@@ -71,12 +71,12 @@ export function WordTip({ container, prefs }) {
   const tip = useRef(null);
   useEffect(() => {
     const area = container.current, bubble = tip.current;
-    let target, timer, pinned, spoken, frame;
+    let target, timer, pinned, spoken, frame, group;
     const cancel = ()=>clearTimeout(timer);
     function hide() {
       clearTimeout(timer);
       target?.classList.remove("pointed");
-      target = null;
+      target = group = null;
       pinned = false;
       bubble.hidden = true;
     }
@@ -85,11 +85,16 @@ export function WordTip({ container, prefs }) {
       cancel();
       if (button === target) return;
       hide();
-      const { meaning, latin } = button.dataset;
+      const phrase=playing ? [...area.querySelectorAll(".qr-word.spoken")] : [];
+      const words=phrase.length ? phrase : [button];
+      const join=key=>words.map(el=>el.dataset[key]).filter(Boolean).join(" ");
+      const meaning=!prefs.noMeanings && join("meaning");
+      const latin=join("latin");
       const text = [prefs.hoverMeaning && meaning, prefs.hoverLatin && latin].filter(Boolean);
-      if (!text.length && playing && !prefs.noMeanings && meaning) text.push(meaning);
-      if (!text.length) return;
+      if (!text.length && playing) text.push(meaning || latin);
+      if (!text[0]) return;
       target = button;
+      group = words;
       if (!playing) button.classList.add("pointed");
       bubble.textContent = text.join("\n");
       bubble.hidden = false;
@@ -97,14 +102,23 @@ export function WordTip({ container, prefs }) {
     }
     function position() {
       if (!target) return;
-      const { left, width, top, bottom } = target.getBoundingClientRect();
-      const outside=bottom<=0 || top>=window.innerHeight;
-      bubble.hidden=outside;
-      if(outside) return;
-      const x = Math.max(8, Math.min(window.innerWidth - bubble.offsetWidth - 8, left + (width-bubble.offsetWidth)/2));
-      const y = top - bubble.offsetHeight - 9;
-      bubble.style.left = x + "px";
-      bubble.style.top = (y < 106 ? bottom + 8 : y) + "px";
+      const box=target.getBoundingClientRect();
+      const end=group.length>1 ? group.at(-1).getBoundingClientRect() : box;
+      const left=Math.min(box.left,end.left);
+      const right=Math.max(box.left+box.width,end.left+end.width);
+      const top=box.top, bottom=end.bottom;
+      const ceiling=area.closest(".qr-reader")?.querySelector(".qr-bar")?.getBoundingClientRect().bottom || 0;
+      const floor=document.querySelector(".qr-player")?.getBoundingClientRect().top || window.innerHeight;
+      bubble.hidden=bottom<=ceiling || top>=floor;
+      if(bubble.hidden) return;
+      const width=bubble.offsetWidth, height=bubble.offsetHeight;
+      const x=Math.max(8,Math.min(document.documentElement.clientWidth-width-8,(left+right-width)/2));
+      const above=top-height-9;
+      const y=above>=ceiling+6 ? above : bottom+8;
+      // Follow the words through auto-scroll without covering the player.
+      bubble.hidden=y+height>floor;
+      bubble.style.left=x+"px";
+      bubble.style.top=y+"px";
     }
     function reposition() {
       if (!spoken) return hide();
@@ -124,6 +138,7 @@ export function WordTip({ container, prefs }) {
       if(button) area.dispatchEvent(new CustomEvent("studyword",{detail:button}));
     }
     function tap(e) {
+      if(spoken && !prefs.pronounce) return;
       const button = e.target.closest("[data-word]");
       if (!button) {if(!bubble.contains(e.target)) hide();return;}
       if(pinned && target===button) {inspect(e);return;}

@@ -21,7 +21,8 @@ export class Recitation {
       }
     };
     this.audio.onpause = () => {
-      if (!this.audio.ended && this.state === "playing") this.pause();
+      // A pause event queued by the previous source can arrive after play().
+      if (this.audio.paused && !this.audio.ended && this.state === "playing") this.pause();
     };
   }
 
@@ -90,7 +91,7 @@ export class Recitation {
     this.load(n);
   }
 
-  async load(n) {
+  async load(n,skipAlternate=false) {
     this.cancel();
     const token = this.generation;
     const { verses, prefs, number } = this.options();
@@ -103,22 +104,30 @@ export class Recitation {
       if (this.reciter !== prefs.reciter) {
         this.reciter = prefs.reciter;
         this.track = null;
+        this.chapterTrack = null;
         this.fallback = !!this.options().single || ![1,2,3,4,5,6,7,9,10,12].includes(prefs.reciter);
       }
-      if (!this.track && !this.fallback) {
+      if (!this.chapterTrack && !this.fallback) {
         const file = await qurancom.chapterAudio(number,prefs.reciter,signal).catch(() => null);
         if (token !== this.generation) return;
         const times = timeline(file,verses);
-        if (times) this.track = { url:audioUrl(file.audio_url), times };
+        if (times) this.chapterTrack = { url:audioUrl(file.audio_url), times };
         else this.fallback = true;
       }
-      let track = this.track;
-      if (!track) {
-        const file = await qurancom.verseAudio(verses[n-1].verse_key,prefs.reciter,signal);
+      // At an explicit start with no reliable chapter cue, try the same
+      // reciter's verse file. Always change the audio and timings together.
+      const chapter=this.fallback ? null : this.chapterTrack;
+      let track=chapter;
+      if (!chapter || (!skipAlternate && prefs.playTip && !chapter.times[n-1].segments.length)) {
+        const file = await qurancom.verseAudio(verses[n-1].verse_key,prefs.reciter,signal).catch(()=>null);
         if (token !== this.generation) return;
-        if (!file?.url) throw Error();
-        track = { url:audioUrl(file.url), times:verseTiming(file,n) };
+        if (file?.url) {
+          const times=verseTiming(file,n,verses[n-1]);
+          if (!chapter || times[0].segments.length) track={url:audioUrl(file.url),times};
+        }
+        if (!track) throw Error();
       }
+      this.track=track===chapter ? chapter : null;
       this.times = track.times;
       const a = this.audio;
       if (a.src !== track.url || a.error) a.src = track.url;
@@ -142,7 +151,11 @@ export class Recitation {
 
   fail() {
     if (this.state === "idle") return;
-    if (this.track) {
+    if (!this.track && this.chapterTrack && !this.fallback) {
+      // Verse media failed. Retry the original chapter without the bad cue.
+      this.track=this.chapterTrack;
+      this.load(this.n,true);
+    } else if (this.track) {
       this.fallback = true;
       this.track = null;
       this.load(this.n);
@@ -161,7 +174,7 @@ export class Recitation {
   tick() {
     if (this.state !== "playing" || this.audio.seeking || this.audio.readyState < 3) return;
     const ms = this.audio.currentTime * 1000;
-    const { verse, word } = positionAt(this.times, ms);
+    const { verse, word, through } = positionAt(this.times, ms);
     // Some media elements briefly report the previous verse during a seek.
     if (verse < this.n) return;
     if (verse > this.n) {
@@ -175,12 +188,13 @@ export class Recitation {
       this.n = verse;
     }
     const elapsed = Math.floor(ms/1000);
-    if (this.lastTime !== elapsed || this.lastWord !== word || this.lastVerse !== verse || this.buffered !== this.generation) {
+    if (this.lastTime !== elapsed || this.lastWord !== word || this.lastThrough !== through || this.lastVerse !== verse || this.buffered !== this.generation) {
       this.lastTime = elapsed;
       this.lastWord = word;
+      this.lastThrough = through;
       this.lastVerse = verse;
       this.buffered = this.generation;
-      this.update({ elapsed, duration:this.audio.duration, verse:this.n, word, loading:false, plan:this.plan });
+      this.update({ elapsed, duration:this.audio.duration, verse:this.n, word, through, loading:false, plan:this.plan });
     }
   }
 
@@ -192,14 +206,14 @@ export class Recitation {
       const end=this.times[last]?.start;
       seconds=Math.max(start,Math.min(seconds*1000,end?end-1:Infinity))/1000;
     }
-    const { verse, word } = positionAt(this.times,seconds*1000);
+    const { verse, word, through } = positionAt(this.times,seconds*1000);
     if (verse < this.plan.from || verse > this.plan.to) {
       this.plan = { from:this.options().first || 1, to:this.options().last || this.options().verses.length, each:1, pass:1, times:1, round:1, delay:0 };
     }
     this.n = verse;
     this.buffered = null;
     this.audio.currentTime = seconds;
-    this.update({ verse, word:this.state==="playing" && !this.audio.seeking && this.audio.readyState>=3 ? word : null, elapsed:seconds, plan:this.plan });
+    this.update({ verse, through, word:this.state==="playing" && !this.audio.seeking && this.audio.readyState>=3 ? word : null, elapsed:seconds, plan:this.plan });
   }
 
   async advance() {

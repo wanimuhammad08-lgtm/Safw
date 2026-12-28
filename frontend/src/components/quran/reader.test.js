@@ -81,10 +81,31 @@ test("incomplete entries do not displace timed words or linger through silence",
   const times=timeline({audio_url:"track.mp3",timestamps:[
     {verse_key:"1:3",timestamp_from:11680,segments}
   ]},[{verse_key:"1:3"}]);
-  for (const track of [times,verseTiming({segments},3)]) {
+  for (const track of [times,verseTiming({segments:[[0,1,11615,12855],[1],[1,2,12855,16180],[2]]},3)]) {
     expect(positionAt(track,12000).word).toBe(1);
     expect(positionAt(track,12855).word).toBe(2);
     expect(positionAt(track,16180).word).toBeNull();
     expect(positionAt(track,12000).word).toBe(1);
   }
+});
+
+test("verse timestamps keep complete word ranges and accept numeric strings",()=>{
+  const verse={words:[1,2,3,4].map(position=>({position}))};
+  const track=verseTiming({segments:[["0","1","380","730"],["1","4","740","3082"],
+    [0,5,3083,4000],[1,1,4001,4200],[false,2,4200,4300],[2,3,"",5000]]},1,verse);
+  expect(positionAt(track,400)).toEqual({verse:1,word:1});
+  expect(positionAt(track,730).word).toBeNull();
+  expect(positionAt(track,740)).toEqual({verse:1,word:2,through:4});
+  expect(positionAt(track,3082).word).toBeNull();
+  expect(track[0].segments).toHaveLength(2);
+  expect(verseTiming({segments:[[1,10,20]]},1,verse)[0].segments).toHaveLength(0);
+});
+
+test("overlapping source timestamps fall back to verse recordings without leaking cues",()=>{
+  const [first,second]=file.timestamps;
+  expect(timeline({...file,timestamps:[{...first,timestamp_to:1700},second]},verses)).toBeNull();
+  expect(timeline({...file,timestamps:[{...first,segments:[[2,250,3000]]},second]},verses)).toBeNull();
+  const times=timeline({...file,timestamps:[first,{...second,segments:[[1,260,460]]}]},verses);
+  expect(times[1].segments[0][1]).toBe(300);
+  expect(positionAt(times,290)).toEqual({verse:1,word:null});
 });

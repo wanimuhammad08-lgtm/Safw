@@ -206,3 +206,31 @@ test("published questions render emphasis without treating provider text as HTML
   expect(answer.textContent).toContain("with <img> text");
   expect(answer.querySelector("img")).toBeNull();
 });
+
+test("a timed phrase shows all its word meanings in reading order",()=>{
+  const container={current:host};
+  act(()=>root.render(<><WordTip container={container} prefs={{...defaults,playTip:true}}/>
+    <button data-word="1" data-meaning="first"/><button data-word="2" data-meaning="second"/></>));
+  const words=host.querySelectorAll("[data-word]");
+  for(const el of words) {
+    el.getBoundingClientRect=()=>({top:200,left:100,width:50,bottom:230});
+    el.className="qr-word spoken";
+  }
+  host.dispatchEvent(new CustomEvent("reciting",{detail:words[0]}));
+  expect(control("Open word study").textContent).toBe("first second");
+});
+
+test("player speed is adjustable in place and the tooltip shortcut opens Word by Word",async()=>{
+  await render("playback");
+  const speed=document.querySelector(".qr-speed select");
+  await act(async()=>{
+    speed.value="1.25";
+    speed.dispatchEvent(new Event("change",{bubbles:true}));
+  });
+  expect(speed.value).toBe("1.25");
+  expect(document.querySelector(".qr-tip-options")).toBeNull();
+  const toggle=[...document.querySelectorAll("label")].find(el=>el.textContent.includes("Word tooltip"));
+  await act(async()=>toggle.querySelector("input").click());
+  await act(async()=>document.querySelector(".qr-tip-options").click());
+  expect(document.querySelector("[role=dialog]").textContent).toContain("Below each word");
+});

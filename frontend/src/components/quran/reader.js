@@ -93,17 +93,30 @@ export function audioUrl(url, word = false) {
   return src.href;
 }
 
-// Quran Foundation chapter segments are [position, from, to]. Verse recordings
-// use [zero-based index, position, from, to]. Keep repeated words in time order.
-function timedWords(segments) {
-  // Some recordings contain bare [position] records between valid cues.
-  // A binary search needs complete, ordered intervals, including repetitions.
+// Quran Foundation audio fields: chapter cues are one-based. Verse cues
+// use a zero-based [from, to) range, sometimes spanning a whole phrase.
+// Normalize to [first position, start ms, end ms, last position] without
+// guessing word boundaries inside a phrase or across a silent gap.
+function numericCue(x) {
+  return typeof x==="string" && /^\d+(?:\.\d+)?$/.test(x) ? Number(x) : x;
+}
+function timedWords(segments,verse,individual) {
   if (!Array.isArray(segments)) return [];
-  return segments.filter(s=>Array.isArray(s) && (s.length===3 || s.length===4))
-    .map(s=>s.slice(-3))
-    .filter(([position,from,to])=>Number.isInteger(position) && position>0 &&
-      Number.isFinite(from) && from>=0 && Number.isFinite(to) && from<to)
-    .sort((a,b)=>a[1]-b[1]);
+  const count=verse?.words?.filter(w=>w.char_type_name!=="end").length;
+  const result=[];
+  for (const raw of segments) {
+    if (!Array.isArray(raw) || raw.length!==(individual?4:3)) continue;
+    const values=raw.map(numericCue);
+    const [last,from,to]=values.slice(-3);
+    const first=individual ? (Number.isInteger(values[0]) ? values[0]+1 : 0) : last;
+    if (!Number.isSafeInteger(first) || !Number.isSafeInteger(last) ||
+        first<1 || last<first || (count && last>count) ||
+        !Number.isFinite(from) || !Number.isFinite(to) || from<0 || from>=to) continue;
+    result.push([first,from,to,last]);
+  }
+  // A lone chapter cue cannot identify a whole multi-word verse.
+  if (count>1 && result.length===1 && result[0][0]===result[0][3]) return [];
+  return result.sort((a,b)=>a[1]-b[1]);
 }
 
 export function timeline(file, verses) {
@@ -111,13 +124,27 @@ export function timeline(file, verses) {
   if (!file?.audio_url || !times.length || times.length !== verses.length) return null;
   if (times.some((t,i) => t.verse_key !== verses[i].verse_key || !Number.isFinite(t.timestamp_from)
     || (i && t.timestamp_from <= times[i-1].timestamp_from))) return null;
-  return times.map((t,i) => ({
-    n: i+1, start: t.timestamp_from, segments: timedWords(t.segments)
-  }));
+  // A chapter may contain overlapping ayahs (e.g. AbdulBaset Murattal
+  // 2:25 and 2:26). Use paired verse files if the chapter is inconsistent.
+  // Allow up to one second of boundary jitter, never a cue from another ayah.
+  const track=[];
+  for (const [i,t] of times.entries()) {
+    const start=t.timestamp_from;
+    const stop=times[i+1]?.timestamp_from ?? Infinity;
+    const cues=timedWords(t.segments,verses[i],false);
+    if (start<0 || t.timestamp_to>stop+1000 || cues.some(s=>s[2]>stop+1000)) return null;
+    const segments=[];
+    for (const [first,from,to,last] of cues) {
+      if(from<start-1000 || from>=stop || to<=start) continue;
+      segments.push([first,Math.max(from,start),Math.min(to,stop),last]);
+    }
+    track.push({n:i+1,start,segments});
+  }
+  return track;
 }
 
-export function verseTiming(audio, n) {
-  return [{ n, start: 0, segments: timedWords(audio.segments) }];
+export function verseTiming(audio, n, verse) {
+  return [{ n, start: 0, segments: timedWords(audio.segments,verse,true) }];
 }
 
 function latest(list, ms, start) {
@@ -133,7 +160,8 @@ function latest(list, ms, start) {
 export function positionAt(times, ms) {
   const verse = latest(times, ms, t => t.start) || times[0];
   const segment = latest(verse.segments, ms, s => s[1]);
-  return { verse: verse.n, word: segment && ms<segment[2] ? segment[0] : null };
+  if (!segment || ms>=segment[2]) return {verse:verse.n,word:null};
+  return {verse:verse.n,word:segment[0],...(segment[3]>segment[0]?{through:segment[3]}:{})};
 }
 
 export function afterVerse(plan, current) {

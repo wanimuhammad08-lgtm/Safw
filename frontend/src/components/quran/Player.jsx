@@ -29,7 +29,7 @@ function Volume({prefs,save}) {
 const Player = forwardRef(function Player({ area, open, status, covered, save, ...options }, ref) {
   const { prefs, verses, number, name, reciters } = options;
   const [state, update] = useReducer((s, changes) => ({ ...s, ...changes }), {});
-  const { active, playing, verse, word, elapsed, duration, plan, phase, loading } = state;
+  const { active, playing, verse, word, through, elapsed, duration, plan, phase, loading } = state;
   const audio = useRef(null), engine = useRef(null), latest = useRef();
   useLayoutEffect(() => { latest.current = { ...options, error:toast.error }; });
   useLayoutEffect(() => {
@@ -70,19 +70,30 @@ const Player = forwardRef(function Player({ area, open, status, covered, save, .
   useLayoutEffect(() => {
     if (!active || !playing || !word || loading || covered || prefs.mode==="translation") return;
     const root=area.current;
-    const selector='[data-chapter="'+number+'"] [data-ayah-row="'+verse+'"] [data-word="'+word+'"]';
-    let el;
+    const selector='[data-chapter="'+number+'"] [data-ayah-row="'+verse+'"]';
+    let marked=[];
+    function clear() {
+      marked.forEach(el=>el.classList.remove("spoken"));
+      marked=[];
+    }
     function sync() {
-      const current=root.querySelector(selector);
-      if (current===el) return;
-      el?.classList.remove("spoken");
-      el=current;
-      el?.classList.add("spoken");
-      if (el && prefs.follow) {
-        const box=el.getBoundingClientRect();
-        if (box.top<145 || box.bottom>window.innerHeight-180) follow(el);
+      const row=root.querySelector(selector);
+      const next=[];
+      for(let i=word; i<=(through || word); i++) {
+        const el=row?.querySelector('[data-word="'+i+'"]');
+        if(!el) {next.length=0;break;}
+        next.push(el);
       }
-      root.dispatchEvent(new CustomEvent("reciting",{detail:el}));
+      if(next.length===marked.length && next.every((el,i)=>el===marked[i])) return;
+      clear();
+      marked=next;
+      marked.forEach(el=>el.classList.add("spoken"));
+      const first=marked[0];
+      if (first && prefs.follow) {
+        const box=first.getBoundingClientRect();
+        if (box.top<145 || box.bottom>window.innerHeight-180) follow(first);
+      }
+      root.dispatchEvent(new CustomEvent("reciting",{detail:first}));
     }
     sync();
     // Distant verses mount their word buttons only as they enter view.
@@ -90,10 +101,10 @@ const Player = forwardRef(function Player({ area, open, status, covered, save, .
     observer.observe(root,{subtree:true,childList:true});
     return ()=>{
       observer.disconnect();
-      el?.classList.remove("spoken");
+      clear();
       root.dispatchEvent(new CustomEvent("reciting"));
     };
-  }, [word, verse, active, area, number, prefs, playing, loading, verses, covered]);
+  }, [word, through, verse, active, area, number, prefs, playing, loading, verses, covered]);
 
   const label = reciterName(reciters,prefs.reciter);
   useEffect(() => {

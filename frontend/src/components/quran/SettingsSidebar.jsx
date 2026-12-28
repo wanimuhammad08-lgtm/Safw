@@ -31,6 +31,12 @@ export function Toggle({ label, checked, change, disabled }) {
   return <label className="qr-toggle"><input type="checkbox" checked={checked} disabled={disabled} onChange={e=>change(e.target.checked)}/>{label}</label>;
 }
 
+export function PlaybackSpeed({value,change}) {
+  return <label className="qr-speed">Playback speed<select value={value} onChange={e=>change(+e.target.value)}>
+    {[.5,.75,.9,1,1.1,1.25,1.5,1.75,2].map(s=><option key={s} value={s}>{s + "×"}</option>)}
+  </select></label>;
+}
+
 const layouts=[
   ["lines","Line by line","Start each verse on a new line",List],
   ["text","Text","Read verses as flowing text",AlignLeft],
@@ -163,10 +169,10 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions, 
         <h3>Playback</h3>
         {toggle("autoNext","Continue to the next surah")}
         {toggle("follow","Auto-scroll with recitation")}{toggle("playTip","Show word tooltip during recitation")}
-        <label>Speed<select value={draft.speed} onChange={e=>change("speed")(+e.target.value)}>
-          {[.5,.75,.9,1,1.1,1.25,1.5,1.75,2].map(s=><option key={s} value={s}>{s + "×"}</option>)}
-        </select></label>
+        {draft.playTip && <p>Some recordings time several words together. Safw highlights them as a phrase. Where timing is unavailable, only the verse is highlighted.</p>}
+        <PlaybackSpeed value={draft.speed} change={change("speed")}/>
         <Range label="Volume" value={Math.round(draft.volume*100)} min={0} max={100} change={n=>change("volume")(n/100)} unit="%"/>
+        <small>Verse timings from <a className="underline" href="https://api-docs.quran.foundation/docs/api/field-reference/" target="_blank" rel="noreferrer">Quran Foundation</a>, adapted from quran-align © 2016 Collin Fair · <a className="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></small>
         <h3>After each verse · device voice</h3>
         {toggle("speakTranslation","Read the first translation")}{toggle("speakTafsir","Read tafsir")}
         {draft.speakTafsir && <select aria-label="Tafsir for narration" value={draft.tafsir} onChange={e=>change("tafsir")(+e.target.value)}>

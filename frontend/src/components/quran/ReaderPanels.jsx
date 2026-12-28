@@ -4,7 +4,7 @@ import { X, ChevronRight, Download, Play, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import ReaderRail from "./ReaderRail";
 import { credit, plain } from "./reader";
-import SettingsSidebar, { Choices, Toggle } from "./SettingsSidebar";
+import SettingsSidebar, { Choices, PlaybackSpeed, Toggle } from "./SettingsSidebar";
 import { AdvancedCopy, ShareVerse } from "./ShareVerse";
 import { Places, Compare } from "./ReaderLibrary";
 import StudyDialog from "./StudyDialog";
@@ -86,12 +86,18 @@ function VerseTools({ single, panel, open, prefs, save, verses, editions, chapte
     </button>)}
   </div>;
   if (kind==="playback") return <div className="qr-scroll qr-list">
-    {link("Speed, reciter & volume",()=>open("Audio",n))}
+    <PlaybackSpeed value={prefs.speed} change={speed=>save({...prefs,speed})}/>
+    {link("Reciter & volume",()=>open("Audio",n))}
     {link("Manage repeat settings",()=>open("repeat",n,{plan:panel.plan}))}
     {!single && link("Play through end of surah",()=>{play(n);close();})}
     {!single && <Toggle label="Continue to the next surah" checked={prefs.autoNext} change={autoNext=>save({...prefs,autoNext})}/>}
     <Toggle label="Auto-scroll" checked={prefs.follow} change={follow=>save({...prefs,follow})}/>
     <Toggle label="Word tooltip during playback" checked={prefs.playTip} change={playTip=>save({...prefs,playTip})}/>
+    {prefs.playTip && <button className="qr-tip-options" onClick={()=>open("Words",n)}>
+      <span>Tooltip content<small>{prefs.noMeanings || (prefs.hoverLatin && !prefs.hoverMeaning)
+        ? "Transliteration" : prefs.hoverLatin ? "Translation and transliteration" : "Translation"}</small></span>
+      <ChevronRight/>
+    </button>}
     {panel.url && <a href={panel.url} target="_blank" rel="noreferrer" download>Open {panel.single?"verse":"surah"} MP3 to download<Download/></a>}
   </div>;
   return null;
