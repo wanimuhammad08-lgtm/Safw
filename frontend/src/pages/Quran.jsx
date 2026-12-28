@@ -1,3 +1,5 @@
+import VoiceSearch from "@/components/quran/VoiceSearch";
+import { QuranSearch } from "@/components/quran/QuranSearch";
 import { juzData } from "@/lib/juz";
 import { LibraryHeader } from "@/components/LibraryHeader";
 import { useEffect, useMemo, useState } from "react";
@@ -8,7 +10,9 @@ import {
   Layers, Calendar, Star, Bookmark, BookmarkCheck
 } from "lucide-react";
 import { qurancom } from "@/lib/qurancom";
-import { useBookmarks } from "@/lib/bookmarks";
+import { useAuth } from "@/context/AuthContext";
+import ReadingActivity from "@/components/quran/ReadingActivity";
+import { readerKey } from "@/components/quran/readingLog";
 
 const TABS = [
   { key: "surah", label: "Surah", icon: BookOpen },
@@ -16,10 +20,6 @@ const TABS = [
   { key: "revelation", label: "Revelation Order", icon: Calendar },
   { key: "favorites", label: "Favorites", icon: Star },
 ];
-
-const LAST_SEEN_KEY = "deenguide:last-seen-surah";
-
-const FAV_KEY = "deenguide:fav-surahs";
 
 export default function Quran() {
   const navigate=useNavigate();
@@ -35,7 +35,8 @@ export default function Quran() {
   const [showSearch, setShowSearch] = useState(false);
 
 
-  useBookmarks();
+  const owner=useAuth().user?.id;
+  const LAST_SEEN_KEY=readerKey("last",owner), FAV_KEY=readerKey("favorites",owner);
 
   const SURAH_CACHE_KEY = "safw_chapters_v3";
   const SURAH_CACHE_TS_KEY = "safw_chapters_ts_v3";
@@ -49,7 +50,6 @@ export default function Quran() {
       if (cached && Date.now() - cachedTs < CACHE_TTL) {
         setList(JSON.parse(cached));
         setLoading(false);
-        refreshLocal();
         return; // Skip network fetch — data is fresh enough
       }
     } catch { /* Treat an unreadable cache as a miss. */ }
@@ -66,27 +66,26 @@ export default function Quran() {
       })
       .catch((e) => setError(e?.response?.data?.detail || e.message))
       .finally(() => setLoading(false));
-    refreshLocal();
-    const sync = () => refreshLocal();
+  }, []);
+
+  useEffect(()=>{
+    function sync() {
+      try {
+        setLastSeen(JSON.parse(localStorage.getItem(LAST_SEEN_KEY) || "null"));
+        const stored=JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+        setFavorites(Array.isArray(stored)?stored:[]);
+      } catch { setFavorites([]); }
+    }
+    sync();
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, []);
+  }, [LAST_SEEN_KEY,FAV_KEY]);
 
   useEffect(() => {
     if (!showSearch) {
       setQ("");
     }
   }, [showSearch]);
-
-  const refreshLocal = () => {
-    try {
-      setLastSeen(JSON.parse(localStorage.getItem(LAST_SEEN_KEY) || "null"));
-
-      setFavorites(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
-    } catch {
-      setFavorites([]);
-    }
-  };
 
   const toggleFav = (n, e) => {
     e.preventDefault();
@@ -95,7 +94,7 @@ export default function Quran() {
     if (favorites.includes(n)) next = favorites.filter((x) => x !== n);
     else next = [...favorites, n];
     setFavorites(next);
-    localStorage.setItem(FAV_KEY, JSON.stringify(next));
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(next)); } catch { /* Session only. */ }
   };
 
   const direct=destination(q,list);
@@ -127,6 +126,7 @@ export default function Quran() {
       {/* Search Bar */}
       {showSearch && tab !== "juz" && (
         <div className="relative mb-6 animate-in slide-in-from-top-2 fade-in duration-200 z-20">
+          <form className="relative" id="library-search" onSubmit={e=>e.preventDefault()}>
           <Search className="pointer-events-none absolute left-5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
           <input
             value={q}
@@ -135,16 +135,20 @@ export default function Quran() {
             onKeyDown={event=>{
               if(event.key==="Escape") setShowSearch(false);
               if(event.key!=="Enter" || event.nativeEvent.isComposing || !q.trim()) return;
-              if(direct?.url) navigate(direct.url);
+              if(direct?.url) { event.preventDefault(); navigate(direct.url); }
               else if(!direct) {
                 const exact=filteredSurahs.find(s=>String(s.number)===digits(q));
                 const match=exact || (filteredSurahs.length===1 && filteredSurahs[0]);
-                if(match) navigate("/quran/"+match.number);
+                if(match) { event.preventDefault(); navigate("/quran/"+match.number); }
               }
             }}
             aria-label="Search surahs" placeholder="Surah, 2:255, page, juz or hizb"
-            className="w-full rounded-2xl border border-border/80 bg-card py-4 pl-12 pr-5 text-[15px] shadow-sm outline-none transition-colors focus:border-[#178b50]/50 focus:ring-2 focus:ring-[#178b50]/10"
+            className="w-full rounded-2xl border border-border/80 bg-card py-4 pl-12 pr-12 text-[15px] shadow-sm outline-none transition-colors focus:border-[#178b50]/50 focus:ring-2 focus:ring-[#178b50]/10"
           />
+          <VoiceSearch value={q} onText={setQ}/>
+          </form>
+          {q.trim() && !direct && !loading && <QuranSearch home form="library-search" term={q} chapters={list}
+            go={(s,n)=>navigate("/quran/"+s+"#ayah="+n)}/>}
         </div>
       )}
 
@@ -155,6 +159,7 @@ export default function Quran() {
         <BookOpen size={17}/>Continue reading {lastSeen.englishName} · Ayah {lastSeen.ayah || 1}
       </Link>}
 
+      {!q.trim() && <ReadingActivity owner={owner}/>}
       {/* Underline Tabs */}
       <div className="library-tabs">
         {TABS.map((t) => (

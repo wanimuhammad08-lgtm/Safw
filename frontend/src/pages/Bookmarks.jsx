@@ -3,7 +3,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BookOpen, ScrollText, Hand, Sparkles, Trash2 } from "lucide-react";
-import { useBookmarks } from "@/lib/bookmarks";
+import { collectionNames, useBookmarks } from "@/lib/bookmarks";
 import { gradeLabel, linkTo } from "@/components/hadith/reader";
 import { useDuaReading } from "@/components/DuaSettings";
 import { DuaCard } from "@/components/DuaCard";
@@ -43,9 +43,12 @@ function SavedDua({ item, reading, remove }) {
 
 export default function Bookmarks() {
   const reading = useDuaReading();
-  const { data, remove, clearAll } = useBookmarks();
+  const { data, remove, clearAll, organizeAyah } = useBookmarks();
   const [tab, setTab] = useState("ayahs");
-  const items = data[tab] || [];
+  const [filter,select]=useState("");
+  const collections=[...new Set(data.ayahs.flatMap(collectionNames))].sort();
+  const selected=collections.includes(filter)?filter:"";
+  const items = tab==="ayahs" && selected ? data.ayahs.filter(a=>collectionNames(a).includes(selected)) : data[tab] || [];
   const hasAny = ["ayahs", "hadiths", "duas", "answers"].some((k) => (data[k] || []).length > 0);
   const {user} = useAuth();
   const active = tabs.find(t=>t.key===tab);
@@ -59,6 +62,13 @@ export default function Bookmarks() {
         </button>)}
       </div>
       {!user && <p className="sf-hint mb-4"><Link className="font-semibold text-primary" to="/more/profile">Sign in</Link> to sync your bookmarks across devices.</p>}
+      {tab==="ayahs" && collections.length>0 && <label className="mb-4 flex items-center gap-3 text-sm">
+        Collection
+        <select className="rounded-lg bg-primary/5 px-3 py-2 min-w-0" value={selected} onChange={e=>select(e.target.value)}>
+          <option value="">All saved ayahs</option>
+          {collections.map(name=><option key={name}>{name}</option>)}
+        </select>
+      </label>}
       {items.length===0 ? (
         <div className="tool-card text-center">
           <active.icon className="mx-auto my-3 text-primary" size={30}/>
@@ -80,6 +90,7 @@ export default function Bookmarks() {
               </div>
               <p dir="rtl" className="mt-3 text-right font-arabic text-2xl leading-[2.2]">{a.arabic}</p>
               <p className="mt-2 text-sm text-muted-foreground">{a.translation}</p>
+              <Organize item={a} names={collections} toggle={organizeAyah}/>
             </div>
           ))}
           {tab === "hadiths" && items.map((h) => {
@@ -125,3 +136,29 @@ const RemoveBtn = ({ onClick, testid, className = "" }) => (
     <Trash2 className="h-3 w-3" /> Remove
   </button>
 );
+
+function Organize({item,names,toggle}) {
+  const [input,edit]=useState("");
+  const chosen=collectionNames(item);
+  function apply(name) {
+    if (!toggle(item.id,name)) toast.error("Choose up to 24 collections per ayah.");
+    else edit("");
+  }
+  return <details className="mt-3 text-sm text-primary">
+    <summary className="cursor-pointer py-2 break-words">{chosen.length?chosen.join(" · "):"Add to collection"}</summary>
+    <div className="flex flex-wrap gap-2">
+      {names.map(name=><button key={name} aria-pressed={chosen.includes(name)}
+        className="rounded-full px-3 py-2 break-all border aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+        onClick={()=>apply(name)}>{name}</button>)}
+    </div>
+    <form className="mt-2 flex gap-2" onSubmit={e=>{
+      e.preventDefault();
+      const name=input.trim().replace(/\s+/g," ");
+      if (name && !chosen.includes(name)) apply(name);
+    }}>
+      <input value={input} className="rounded-lg bg-primary/5 p-2 min-w-0 grow" maxLength={48}
+        placeholder="New collection" aria-label={"Collection for "+item.id} onChange={e=>edit(e.target.value)}/>
+      <button className="px-3 py-2 font-semibold" disabled={!input.trim() || chosen.includes(input.trim())}>Add</button>
+    </form>
+  </details>;
+}

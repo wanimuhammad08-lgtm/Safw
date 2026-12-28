@@ -4,7 +4,9 @@ import { Search, X } from "lucide-react";
 import { hizbRanges } from "../../lib/hizbRanges";
 import { juzData } from "../../lib/juz";
 import { digits, matchesChapter, searchKey } from "./search";
-import { NavigationTabs, QuranSearch, VerseChapter } from "./ReaderLibrary";
+import VoiceSearch from "./VoiceSearch";
+import { QuranSearch } from "./QuranSearch";
+import { NavigationTabs, VerseChapter } from "./ReaderLibrary";
 
 export default function ReaderRail({chapters,chapter,verses,here,go,tab,select,range,mobile,close}) {
   const [surah,choose] = useState(chapter.number);
@@ -34,8 +36,8 @@ export default function ReaderRail({chapters,chapter,verses,here,go,tab,select,r
       select(t); search("");
     }}/>
     <form id="qr-rail-form" onSubmit={e=>e.preventDefault()}>
-      <label className="qr-rail-search">
-        {!compact && <Search/>}<input type="search" value={query} aria-label={"Search "+tab}
+      <div className="qr-rail-search relative">
+        {!compact && <Search/>}<input type="search" style={tab==="Quran"?{paddingRight:34}:undefined} value={query} aria-label={"Search "+tab}
           placeholder={tab==="Quran"?"Search all surahs or enter 2:255":compact?"Verse":"Search "+tab}
           onChange={e=>search(e.target.value)} onKeyDown={e=>{
             if(e.key==="Enter" && tab!=="Quran") {
@@ -43,7 +45,8 @@ export default function ReaderRail({chapters,chapter,verses,here,go,tab,select,r
               list.current?.querySelector("button,a")?.click();
             }
           }}/>
-      </label>
+        {tab==="Quran" && <VoiceSearch value={query} onText={search}/>}
+      </div>
     </form>
     {tab==="Quran" ? <QuranSearch term={query} {...{go,range,chapters}} form="qr-rail-form"/> :
     <div className={compact?"qr-verse-split":"qr-nav-results"}>

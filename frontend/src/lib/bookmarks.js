@@ -38,6 +38,20 @@ export const useBookmarks = () => {
   }, [owner]);
 
 
+  const organizeAyah = useCallback((id, name) => {
+    const current = parseBookmarks(snapshot(owner));
+    const item = current.ayahs.find(a => a.id === id);
+    const label = name.trim().replace(/\s+/g, " ");
+    if (!item || !label || label.length > 48) return false;
+    const names = collectionNames(item);
+    const collections = names.includes(label) ? names.filter(n=>n!==label) : [...names,label];
+    if (collections.length > 24) return false;
+    const updated = {...item,collections};
+    writeLocal(owner,{...current,ayahs:current.ayahs.map(a=>a===item?updated:a)});
+    if (owner) upsertRemoteBookmark(owner,"ayahs",id,updated);
+    return true;
+  },[owner]);
+
   const isBookmarked = useCallback(
     (kind, id, idKey = "id") => {
       return (data[kind] || []).some((x) => String(x[idKey]) === String(id));
@@ -60,5 +74,11 @@ export const useBookmarks = () => {
     writeLocal(owner, { ayahs: [], hadiths: [], duas: [], answers: [] });
   }, [owner]);
 
-  return { data, toggle, isBookmarked, remove, clearAll };
+  return { data, toggle, organizeAyah, isBookmarked, remove, clearAll };
 };
+
+export function collectionNames(item) {
+  return Array.isArray(item.collections)
+    ? [...new Set(item.collections.filter(c=>typeof c==="string" && c.trim() && c.length<=48))]
+    : [];
+}

@@ -1,3 +1,6 @@
+import { useAuth } from "../context/AuthContext";
+import { readerKey } from "../components/quran/readingLog";
+import { useReadingActivity } from "../components/quran/ReadingActivity";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Bookmark, Pin, ArrowLeft, ArrowRight, ChevronDown, Info, Languages, Loader2, Pause, Play, Settings } from "lucide-react";
@@ -42,6 +45,7 @@ function useCatalog(fetch) {
 }
 
 function Reader({unit,id}) {
+  const owner=useAuth().user?.id;
   const location = useLocation(), navigate = useNavigate();
   const requested = Number(new URLSearchParams(location.search).get("verse"));
   const [prefs, setPrefs] = useState(preferences);
@@ -61,15 +65,16 @@ function Reader({unit,id}) {
   const saved = useMemo(()=>new Set(data.ayahs.map(a=>String(a.id))),[data.ayahs]);
   const noteStore = useVerseNotes();
   const {notes} = noteStore;
+  useReadingActivity(owner,cursor,!!cursor && !panel && !busy && !error);
   const [pinned,setPinned] = useState(()=>{
     try {
-      const keys=JSON.parse(sessionStorage.getItem("safw:pinned") || "[]");
+      const keys=JSON.parse(sessionStorage.getItem(readerKey("pinned",owner)) || "[]");
       return [...new Set(keys.filter(k=>typeof k==="string" && /^[1-9]\d{0,2}:[1-9]\d{0,2}$/.test(k)))].slice(0,6);
     } catch {return [];}
   });
   function pin(keys) {
     setPinned(keys);
-    try {sessionStorage.setItem("safw:pinned",JSON.stringify(keys));}
+    try {sessionStorage.setItem(readerKey("pinned",owner),JSON.stringify(keys));}
     catch {toast.info("Pins are available for this surah only");}
   }
   const [status,setStatus] = useState({});
@@ -253,7 +258,7 @@ function Reader({unit,id}) {
       const [number,n]=row.verse_key.split(":").map(Number);
       const chapter=parts.find(p=>p.chapter.number===number).chapter;
       point({surah:number,n});
-      try { localStorage.setItem("deenguide:last-seen-surah",JSON.stringify({
+      try { localStorage.setItem(readerKey("last",owner),JSON.stringify({
         number,englishName:chapter.englishName,name:chapter.name,ayah:n,timestamp:Date.now()
       })); } catch { /* Device storage may be disabled. */ }
     }
@@ -269,7 +274,7 @@ function Reader({unit,id}) {
       window.removeEventListener("scroll",scroll);
       window.removeEventListener("resize",scroll);
     };
-  },[visible,parts,scoped,prefs.mode,error,target,single]);
+  },[visible,parts,scoped,prefs.mode,error,target,single,owner]);
 
   function save(next) {
     if (prefs.mode!==next.mode || prefs.script!==next.script || prefs.size!==next.size || prefs.translationSize!==next.translationSize || prefs.wordSize!==next.wordSize || prefs.layout!==next.layout ||

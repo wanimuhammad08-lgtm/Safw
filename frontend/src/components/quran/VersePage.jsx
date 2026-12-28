@@ -9,7 +9,7 @@ import Mushaf from "./Mushaf";
 import ScrollActions from "./ScrollActions";
 import { Words, usePageFont, Translation } from "./Words";
 import { hasTranslation } from "./translationGroups";
-import { credit, plain } from "./reader";
+import { credit } from "./reader";
 
 const options = [
   ["compare","Pin & compare",Pin], ["advanced","Advanced copy",Copy],
@@ -99,10 +99,10 @@ function MissingEntry({id,v,editions,inStudy}) {
   </span>;
 }
 
-function Row({ chapterName, v, selected, saved, noted, active, font, prefs, editions, single, inStudy=false, unavailable=[] }) {
+function Row({ chapterName, v, selected, saved, noted, active, font, prefs, editions, single, interactive=true, inStudy=false, unavailable=[] }) {
   const key = v.verse_key;
   return <article className="qr-row qr-anchor" data-ayah-row={v.verse_number}>
-    <div className="qr-flex qr-actions">
+    {interactive ? <div className="qr-flex qr-actions">
       {single ? <span className="qr-number">{key}</span> : <Link to={"/quran/"+key.split(":")[0]+"?verse="+v.verse_number} title="Read this verse alone" className="qr-number">{key}</Link>}
       <button data-action="play" aria-label={(active ? "Pause " : "Play ") + key}>{active ? <Pause/> : <Play/>}</button>
       <button data-action="bookmark" aria-label={"Bookmark " + key} aria-pressed={saved}><Bookmark fill={saved ? "currentColor" : "none"}/></button>
@@ -112,7 +112,7 @@ function Row({ chapterName, v, selected, saved, noted, active, font, prefs, edit
       <button data-action="share" aria-label={"Share " + key}><Share2/></button>
       <button data-action="note" aria-label={"Note for " + key} aria-pressed={noted}><PenLine/></button>
       <VerseMenu verseKey={key}/>
-    </div>
+    </div> : <div className="qr-flex qr-actions" aria-hidden="true" style={{height:41}}/>}
     <Words verse={v} prefs={prefs} font={font} selected={selected}/>
     {(prefs.translations || []).map(id=>{
       const t=v.translations.find(item=>item.resource_id===id);
@@ -127,7 +127,8 @@ function Row({ chapterName, v, selected, saved, noted, active, font, prefs, edit
           <MissingEntry {...{id,v,editions,inStudy}}/>}
       </div>;
     })}
-    {!inStudy && <ScrollActions label={"Study "+key}>
+    {!inStudy && !interactive && <div className="qr-shelf" aria-hidden="true" style={{height:38}}/>}
+    {!inStudy && interactive && <ScrollActions label={"Study "+key}>
       <button data-action="tafsir"><BookOpen/>Tafsir</button>
       <button data-action="lessons"><GraduationCap/>Lessons</button>
       <button data-action="reflections"><MessagesSquare/>Reflections</button>
@@ -142,18 +143,19 @@ function Row({ chapterName, v, selected, saved, noted, active, font, prefs, edit
 export const VerseRow = memo(Row);
 // Mount interactive controls near the viewport. The distant pages retain
 // searchable text and verse anchors, so jumping never needs a scroll estimate.
-function useNearby(container) {
+function useNearby(container, enabled) {
   const [visible, set] = useState(false);
   useEffect(() => {
+    if (!enabled) return;
     const observer = new IntersectionObserver(([entry])=>{
       if (entry.isIntersecting) {
         observer.disconnect();
         set(true);
       }
-    },{rootMargin:"1100px"});
+    },{rootMargin:"3200px"});
     observer.observe(container.current);
     return ()=>observer.disconnect();
-  },[container]);
+  },[container,enabled]);
   return visible;
 }
 export default memo(function VersePage({ chapterName, list:source, prefs, editions, saved, notes, active, eager,single,showFolio=true }) {
@@ -163,21 +165,10 @@ export default memo(function VersePage({ chapterName, list:source, prefs, editio
   const container = useRef();
   const page = source[0].page_number;
   const font = usePageFont(page,prefs,container);
-  const visible = useNearby(container);
+  const visible = useNearby(container,prefs.mode==="verse" || prefs.script==="indopak");
   const list = useIndopak(source, (visible || eager) && prefs.script==="indopak" && prefs.mode!=="translation");
-  if (!visible && !eager && prefs.mode !== "translation") {
-    const arabic = prefs.mode === "arabic";
-    return <section ref={container} className={arabic ? "qr-mushaf" : "qr-page"} dir={arabic?"rtl":undefined}>
-      {list.map(v=><span key={v.id} data-ayah-row={v.verse_number} className={arabic?"qr-anchor":"qr-anchor qr-compact block"}>
-        <span className={arabic?"qr-words flow":"qr-words"} dir="rtl" lang="ar" style={{"--qr-size":prefs.size+"px"}}>
-          {prefs.script==="indopak"?v.text_indopak:v.text_uthmani}{" "}
-        </span>
-        {!arabic && v.translations.map(t=><span key={t.resource_id} dir="auto" className="qr-translation block">{plain(t.text)}</span>)}
-      </span>)}
-    </section>;
-  }
   return <section ref={container} className={"qr-page " + prefs.mode}>
-    {prefs.mode === "verse" ? list.map(v => <VerseRow chapterName={chapterName} unavailable={unavailable} single={single} key={v.id} v={v} prefs={prefs} font={font} editions={editions}
+    {prefs.mode === "verse" ? list.map(v => <VerseRow interactive={visible || eager} chapterName={chapterName} unavailable={unavailable} single={single} key={v.id} v={v} prefs={prefs} font={font} editions={editions}
       saved={saved.has(v.verse_key)} noted={!!notes[v.verse_key]} active={active === v.verse_number}/>) :
     prefs.mode === "arabic" ? <Mushaf {...{list, prefs, font, page, single, active}}/> :
     prefs.translations.map((id,i) => <div className={"qr-reading " + prefs.layout} key={id}>

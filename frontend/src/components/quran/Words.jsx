@@ -8,7 +8,7 @@ export function usePageFont(page, prefs, ref) {
   const name = (prefs.script === "tajweed" || (prefs.script === "uthmani" && /^v[12]$/.test(version))) && page ? "QCF_" + version + "_" + page : "";
   const [loaded, setLoaded] = useState("");
   useEffect(() => {
-    if (!name || !window.FontFace || !ref.current) return;
+    if (prefs.mode==="translation" || !name || !window.FontFace || !ref.current) return;
     let live = true;
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(e => e.isIntersecting)) return;
@@ -19,10 +19,10 @@ export function usePageFont(page, prefs, ref) {
         fonts.set(name, font.load().then(f => document.fonts.add(f)));
       }
       fonts.get(name).then(() => { if (live) setLoaded(name); }).catch(() => fonts.delete(name));
-    }, { rootMargin: "650px" });
+    }, { rootMargin: "4200px" });
     observer.observe(ref.current);
     return () => { live = false; observer.disconnect(); };
-  }, [name, version, page, ref]);
+  }, [name, version, page, ref, prefs.mode]);
   return name && loaded === name ? name : "";
 }
 

@@ -16,3 +16,13 @@ export function arrangeLines(words, available, gap, printed) {
   });
   return rows;
 }
+
+// Page font downloads can change glyph widths, never the number of printed lines.
+// Keep each source line together and leave a small allowance for pixel rounding.
+export function printedLayout(metrics, available, size, glyphs) {
+  const rows = arrangeLines(metrics, Infinity, 0, true);
+  const gap = glyphs ? 0 : size * .12;
+  const widest = Math.max(1, ...rows.map(row => row.width + (row.count - 1) * gap));
+  const scale = Math.min(1, Math.max(1,available - 2) / widest);
+  return { rows, size:size * scale, gap:gap * scale, step:Math.round(size * 1.86) };
+}

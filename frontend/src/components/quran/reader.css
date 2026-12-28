@@ -939,3 +939,15 @@ html[data-reader-header=compact]:has(.sf-site-header:has(:focus-visible) + main 
 .qr-copy-menu [data-disabled] {opacity:.45;pointer-events:none}
 .qr-copy-menu [role=menuitem].qr-primary {justify-content:center;margin-top:6px}
 .qr-copy-menu .qr-primary svg {color:inherit}
+
+/* Only button boxes set the line height. An additional font strut on each
+   inline wrapper otherwise adds the difference in ascent on every line. */
+.qr .qr-mushaf.qr-fitted,.qr .qr-fitted .qr-words.flow {line-height:0}
+.qr .qr-fitted .qr-word,.qr .qr-fitted .qr-end {line-height:var(--page-step,1.86);vertical-align:top}
+
+/* A save confirmation must not block the header or pause on hover. */
+html[data-reader-header] .safw-notices:not(:has(button,a)),
+html[data-reader-header] .safw-notices [data-sonner-toast]:not(:has(button,a)) {
+  pointer-events:none;
+}
+.qr .qr-rail-search button.bg-primary:hover {background:var(--brand);color:var(--on)}

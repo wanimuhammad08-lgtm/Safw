@@ -1,3 +1,5 @@
+import { useAuth } from "@/context/AuthContext";
+import { readerKey } from "@/components/quran/readingLog";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useOutletContext } from "react-router-dom";
@@ -78,7 +80,7 @@ export default function Home() {
   const schedule = useSchedule(place);
   const {today,times,current,sky} = schedule;
   const activePrayer = {sunrise:"fajr",qiyam:"isha"}[current?.icon] || current?.icon;
-  const last = readLocal("deenguide:last-seen-surah");
+  const last = readLocal(readerKey("last",useAuth().user?.id));
   const verse = DAILY_VERSES[today.getDate() % DAILY_VERSES.length];
   const dua = useDailyDua(today.getDate());
 
