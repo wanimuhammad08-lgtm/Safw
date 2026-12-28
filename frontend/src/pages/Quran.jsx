@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { qurancom } from "@/lib/qurancom";
 import { useAuth } from "@/context/AuthContext";
-import ReadingActivity from "@/components/quran/ReadingActivity";
 import { latestReading, readerKey } from "@/components/quran/readingLog";
 
 const TABS = [
@@ -163,7 +162,6 @@ export default function Quran() {
         <BookOpen size={17}/>Continue reading {list[lastSeen.number-1]?.englishName || lastSeen.englishName} · Ayah {lastSeen.ayah || 1}
       </Link>}
 
-      {!q.trim() && <ReadingActivity key={owner || "guest"} owner={owner}/>}
       {/* Underline Tabs */}
       <div className="library-tabs">
         {TABS.map((t) => (

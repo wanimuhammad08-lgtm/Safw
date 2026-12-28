@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { API } from "../../lib/api";
-import { prepareClip } from "./voiceClip";
+import { prepareClip } from "./voiceClip.js";
 
 export default function VoiceClip({token,lang,done}) {
   const [phase,setPhase]=useState("ready");
@@ -30,12 +30,20 @@ export default function VoiceClip({token,lang,done}) {
     }
   }
 
+  function cancelRecording(reason="") {
+    task.current?.cancel();
+    task.current=null;
+    setPhase("ready");
+    warn(reason);
+  }
+
   async function record() {
     if(task.current) return;
     let stream,recorder,timer;
     function release(){
       clearTimeout(timer);
       stream?.getTracks().forEach(track=>track.stop());
+      stream=null;
     }
     const operation={cancel:release,stop:()=>{
       if(recorder?.state==="recording") recorder.stop();
@@ -44,8 +52,10 @@ export default function VoiceClip({token,lang,done}) {
     task.current=operation;
     warn("");
     setPhase("requesting");
+    timer=setTimeout(()=>cancelRecording("Microphone permission timed out. Check your browser or choose a clip."),15000);
     try {
       stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      clearTimeout(timer);
       if(task.current!==operation) {release();return;}
       recorder=new MediaRecorder(stream);
       const pieces=[];
@@ -74,7 +84,10 @@ export default function VoiceClip({token,lang,done}) {
     task.current=operation;
     setPhase("sending");
     warn("");
-    const timer=setTimeout(operation.cancel,30000);
+    const slow=setTimeout(()=>{
+      if(task.current===operation) setPhase("waiting");
+    },10000);
+    const timer=setTimeout(operation.cancel,75000);
     try {
       const response=await fetch(API+"/quran/voice-search?language="+lang.slice(0,2),{
         method:"POST",headers:{"Content-Type":"audio/wav",Authorization:"Bearer "+token},
@@ -91,6 +104,7 @@ export default function VoiceClip({token,lang,done}) {
     } catch {
       if(task.current===operation) warn("Could not connect. Try again or type your search.");
     } finally {
+      clearTimeout(slow);
       clearTimeout(timer);
       if(task.current===operation) {task.current=null;setPhase("ready");}
     }
@@ -99,10 +113,7 @@ export default function VoiceClip({token,lang,done}) {
   useEffect(()=>{
     function hide(){
       if(document.hidden && task.current?.stop) {
-        task.current.cancel();
-        task.current=null;
-        setPhase("ready");
-        warn("Recording cancelled when you left the page.");
+        cancelRecording("Recording cancelled when you left the page.");
       }
     }
     document.addEventListener("visibilitychange",hide);
@@ -122,7 +133,11 @@ export default function VoiceClip({token,lang,done}) {
         <button type="button" className="underline py-2" onClick={()=>input.current.click()}>Choose clip</button>
       </>)}
       {phase==="recording" && <button type="button" className={action} onClick={()=>task.current?.stop()}>Stop recording</button>}
-      <span role="status">{error || ({sending:"Transcribing…",preparing:"Preparing…",requesting:"Waiting for microphone…"})[phase]}</span>
+      {(phase==="requesting" || phase==="recording") &&
+        <button className="underline py-2" type="button" onClick={()=>cancelRecording()}>Cancel</button>}
+      {(phase==="sending" || phase==="waiting") &&
+        <button type="button" className="underline py-2" onClick={()=>{task.current?.cancel();task.current=null;setPhase("ready");}}>Cancel</button>}
+      <span role="status">{error || ({sending:"Transcribing…",waiting:"Still connecting. Safw can take a minute to wake up.",preparing:"Preparing…",requesting:"Waiting for microphone…"})[phase]}</span>
     </div>
   </div>;
 }

@@ -3,7 +3,7 @@ import { Mic, Square, X } from "lucide-react";
 import { digits } from "./search";
 import { useAuth } from "../../context/AuthContext";
 
-const VoiceClip=lazy(()=>import("./VoiceClip"));
+const VoiceClip=lazy(()=>import("./VoiceClip.jsx"));
 
 // Only parse number words inside explicit navigation commands. Ordinary
 // English and Arabic text remains editable and is never treated as scripture.

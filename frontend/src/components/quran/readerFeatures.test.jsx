@@ -1,4 +1,4 @@
-import { wave } from "./voiceClip";
+import { wave } from "./voiceClip.js";
 import VersePage from "./VersePage";
 import { defaults } from "./reader";
 import { act } from "react";

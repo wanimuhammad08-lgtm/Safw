@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bookmark, CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { dayKey, readLog, streak } from "./readingLog";
 import { activityEvent, importActivity, needsConsent, syncNow, syncState, updateActivity } from "./readingSync";
@@ -86,24 +86,34 @@ export default function ReadingActivity({owner}) {
       else updateActivity(owner,action);
     } catch {toast.error("Could not save reading activity on this device.");}
   }
-  return <div className="mb-4 text-sm">
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-      <button className="dg-textlink inline-flex items-center gap-2 py-2" aria-expanded={open} onClick={()=>{expand(!open);if(!open)syncNow(owner);}}>
-        <CalendarDays size={17}/>{log.goal?minutes+" / "+log.goal+" min today":"Reading goal & history"}
-      </button>
-      <Link className="dg-textlink inline-flex items-center gap-2 py-2" to="/bookmarks"><Bookmark size={16}/>Collections</Link>
-    </div>
-    {open && <section aria-label="Reading activity" className="mt-2 rounded-xl bg-[#eaf4ef] p-4 text-[#104c44]">
+  const count=streak(log.days,now);
+  const fraction=log.goal?Math.min(1,(today?.seconds || 0)/(log.goal*60)):0;
+  return <div className="mt-2 text-sm">
+    <button type="button" aria-expanded={open} onClick={()=>{
+      expand(!open);
+      if(!open) syncNow(owner);
+    }} className="flex w-full items-center gap-2.5 py-2.5 text-left text-primary rounded-lg hover:bg-primary/5">
+      {log.goal?<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0 -rotate-90">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeOpacity=".14" strokeWidth="3"/>
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"
+          pathLength="1" strokeDasharray={fraction+" 1"}/>
+      </svg>:<CalendarDays size={17} aria-hidden="true"/>}
+      <span className="flex flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <span className="font-semibold">{log.goal?minutes+" / "+log.goal+" min today":"Reading goal & history"}</span>
+        {!!(log.goal || count) && <span className="text-xs font-medium">{count} day streak</span>}
+      </span>
+      <ChevronDown size={16} className={"shrink-0 motion-safe:transition-transform "+(open?"rotate-180":"")}/>
+    </button>
+    {open && <section aria-label="Reading activity" className="mt-1 rounded-xl bg-[#eaf4ef] p-4 text-[#104c44]">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <label className="font-semibold">Daily reading goal
+        <label className="font-semibold flex flex-wrap justify-between items-center w-full gap-2">Daily reading goal
           <select value={log.goal} onChange={e=>{
             const goal=Number(e.target.value);
             save({goal});
-          }} className="ml-3 rounded-lg bg-card p-2">
+          }} className="rounded-lg bg-card p-2">
             {[0,1,5,10,15,20,30,45,60].map(n=><option key={n} value={n}>{n?n+" min":"Off"}</option>)}
           </select>
         </label>
-        <strong>{streak(log.days,now)} day streak</strong>
       </div>
       <p className="mt-2 text-xs leading-relaxed">Choose a goal to track active reading time. Tracking pauses after 90 seconds of inactivity.</p>
       {cloud?<div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">

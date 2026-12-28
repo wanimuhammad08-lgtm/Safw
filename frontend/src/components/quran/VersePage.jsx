@@ -1,7 +1,7 @@
 import { Root, Trigger, Portal, Content, Item, CheckboxItem, ItemIndicator, Label } from "@radix-ui/react-dropdown-menu";
 import { Link } from "react-router-dom";
 import { memo, useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Code2, Languages, Pin, Repeat, Settings, MessageSquareText, AudioLines, Book, Network, Lightbulb, Bookmark, Play, Pause, Share2, Copy, PenLine, MoreHorizontal, BookOpen, Layers, GraduationCap, MessagesSquare } from "lucide-react";
+import { Check, ChevronDown, Code2, Languages, Pin, Repeat, SlidersHorizontal, MessageSquareText, AudioLines, Book, Network, Lightbulb, Bookmark, Play, Pause, Share2, Copy, PenLine, MoreHorizontal, BookOpen, Layers, GraduationCap, MessagesSquare } from "lucide-react";
 import { toast } from "sonner";
 import { formatVerse } from "./exportVerse";
 import useIndopak from "./useIndopak";
@@ -16,7 +16,7 @@ const options = [
   ["words","Word by word",BookOpen], ["repeat","Repeat verse",Repeat],
   ["Translation","Translations",Languages], ["feedback","Translation feedback",MessageSquareText],
   ["embed","Embed verse",Code2],
-  ["Audio","Audio settings",AudioLines], ["Arabic","Reading settings",Settings],
+  ["Audio","Audio settings",AudioLines], ["Arabic","Reading settings",SlidersHorizontal],
 ];
 
 // Keep the verse identity on the portalled buttons. Clicks from the menu

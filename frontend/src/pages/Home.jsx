@@ -1,4 +1,5 @@
 import { useAuth } from "@/context/AuthContext";
+import ReadingActivity from "@/components/quran/ReadingActivity";
 import { latestReading } from "@/components/quran/readingLog";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -100,6 +101,7 @@ export default function Home() {
       {last?.number && <Link className="dg-textlink mt-3 inline-flex py-2" to={"/quran/"+last.number+"#ayah="+(last.ayah || 1)}>
         <BookOpen size={16}/> Continue {last.englishName || "reading"} · Ayah {last.ayah || 1}<ChevronRight size={15}/>
       </Link>}
+      <ReadingActivity key={owner || "guest"} owner={owner}/>
       <section className="sf-section">
         <div className="sf-title"><h2>Explore</h2><Link to="/more">All tools <ChevronRight size={14}/></Link></div>
         <div className="explore">

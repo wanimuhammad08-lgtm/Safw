@@ -3,7 +3,7 @@ import { readerKey } from "../components/quran/readingLog";
 import { useReadingActivity } from "../components/quran/ReadingActivity";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { Bookmark, Pin, ArrowLeft, ArrowRight, ChevronDown, Info, Languages, Loader2, Pause, Play, Settings } from "lucide-react";
+import { Bookmark, Pin, ArrowLeft, ArrowRight, ChevronDown, Info, Languages, Loader2, Pause, Play, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { flushSync } from "react-dom";
 import usePassage from "../components/quran/usePassage";
@@ -408,7 +408,7 @@ function Reader({unit,id}) {
               onClick={()=>save({...prefs,mode})}><ModeIcon mode={title==="Reading"?"reading":mode}/><span>{title}</span></button>;
           })}
         </div>
-        <button aria-label="Reading settings" title="Reading settings" onClick={()=>open("Arabic",current)}><Settings className="qr-settings-icon" fill="currentColor"/></button>
+        <button aria-label="Reading settings" title="Reading settings" onClick={()=>open("Arabic",current)}><SlidersHorizontal className="qr-settings-icon"/></button>
       </div>
       <div ref={bar} className="qr-meter"/>
     </div>
