@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bookmark, ChevronDown, ChevronRight, Pin, X } from "lucide-react";
 import { toast } from "sonner";
 import { quran } from "../../lib/api";
+import { translationItem } from "./translationGroups";
 import { qurancom } from "../../lib/qurancom";
 import { useAuth } from "../../context/AuthContext";
 import { privateHeaders } from "../../lib/privateHeaders";
@@ -169,8 +170,8 @@ function CompareVerse({id,local,editions,ids,go,remove,chapters}) {
       !verse ? <p role="status">Loading verse…</p> : <>
         <div className="qr-quote" dir="rtl" lang="ar">{verse.text_uthmani}</div>
         {ids.map(i=>{
-          const t=verse.translations?.find(x=>x.resource_id===i);
-          return <div key={i} className="qr-trans"><div dir="auto">{t?plain(t.text):"Translation unavailable"}</div><small>{credit(editions,i)}</small></div>;
+          const t=translationItem(verse,i);
+          return <div key={i} className="qr-trans"><div dir="auto">{t?plain(t.text):"Translation unavailable"}</div><small>{credit(editions,i)}{i===1014 && verse.muyassar && " · "+verse.muyassar.label}</small></div>;
         })}
       </>}
   </article>;

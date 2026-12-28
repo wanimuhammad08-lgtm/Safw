@@ -1,3 +1,4 @@
+import { attachGroups } from "./translationGroups";
 import { pageWords } from "./pageMap";
 
 export const extendedLanguages = { sd:"سنڌي", zh:"简体中文", fr:"Français", sq:"Shqip", dv:"ދިވެހި", inh:"ʁəlʁɑj mot", ml:"മലയാളം" };
@@ -69,7 +70,7 @@ export function attachMeanings(rows, pages, language) {
 
 export function formatVerses(chapter, verses, ids) {
   if (verses.length !== chapter.versesCount) throw Error("Incomplete chapter");
-  return verses.map((v, i) => {
+  const rows=verses.map((v, i) => {
     const words=v.words;
     const marker=String(i+1).replace(/\d/g,digit=>"٠١٢٣٤٥٦٧٨٩"[digit]);
     if (v.verse_number!==i+1 || v.verse_key!==chapter.number+":"+(i+1) || !v.text_uthmani?.trim() ||
@@ -79,6 +80,7 @@ export function formatVerses(chapter, verses, ids) {
             : word.char_type_name!=="word" || !word.text_uthmani?.trim()))) throw Error("Incomplete verse");
     return { ...v, words:pageWords(v), translations: ids.map(id => v.translations?.find(t => t.resource_id === id)).filter(Boolean) };
   });
+  return ids.includes(1014) ? attachGroups(chapter.number,rows) : rows;
 }
 
 export function credit(list, id) {

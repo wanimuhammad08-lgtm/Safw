@@ -34,11 +34,11 @@ afterEach(()=>{
 });
 const chapter={number:1,englishName:"Al-Fatihah",versesCount:7};
 const verses=[1,2].map(n=>({verse_number:n,verse_key:"1:"+n,words:[],translations:[],page_number:1,juz_number:1,hizb_number:1}));
-function Example({kind}){
+function Example({kind,missing=false}){
   const [panel,set]=useState({kind,n:1});
-  const [prefs,save]=useState(defaults);
-  const tafsirs=[{id:169,name:"English edition",language_name:"english"},{id:160,name:"Urdu edition",language_name:"urdu"}];
-  return panel?<ReaderPanels {...{chapter,chapters:[chapter],panel,verses,prefs,tafsirs,save}}
+  const [prefs,save]=useState(missing?{...defaults,tafsir:91}:defaults);
+  const tafsirs=[{id:91,name:"Al-Sa’di",language_name:"arabic"},{id:16,name:"Al-Muyassar",language_name:"arabic"},{id:169,name:"English edition",language_name:"english"},{id:160,name:"Urdu edition",language_name:"urdu"}];
+  return panel?<ReaderPanels {...{chapter,chapters:[chapter],panel,verses:missing?[{...verses[0],verse_key:"16:64"}]:verses,prefs,tafsirs,save}}
     pinned={[]} noteStore={{}} open={(kind,n)=>set({kind,n})} close={()=>set(null)}/>:<span>Closed</span>;
 }
 const render=kind=>act(async()=>{root.render(<MemoryRouter><Example kind={kind}/></MemoryRouter>);});
@@ -237,4 +237,15 @@ test("player speed is adjustable in place and the tooltip shortcut opens Word by
   await act(async()=>toggle.querySelector("input").click());
   await act(async()=>document.querySelector(".qr-tip-options").click());
   expect(document.querySelector("[role=dialog]").textContent).toContain("Below each word");
+});
+
+test("a source gap offers another named tafsir on exactly the same verse",async()=>{
+  qurancom.tafsir.mockRejectedValueOnce(new Error("unavailable"));
+  await act(async()=>root.render(<MemoryRouter><Example kind="tafsir" missing/></MemoryRouter>));
+  const notice=document.querySelector(".qr-missing-study");
+  expect(notice.textContent).toContain("Al-Sa’di has no published entry on Quran.com for 16:64");
+  await act(async()=>notice.querySelector("button").click());
+  expect(qurancom.tafsir).toHaveBeenLastCalledWith(16,"16:64");
+  expect(document.querySelector(".qr-missing-study")).toBeNull();
+  expect(document.querySelector(".qr-commentary").textContent).toContain("commentary");
 });

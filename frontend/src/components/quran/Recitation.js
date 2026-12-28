@@ -252,10 +252,17 @@ export class Recitation {
     this.update({ word:null });
     for (const kind of ["Translation","Tafsir"]) {
       if (!prefs["speak"+kind]) continue;
+      // Never read another selected author when the primary edition is missing.
+      // A grouped passage is spoken at its anchor, or once if playback starts inside it.
+      const primary=prefs.translations?.[0];
+      if(kind==="Translation" && primary===1014 && verse.muyassar &&
+          this.n!==verse.muyassar.first && this.n!==this.plan.from) continue;
       this.update({ phase:kind });
       try {
         const translation = kind === "Translation";
-        const item = translation ? verse.translations[0] : await qurancom.tafsir(prefs.tafsir,verse.verse_key);
+        const item = translation
+          ? verse.translations.find(t=>t.resource_id===primary) || (primary===1014 && verse.muyassar?.item)
+          : await qurancom.tafsir(prefs.tafsir,verse.verse_key);
         if (token !== this.generation) return;
         const source = (translation ? editions : tafsirs).find(x=>x.id === item?.resource_id);
         if (!item?.text || !window.speechSynthesis) throw Error();

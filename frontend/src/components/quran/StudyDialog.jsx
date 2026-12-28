@@ -99,7 +99,7 @@ export default function StudyDialog(props) {
       </div>
       {sizing && <TextControls {...{size,resize}}/>}
       <div className="qr-resource-content" key={kind}>
-        {kind==="tafsir"?<TafsirModal {...props} prefs={{...prefs,tafsir}} studySize={size}/>:<VerseStudy {...props}/>}
+        {kind==="tafsir"?<TafsirModal {...props} prefs={{...prefs,tafsir}} studySize={size} chooseTafsir={setLinked}/>:<VerseStudy {...props}/>}
       </div>
     </div>
   </>;

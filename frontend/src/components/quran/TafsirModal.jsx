@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Minus, Plus, Loader2 } from "lucide-react";
 import { qurancom } from "../../lib/qurancom";
+import { knownTafsirGap } from "./translationGroups";
 import { credit, plain } from "./reader";
 
 // Render provider headings and paragraphs as React text only. Never insert
@@ -44,7 +45,7 @@ export function Editions({tafsirs,prefs,save}) {
   </>;
 }
 
-export default function TafsirModal({ panel, prefs, verses, editions, chapter, studySize }) {
+export default function TafsirModal({ panel, prefs, verses, editions, chapter, studySize, tafsirs=[], chooseTafsir }) {
   const { kind, n, id, edition } = panel;
   const v = verses[n-1];
   const [response, set] = useState(null);
@@ -53,6 +54,10 @@ export default function TafsirModal({ panel, prefs, verses, editions, chapter, s
   const [language,lang]=useState("en");
   const [author,choose]=useState("ashur");
   const info=kind==="info", tafsir=kind==="tafsir";
+  const selected=tafsirs.find(t=>t.id===prefs.tafsir);
+  const alternatives=tafsir && selected && chooseTafsir ? tafsirs.filter(t=>
+    t.id!==selected.id && t.language_name===selected.language_name && !knownTafsirGap(t.id,v.verse_key)
+  ).slice(0,2) : [];
   const first=verses[0],last=verses.at(-1);
   const interval=key=>first[key]===last[key]?first[key]:first[key]+" – "+last[key];
   const facts={"Revelation":chapter.revelationType,"Revelation order":chapter.revelationOrder,
@@ -91,6 +96,13 @@ export default function TafsirModal({ panel, prefs, verses, editions, chapter, s
       {tafsir && result?.verses?.length>1 && <small>Commentary on {result.verses[0]}–{result.verses.at(-1)}</small>}
       {!result ? <Loader2 aria-label="Loading text" className="animate-spin"/> :
         result.text || result.short_text ? <Article html={result.text || result.short_text} size={studySize || size}/> :
+        tafsir && knownTafsirGap(prefs.tafsir,v.verse_key) ?
+        <div className="qr-missing-study">
+          <p role="status"><bdi>{selected?.name || "Tafsir "+prefs.tafsir}</bdi> has no published entry on Quran.com for {v.verse_key}.</p>
+          {alternatives.length>0 && <><p>Read another tafsir for this verse</p>
+            {alternatives.map(t=><button key={t.id} dir="auto" onClick={()=>chooseTafsir(t.id)}>{t.name}</button>)}</>}
+          <button onClick={()=>retry(a=>a+1)}>Check again</button>
+        </div> :
         <div role="status"><p>This resource is currently unavailable.</p><button className="qr-primary" onClick={()=>retry(a=>a+1)}>Retry</button></div>}
       {tafsir && <small dir="auto">{result?.resource_name || result?.source}</small>}
       <small>Quran {info?chapter.number:v.verse_key} · Quran Foundation</small>

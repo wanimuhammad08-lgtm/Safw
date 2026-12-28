@@ -867,3 +867,13 @@ html[data-reader-header=compact]:has(.sf-site-header:has(:focus-visible) + main 
 @media(prefers-reduced-motion:no-preference) {
   .qr-tip-options,.qr-player {animation:qr-appear .18s ease-out}
 }
+
+.qr-missing,.qr-shared button,.qr-missing-study {font-size:14px;line-height:1.6;color:var(--soft);overflow-wrap:anywhere}
+.qr-shared .qr-translation {display:block;margin-block:6px}
+.qr .qr-shared button,.qr-missing button,.qr-missing-study button {
+  color:var(--brand);font-weight:600;text-decoration:underline;text-underline-offset:3px;
+  padding:6px 2px;min-height:36px;max-width:100%;text-align:start;white-space:normal
+}
+.qr-missing button+button,.qr-missing-study button {margin-inline-end:14px}
+.qr-missing button+button {display:block}
+.qr-missing-study p+p {margin-top:14px}

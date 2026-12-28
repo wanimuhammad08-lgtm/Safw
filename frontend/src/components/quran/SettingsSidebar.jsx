@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { hasTranslation, translationItem } from "./translationGroups";
 import { qurancom } from "../../lib/qurancom";
 import { Minus, Plus, RotateCcw, ChevronRight, AudioLines, AlignLeft, AlignJustify, List } from "lucide-react";
 import { defaults, credit, languages, reciterName, plain } from "./reader";
@@ -44,24 +45,25 @@ const layouts=[
 ];
 
 function TranslationPreview({v,draft,editions}) {
-  const [extra,set]=useState([]);
+  const [extra,set]=useState(null);
   const [pending,wait]=useState(false);
-  const missing=draft.translations.filter(id=>!v.translations.some(t=>t.resource_id===id)).join(",");
+  const missing=draft.translations.filter(id=>!hasTranslation(v,id)).join(",");
   useEffect(()=>{
     if(!missing) return;
     const ac=new AbortController();
     wait(true);
     qurancom.verse(v.verse_key,missing.split(",").map(Number),ac.signal).then(row=>{
-      if(!ac.signal.aborted)set(row.verse_key===v.verse_key?row.translations || []:[]);
-    }).catch(()=>{if(!ac.signal.aborted)set([]);}).finally(()=>{if(!ac.signal.aborted)wait(false);});
+      if(!ac.signal.aborted)set(row.verse_key===v.verse_key?row:null);
+    }).catch(()=>{if(!ac.signal.aborted)set(null);}).finally(()=>{if(!ac.signal.aborted)wait(false);});
     return ()=>ac.abort();
   },[missing,v.verse_key]);
   return <div inert style={{"--translation-size":draft.translationSize+"px"}}>
     {draft.translations.map(id=>{
-      const t=[...v.translations,...extra].find(item=>item.resource_id===id);
+      const row=hasTranslation(v,id)?v:extra;
+      const t=row && translationItem(row,id);
       return <div key={id} className="qr-trans">
         {t?<Translation item={t} n={v.verse_number}/>:<small>{pending?"Loading preview…":"Preview unavailable"}</small>}
-        <small className="qr-by">{credit(editions,id)}</small>
+        <small className="qr-by">{credit(editions,id)}{id===1014 && row?.muyassar && " · "+row.muyassar.label}</small>
       </div>;
     })}
   </div>;

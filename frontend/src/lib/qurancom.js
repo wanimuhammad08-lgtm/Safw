@@ -1,7 +1,15 @@
+import { muyassarRange } from "../components/quran/translationGroups";
 import axios from "axios";
 import { quran } from "./api";
 
 const quranApi = axios.create({ timeout: 22000, baseURL: "https://api.quran.com/api/v4" });
+
+// Public v4 can omit an entire ayah when the only requested edition
+// has no record. Include the complete edition 20 for the verse list only.
+// currentEditions filters each response down to the user's selection.
+function publicEditions(ids) {
+  return [...new Set([...ids.map(Number),20])].join(",");
+}
 
 // Keep a translation and its footnotes on the same provider revision.
 // Some public edition IDs are absent from the newer catalog and vice versa.
@@ -10,10 +18,11 @@ export async function currentEditions(rows, requested, chapter, page, ayah, sign
   const updates = new Map();
   let wordRows;
   for (let start=0; start<ids.length; start+=10) {
-    if (signal?.aborted) return rows;
+    if (signal?.aborted) throw signal.reason || new DOMException("Aborted","AbortError");
     const batch=ids.slice(start,start+10);
     const complete = rows.every(v=>batch.every(id=>v.translations?.some(t=>t.resource_id===id)));
     const data = await quran.readerTranslations(chapter,batch,page,ayah,signal,complete?6000:20000).catch(()=>null);
+    if (signal?.aborted) throw signal.reason || new DOMException("Aborted","AbortError");
     if (data?.source !== "quran-foundation") continue;
     wordRows ??= data.words;
     for (const row of rows) {
@@ -102,7 +111,7 @@ export const qurancom = {
   tafsirs: () => quran.readerTafsirs().catch(()=>quranApi.get("/resources/tafsirs?language=en").then(r => r.data.tafsirs)),
   tafsir: (edition, key) => quran.readerTafsir(edition,key).then(result => {
     if (result?.source !== "quran-foundation" || result.resource_id !== Number(edition) ||
-        !Array.isArray(result.verses) || !result.verses.includes(key) || !result.text) throw Error("Tafsir unavailable for this verse");
+        !Array.isArray(result.verses) || !result.verses.includes(key) || typeof result.text!=="string" || !result.text.trim()) throw Error("Tafsir unavailable for this verse");
     return result;
   }),
   footnote: (id,source) => source==="quran-foundation" ? quran.readerFootnote(id)
@@ -120,11 +129,22 @@ export const qurancom = {
   },
   pageStart: page => quranApi.get("/verses/by_page/" + page, { params: { per_page: 1 } }).then(r => r.data.verses[0]),
   verse: (key, translations, signal) => quranApi.get("/verses/by_key/"+key,{
-    signal, params:{fields:"text_uthmani,text_indopak",translations:translations.join(",")}
+    signal, params:{fields:"text_uthmani,text_indopak",translations:publicEditions(translations)}
   }).then(async r=>{
     if (r.data.verse?.verse_key!==key) throw Error("Incorrect verse");
     const [s,n]=key.split(":");
-    return (await currentEditions([r.data.verse],translations,s,1,n,signal))[0];
+    const [row]=await currentEditions([r.data.verse],translations,s,1,n,signal);
+    const group=translations.includes(1014) && muyassarRange(key);
+    if (group) {
+      const direct=row.translations.find(t=>t.resource_id===1014);
+      if (direct && group.first===Number(n)) row.muyassar={...group,item:direct};
+      if (!direct && group.first!==Number(n)) {
+        const anchor=await qurancom.verse(s+":"+group.first,[1014],signal).catch(()=>null);
+        const item=anchor?.translations.find(t=>t.resource_id===1014);
+        if(item) row.muyassar={...group,item};
+      }
+    }
+    return row;
   }),
   search: (query,page,signal) => quranApi.get("/search",{
     signal, params:{q:query,page,size:12,language:"en"}
@@ -142,14 +162,14 @@ export const qurancom = {
     const fetchPage = page => quranApi.get("/verses/by_chapter/" + chapter, {
       signal,
       params: {
-        language, words: true, translations,
+        language, words: true, translations:publicEditions(ids),
         fields: "text_uthmani,text_indopak",
         word_fields: "text_uthmani,text_uthmani_tajweed,text_indopak,code_v1,code_v2,v1_page,v2_page",
         page, per_page: 50
       }
     }).then(r=>r.data);
-    const first = await fetchPage(1);
     const ids = translations.split(",").map(Number);
+    const first = await fetchPage(1);
     const pages = await Promise.all(Array.from({length:first.pagination.total_pages},async (_,i)=>{
       const data = i ? await fetchPage(i+1) : first;
       return currentEditions(data.verses,ids,chapter,i+1,undefined,signal);

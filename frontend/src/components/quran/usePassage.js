@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { quran } from "../../lib/api";
 import { qurancom } from "../../lib/qurancom";
 import { attachMeanings, extendedLanguages, formatVerses } from "./reader";
@@ -46,7 +45,6 @@ export default function usePassage(unit,id,prefs) {
         throw Error("Mushaf page mismatch");
       }
       set(result);
-      if(rows.some(v=>v.translations.length<ids.split(",").length)) toast.info("Some selected translations are unavailable for this passage.");
       loading(false);
     }
     load().catch(()=>{if(!signal.aborted){fail(true);loading(false);ac.abort();}});

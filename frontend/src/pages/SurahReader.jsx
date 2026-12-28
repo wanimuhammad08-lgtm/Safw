@@ -13,6 +13,7 @@ import { credit, plain, preferences, prefKey } from "../components/quran/reader"
 import { TajweedKey } from "../components/quran/TajweedKey";
 import { WordTip } from "../components/quran/Words";
 import ChapterEnd from "../components/quran/ChapterEnd";
+import { hasTranslation } from "../components/quran/translationGroups";
 import VersePage from "../components/quran/VersePage";
 import { useVerseNotes } from "../components/quran/useVerseNotes";
 import Player from "../components/quran/Player";
@@ -102,6 +103,10 @@ function Reader({unit,id}) {
   const pending = useRef(null);
   const pages=useMemo(()=>groupPages(parts,single),[parts,single]);
   const visible=useMemo(()=>parts.flatMap(part=>part.visible),[parts]);
+  const gaps=useMemo(()=>{
+    const rows=single ? visible.filter(v=>v.verse_number===single) : visible;
+    return prefs.translations.map(id=>({id,count:rows.filter(v=>!hasTranslation(v,id)).length})).filter(g=>g.count);
+  },[visible,single,prefs.translations]);
   const fallback=useMemo(()=>visible.some(v=>v.translations.some(t=>t.source!=="quran-foundation")),[visible]);
   const open = useCallback((kind,n=1,props={})=>setPanel({kind,n,...props}),[]);
   const close = ()=>setPanel(null);
@@ -332,6 +337,7 @@ function Reader({unit,id}) {
     } else if (action==="bookmark") bookmark(verse);
     else if (action==="copy") copy([verse]);
     else if (action==="share") open("share",n,{surah});
+    else if (action==="tafsir" && edition==="157" && verse?.verse_key==="37:110") open("tafsir",n,{surah,linkedEdition:157});
     else if (action) open(action,n,{surah,id,edition:Number(edition),source:button.dataset.source});
   }
   const here = verses[current-1] || verses[0];
@@ -413,6 +419,11 @@ function Reader({unit,id}) {
       <button disabled={single>=verses.length} aria-label="Next ayah" onClick={()=>navigate("?verse="+(single+1))}><ArrowRight/></button>
     </div> : null}
     {busy && <p role="status">Updating translations…</p>}
+    {!busy && !single && gaps.length>0 && prefs.mode!=="arabic" && <div className="qr-version" role="status">
+      {gaps.map(({id,count})=><div key={id}><bdi>{credit(editions,id)}</bdi> · Translation unavailable for {count} {count===1?"verse":"verses"} in this passage.</div>)}
+      <button onClick={()=>open("Translation",current)}>Choose another translation</button>
+      <button onClick={()=>{pending.current=current;retry();}}>Retry</button>
+    </div>}
     {!busy && fallback && prefs.mode!=="arabic" && <div className="qr-version" role="status">
       Some translations use the public Quran.com edition. Wording and footnotes may differ.
       <button onClick={()=>{pending.current=current;retry();}}>Retry latest edition</button>

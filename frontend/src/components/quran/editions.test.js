@@ -1,6 +1,6 @@
 import { currentEditions, qurancom } from "../../lib/qurancom";
 import { quran } from "../../lib/api";
-vi.mock("../../lib/api",()=>({quran:{readerTranslations:vi.fn(),readerInfo:vi.fn()}}));
+vi.mock("../../lib/api",()=>({quran:{readerTranslations:vi.fn(),readerInfo:vi.fn(),readerTafsir:vi.fn()}}));
 
 test("translations use exact verse keys and keep the requested edition order",async()=>{
   const rows=[1,2].map(n=>({verse_key:"1:"+n,translations:[{resource_id:20,text:"original"}]}));
@@ -47,4 +47,35 @@ test("current word records require matching IDs and respect the selected languag
   expect(result[0].text_uthmani).toBe("updated");
   expect(result[0].translation.text).toBe("current");
   expect(result[1].translation.text).toBe("original");
+});
+
+const get=vi.hoisted(()=>vi.fn());
+vi.mock("axios",()=>({default:{create:()=>({get})}}));
+
+test("a translation with missing rows cannot remove ayahs or introduce an unselected edition",async()=>{
+  const rows=[1,2,3].map(n=>({verse_key:"108:"+n,translations:[{resource_id:20,text:"control"}]}));
+  get.mockResolvedValueOnce({data:{verses:rows,pagination:{total_pages:1}}});
+  quran.readerTranslations.mockResolvedValue({source:"quran-foundation",verses:{}});
+  const chapter=await qurancom.verses(108,"81","en");
+  expect(get.mock.calls.at(-1)[1].params.translations).toBe("81,20");
+  expect(chapter.map(r=>r.verse_key)).toEqual(["108:1","108:2","108:3"]);
+  expect(chapter.flatMap(r=>r.translations)).toEqual([]);
+  get.mockResolvedValueOnce({data:{verse:rows[2]}});
+  expect((await qurancom.verse("108:3",[81])).translations).toEqual([]);
+  expect(get.mock.calls.at(-1)[1].params.translations).toBe("81,20");
+});
+
+test("a pinned continuation displays its exact anchor without manufacturing a standalone record",async()=>{
+  get.mockResolvedValueOnce({data:{verse:{verse_key:"37:3"}}}).mockResolvedValueOnce({data:{verse:{verse_key:"37:1"}}});
+  quran.readerTranslations.mockResolvedValue({source:"quran-foundation",verses:{"37:1":[{resource_id:1014,text:"anchor"}]}});
+  const v=await qurancom.verse("37:3",[1014]);
+  expect(v.translations).toEqual([]);
+  expect(v.muyassar).toMatchObject({label:"37:1–4",item:{text:"anchor",resource_id:1014}});
+});
+
+test("tafsir rejects a blank entry or a passage that excludes the requested verse",async()=>{
+  for (const [verses,text] of [[["16:64"],"  "],[["16:63"],"adjacent"]]) {
+    quran.readerTafsir.mockResolvedValueOnce({resource_id:91,source:"quran-foundation",verses,text});
+    await expect(qurancom.tafsir(91,"16:64")).rejects.toThrow();
+  }
 });

@@ -164,3 +164,22 @@ test("a verse file shorter than its timing range still plays without a wrong lab
   expect(status).toMatchObject({playing:true,verse:1,word:null});
   engine.stop();
 });
+
+test("narration never substitutes the second author when the first is missing",async()=>{
+  const {engine}=make();
+  const opts=engine.options();
+  opts.prefs={...opts.prefs,speakTranslation:true,translations:[81,20]};
+  opts.verses=[{translations:[{resource_id:20,text:"control"}]}];
+  opts.editions=[{id:20}];
+  const speak=vi.fn(s=>s.onend());
+  vi.stubGlobal("speechSynthesis",{speak,cancel:vi.fn()});
+  vi.stubGlobal("SpeechSynthesisUtterance",class {});
+  try {
+    engine.plan={from:1,to:1,each:1,pass:1,times:1,round:1};
+    engine.n=1;
+    engine.state="playing";
+    await engine.advance();
+    expect(opts.error).toHaveBeenCalledWith("Translation narration unavailable");
+    expect(speak).not.toHaveBeenCalled();
+  } finally {vi.unstubAllGlobals();}
+});
