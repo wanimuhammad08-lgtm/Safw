@@ -33,6 +33,12 @@ function flush() {
   for (const job of jobs) {
     const {width,size,printed,font}=job;
     const metrics=measure(job.tokens);
+    // The first layout read can itself start a Unicode font download. Reading
+    // document.fonts.ready before that point returns an already-settled promise.
+    if (!font && document.fonts && !job.waiting) {
+      job.waiting=true;
+      document.fonts.ready.then(job.refit);
+    }
     const layout=printed && printedLayout(metrics,width-2,size,font);
     job.gap=printed ? layout.gap : font ? 0 : size*.12;
     job.rows=printed ? layout.rows : arrangeLines(metrics,width-2,job.gap,false);
@@ -87,10 +93,10 @@ export default memo(function Mushaf({list, prefs, font, page, single, active}) {
       printed:prefs.mushafLines && !single && prefs.size<=32};
     let live=true;
     const fit=()=>{if(live) schedule(job);};
+    job.refit=fit;
     fit();
     const observer = new ResizeObserver(()=>{if(job.width!==root.clientWidth) fit();});
     observer.observe(root);
-    if (!font && document.fonts?.status==="loading") document.fonts.ready.then(fit);
     return () => {
       live=false;
       queue.delete(job);

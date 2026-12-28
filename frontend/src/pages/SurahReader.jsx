@@ -49,6 +49,14 @@ function Reader({unit,id}) {
   const location = useLocation(), navigate = useNavigate();
   const requested = Number(new URLSearchParams(location.search).get("verse"));
   const [prefs, setPrefs] = useState(preferences);
+  // Start the Unicode face while fetching verses so a fast scroll never
+  // has to wait for a page-specific glyph set to see readable text.
+  useEffect(()=>{
+    if (prefs.mode==="translation" || !document.fonts?.load) return;
+    const face=prefs.script==="indopak"?"SafwIndoPak":
+      prefs.script==="uthmani" && prefs.font==="amiri"?'"Amiri Quran"':"QpcHafs";
+    document.fonts.load("32px "+face,"ا").catch(()=>{ /* Retain the local script fallback. */ });
+  },[prefs.mode,prefs.script,prefs.font]);
   const scoped=unit!=="surah";
   const {parts,error,busy,retry}=usePassage(unit,id,prefs);
   const [cursor,point]=useState(null);
