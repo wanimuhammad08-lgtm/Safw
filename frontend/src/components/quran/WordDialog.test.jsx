@@ -48,9 +48,9 @@ test("desktop navigation exposes direct surah links, verse jumps, juz and page c
   expect(host.querySelector("a").getAttribute("href")).toBe("/quran/1");
   const choose=tab=>act(()=>Array.from(host.querySelectorAll(".qr-rail-tabs button")).find(b=>b.textContent===tab).click());
   expect([...host.querySelectorAll(".qr-rail-tabs button")].map(el=>el.textContent))
-    .toEqual(["Surah","Verse","Juz","Page","Hizb","Quran"]);
+    .toEqual(["Surah","Verse","Juz","Page","Hizb","Search"]);
   expect(host.textContent).not.toContain("Ctrl K");
-  choose("Quran");
+  choose("Search");
   expect(host.querySelector('[aria-label="Search Quran"]')).toBeTruthy();
   expect(host.textContent).not.toContain("Saved");
   choose("Verse");

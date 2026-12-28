@@ -74,7 +74,7 @@ const tabs = ["Surah","Verse","Juz","Page","Hizb","Quran"];
 
 export function NavigationTabs({tab,select}) {
   return <div role="group" aria-label="Navigation" className="qr-rail-tabs">
-    {tabs.map(t=><button key={t} type="button" aria-pressed={tab===t} onClick={()=>select(t)}>{t}</button>)}
+    {tabs.map(t=><button key={t} type="button" aria-pressed={tab===t} onClick={()=>select(t)}>{t==="Quran"?"Search":t}</button>)}
   </div>;
 }
 
