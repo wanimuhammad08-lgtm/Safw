@@ -1,5 +1,5 @@
 import { qurancom } from "../../lib/qurancom";
-import { afterVerse, audioUrl, plain, positionAt, timeline, verseTiming } from "./reader";
+import { afterVerse, audioUrl, plain, positionAt, recordingFits, timeline, verseTiming } from "./reader";
 
 // One media element owns playback. Only the player receives clock updates.
 // Each new command invalidates pending requests, speech, delays and frame callbacks.
@@ -11,6 +11,7 @@ export class Recitation {
     this.samples = new Audio();
     this.generation = 0;
     this.audio.onended = () => this.advance();
+    this.audio.ondurationchange = () => this.checkRecording();
     this.audio.ontimeupdate = () => this.tick();
     this.audio.onerror = () => this.fail();
     this.audio.onplaying = () => this.frame();
@@ -53,7 +54,7 @@ export class Recitation {
   destroy() {
     this.cancel();
     const a = this.audio;
-    a.onended = a.onerror = a.ontimeupdate = a.onplaying = a.onwaiting = a.onpause = null;
+    a.ondurationchange = a.onended = a.onerror = a.ontimeupdate = a.onplaying = a.onwaiting = a.onpause = null;
     a.removeAttribute("src");
     a.load();
   }
@@ -165,6 +166,23 @@ export class Recitation {
     }
   }
 
+  checkRecording() {
+    if (!["playing","paused"].includes(this.state) || !this.times ||
+        recordingFits(this.times,this.audio.duration,!!this.track)) return true;
+    if (this.track && this.state==="playing") {
+      // Start this ayah with the selected reciter's own verse recording.
+      this.fail();
+      return false;
+    }
+    if (!this.track) {
+      // A verse-only recording has no other clock we can safely use.
+      this.times[0].segments=[];
+      this.buffered=null;
+      this.update({word:null,through:null});
+    }
+    return true;
+  }
+
   frame() {
     cancelAnimationFrame(this.raf);
     this.tick();
@@ -172,7 +190,7 @@ export class Recitation {
   }
 
   tick() {
-    if (this.state !== "playing" || this.audio.seeking || this.audio.readyState < 3) return;
+    if (this.state !== "playing" || this.audio.seeking || this.audio.readyState < 3 || !this.checkRecording()) return;
     const ms = this.audio.currentTime * 1000;
     const { verse, word, through } = positionAt(this.times, ms);
     // Some media elements briefly report the previous verse during a seek.
@@ -180,7 +198,11 @@ export class Recitation {
     if (verse > this.n) {
       const next = afterVerse(this.plan,this.n);
       const { speakTranslation, speakTafsir } = this.options().prefs;
-      if (next?.next !== this.n + 1 || this.plan.delay || speakTranslation || speakTafsir) {
+      // Continuous playback used to bypass load() and its paired verse
+      // fallback. Re-enter it only at a boundary that needs another file.
+      const needsFile=this.options().prefs.playTip && !this.times[verse-1]?.segments.length;
+      if (next?.next !== this.n + 1 || verse!==next.next || needsFile ||
+          this.plan.delay || speakTranslation || speakTafsir) {
         this.advance();
         return;
       }

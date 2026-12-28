@@ -121,3 +121,45 @@ test("a queued pause from a prior recording cannot interrupt the current one",as
   audio.onpause();
   expect(status.playing).toBe(false);
 });
+
+test("continuous playback switches to paired verse audio at a missing cue",async()=>{
+  const {engine,audio,status}=make(5);
+  engine.options().prefs.playTip=true;
+  engine.options().verses=[file.timestamps[0],{verse_key:"1:2",words:[{position:1},{position:2}]}];
+  qurancom.verseAudio.mockResolvedValue({url:"paired.mp3",segments:[[0,1,0,50],[1,2,50,120]]});
+  engine.start(1);
+  await vi.waitFor(()=>expect(audio.play).toHaveBeenCalledOnce());
+  audio.currentTime=.105;
+  engine.tick();
+  await vi.waitFor(()=>expect(status.single).toBe(true));
+  expect(qurancom.verseAudio).toHaveBeenCalledWith("1:2",5,expect.anything());
+  expect(audio.src).toContain("/paired.mp3");
+  audio.currentTime=.06;
+  engine.tick();
+  expect(status).toMatchObject({verse:2,word:2});
+  engine.stop();
+});
+
+test("a mismatched chapter duration uses the same reciter without replaying old cues",async()=>{
+  const {engine,audio,status}=make(3);
+  qurancom.chapterAudio.mockResolvedValue({...file,timestamps:[file.timestamps[0],{...file.timestamps[1],timestamp_to:10000}]});
+  qurancom.verseAudio.mockResolvedValue({url:"matched.mp3",segments:[[0,1,0,50],[1,2,50,120]]});
+  await engine.load(2);
+  audio.ondurationchange();
+  await vi.waitFor(()=>expect(status.single).toBe(true));
+  expect(qurancom.verseAudio).toHaveBeenCalledWith("1:2",3,expect.anything());
+  expect(audio.src).toContain("/matched.mp3");
+  engine.tick();
+  expect(status.word).toBe(1);
+  engine.stop();
+});
+
+test("a verse file shorter than its timing range still plays without a wrong label",async()=>{
+  const {engine,audio,status}=make(8);
+  qurancom.verseAudio.mockResolvedValue({url:"short.mp3",segments:[[0,1,0,100],[1,2,100,2500]]});
+  await engine.load(1);
+  audio.ondurationchange();
+  engine.tick();
+  expect(status).toMatchObject({playing:true,verse:1,word:null});
+  engine.stop();
+});

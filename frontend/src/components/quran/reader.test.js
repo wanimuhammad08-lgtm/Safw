@@ -109,3 +109,17 @@ test("overlapping source timestamps fall back to verse recordings without leakin
   expect(times[1].segments[0][1]).toBe(300);
   expect(positionAt(times,290)).toEqual({verse:1,word:null});
 });
+
+test("missing words and inconsistent order cannot shift a highlight onto the next word",()=>{
+  const verse={words:[1,2,3].map(position=>({position})).concat({position:4,char_type_name:"end"})};
+  for (const segments of [
+    [[0,1,0,40],[2,3,40,100]],
+    [[0,1,0,40],[2,3,40,100],[1,2,100,130]],
+    [[0,1,0,40],[1,2,40,100]],
+    [[0,1,0,40],[1,3,0,100]]
+  ]) expect(verseTiming({segments},1,verse)[0].segments).toHaveLength(0);
+  const track=verseTiming({segments:[[0,2,0,75],[2,3,60,100],[0,2,100,140]]},1,verse);
+  expect(positionAt(track,59)).toEqual({verse:1,word:1,through:2});
+  expect(positionAt(track,60)).toEqual({verse:1,word:3});
+  expect(positionAt(track,100)).toEqual({verse:1,word:1,through:2});
+});

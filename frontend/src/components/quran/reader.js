@@ -114,13 +114,44 @@ function timedWords(segments,verse,individual) {
         !Number.isFinite(from) || !Number.isFinite(to) || from<0 || from>=to) continue;
     result.push([first,from,to,last]);
   }
-  // A lone chapter cue cannot identify a whole multi-word verse.
-  if (count>1 && result.length===1 && result[0][0]===result[0][3]) return [];
   return result.sort((a,b)=>a[1]-b[1]);
 }
 
+// A reciter may repeat a passage or deliver several words in one cue.
+// Skipping a position before its first occurrence can instead mean that
+// the source alignment is shifted. Never stretch a neighbour to fill it.
+function verifiedCues(cues,verse) {
+  const count=verse?.words?.filter(w=>w.char_type_name!=="end").length;
+  let reached=0;
+  for (let i=0;i<cues.length;i++) {
+    const [first,start,,last]=cues[i];
+    if(count && first>reached+1) return [];
+    reached=Math.max(reached,last);
+    if(i && cues[i-1][2]>start) {
+      // The new cue owns its start. Reject ambiguous simultaneous starts.
+      if(cues[i-1][1]===start) return [];
+      cues[i-1][2]=start;
+    }
+  }
+  return count && reached!==count ? [] : cues;
+}
+
+// Duration comes from the actual media element, never the API file size.
+// Allow short encoder padding and leading/trailing silence. Large discrepancies
+// mean the advertised clock is unsafe even when every verse key matches.
+export function recordingFits(times, duration, chapter) {
+  if (!Number.isFinite(duration) || duration<=0) return true;
+  const last=times.at(-1);
+  const end=last.segments.at(-1)?.[2] || 0;
+  const ms=duration*1000;
+  if(!chapter) return end<=ms+250;
+  if(last.start>=ms || end>ms+2500) return false;
+  return !Number.isFinite(last.stop) || Math.abs(ms-last.stop)<=2500;
+}
+
 export function timeline(file, verses) {
-  const times = [...(file?.timestamps || [])].sort((a,b) => a.timestamp_from - b.timestamp_from);
+  if (!Array.isArray(file?.timestamps) || file.timestamps.some(t=>!t)) return null;
+  const times = [...file.timestamps].sort((a,b) => a.timestamp_from - b.timestamp_from);
   if (!file?.audio_url || !times.length || times.length !== verses.length) return null;
   if (times.some((t,i) => t.verse_key !== verses[i].verse_key || !Number.isFinite(t.timestamp_from)
     || (i && t.timestamp_from <= times[i-1].timestamp_from))) return null;
@@ -138,13 +169,14 @@ export function timeline(file, verses) {
       if(from<start-1000 || from>=stop || to<=start) continue;
       segments.push([first,Math.max(from,start),Math.min(to,stop),last]);
     }
-    track.push({n:i+1,start,segments});
+    track.push({n:i+1,start,stop:t.timestamp_to,segments:verifiedCues(segments,verses[i])});
   }
   return track;
 }
 
 export function verseTiming(audio, n, verse) {
-  return [{ n, start: 0, segments: timedWords(audio.segments,verse,true) }];
+  const segments=verifiedCues(timedWords(audio.segments,verse,true),verse);
+  return [{n,start:0,segments}];
 }
 
 function latest(list, ms, start) {
