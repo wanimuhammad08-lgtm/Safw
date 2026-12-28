@@ -1,5 +1,5 @@
 import { useAuth } from "@/context/AuthContext";
-import { readerKey } from "@/components/quran/readingLog";
+import { latestReading } from "@/components/quran/readingLog";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useOutletContext } from "react-router-dom";
@@ -40,11 +40,6 @@ function useDailyDua(day) {
   return dua;
 }
 
-function readLocal(key) {
-  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
-}
-
-
 const tools = [
   ["Ask AI","ask","/ask"],["Quran","quran","/quran"],["Hadith","hadith","/hadith"],
   ["Mosques","mosque","https://www.google.com/maps/search/?api=1&query=mosques+near+me"],
@@ -80,7 +75,13 @@ export default function Home() {
   const schedule = useSchedule(place);
   const {today,times,current,sky} = schedule;
   const activePrayer = {sunrise:"fajr",qiyam:"isha"}[current?.icon] || current?.icon;
-  const last = readLocal(readerKey("last",useAuth().user?.id));
+  const owner=useAuth().user?.id;
+  const [last,setLast]=useState(()=>latestReading(owner));
+  useEffect(()=>{
+    const refresh=()=>setLast(latestReading(owner));
+    window.addEventListener("safw:activity",refresh);
+    return ()=>window.removeEventListener("safw:activity",refresh);
+  },[owner]);
   const verse = DAILY_VERSES[today.getDate() % DAILY_VERSES.length];
   const dua = useDailyDua(today.getDate());
 

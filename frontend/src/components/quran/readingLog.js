@@ -1,4 +1,4 @@
-// Owner-scoped device progress. Guest data never becomes the next user's history.
+// Guest data never becomes the next account’s history.
 export function readerKey(name,owner) {
   return "safw:reader:"+name+":"+(owner || "guest");
 }
@@ -16,10 +16,12 @@ export function readLog(owner) {
   return {goal:0,days:[]};
 }
 
-export function addTime(log, date, seconds, place) {
+export function addTime(log, date, seconds, place, device="local") {
   const key=dayKey(date);
   const previous=log.days.find(d=>d.key===key);
-  const today={key,seconds:(previous?.seconds || 0)+seconds,place,goal:log.goal};
+  const parts={...previous?.parts};
+  parts[device]=(previous?.parts ? parts[device] || 0 : previous?.seconds || 0)+seconds;
+  const today={key,seconds:totalTime(parts),place,goal:log.goal,goalAt:log.goalAt || 0,parts,at:date.getTime()};
   return {...log, days:[today,...log.days.filter(d=>d.key!==key)].slice(0,366)};
 }
 
@@ -29,4 +31,64 @@ export function streak(days,now) {
   let count=0;
   while(complete.has(dayKey(now,-(start+count)))) count++;
   return count;
+}
+
+function totalTime(parts) {
+  return Object.values(parts).reduce((sum,n)=>sum+n,0);
+}
+
+export function versionLog(log,device) {
+  if (log.v===1) return log;
+  return {v:1,goal:log.goal,goalAt:0,clearedAt:0,days:log.days.map(day=>({
+    ...day,at:day.at || new Date(day.key+"T00:00:00").getTime(),parts:{[device]:day.seconds}
+  }))};
+}
+
+export function validateLog(log) {
+  const validTime=n=>Number.isSafeInteger(n) && n>=0;
+  const validGoal=n=>Number.isInteger(n) && n>=0 && n<=120;
+  const validDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(d?.key) && validGoal(d.goal) && validTime(d.at) && validTime(d.goalAt ?? 0) &&
+    Number.isInteger(d.place?.surah) && d.place.surah>=1 && d.place.surah<=114 &&
+    Number.isInteger(d.place?.n) && d.place.n>=1 && d.place.n<=286 &&
+    d.parts && Object.entries(d.parts).every(([id,n])=>/^[0-9a-f-]{36}$/.test(id) && Number.isFinite(n) && n>=0);
+  if(log?.v!==1 || !validGoal(log.goal) || !validTime(log.goalAt) || !validTime(log.clearedAt) ||
+     !Array.isArray(log.days) || log.days.length>366 || !log.days.every(validDay)) throw Error("Invalid activity");
+  return log;
+}
+
+// Each device advances only its own counter. Taking maxima makes replay after
+// an interrupted save idempotent. A clear starts a new generation on all devices.
+export function mergeLogs(a,b) {
+  const clearedAt=Math.max(a.clearedAt,b.clearedAt);
+  const latest=a.goalAt>b.goalAt || (a.goalAt===b.goalAt && a.goal>b.goal)?a:b;
+  const dates=new Map();
+  for(const log of [a,b]) {
+    if(log.clearedAt!==clearedAt) continue;
+    for(const day of log.days) {
+      const old=dates.get(day.key);
+      const parts={...old?.parts};
+      for(const [id,n] of Object.entries(day.parts)) parts[id]=Math.max(parts[id] || 0,n);
+      const last=old && (old.at>day.at || (old.at===day.at &&
+        old.place.surah*1000+old.place.n>day.place.surah*1000+day.place.n))?old:day;
+      const target=old && ((old.goalAt || 0)>(day.goalAt || 0) ||
+        ((old.goalAt || 0)===(day.goalAt || 0) && old.goal>day.goal))?old:day;
+      const counters=Object.fromEntries(Object.entries(parts).sort(([a],[b])=>a.localeCompare(b)));
+      dates.set(day.key,{key:day.key,at:last.at,place:{surah:last.place.surah,n:last.place.n},
+        goal:target.goal,goalAt:target.goalAt || 0,parts:counters,seconds:totalTime(counters)});
+    }
+  }
+  return {v:1,goal:latest.goal,goalAt:latest.goalAt,clearedAt,
+    days:[...dates.values()].sort((a,b)=>b.key.localeCompare(a.key)).slice(0,366)};
+}
+
+export function latestReading(owner) {
+  try {
+    const last=JSON.parse(localStorage.getItem(readerKey("last",owner)) || "null");
+    const log=readLog(owner);
+    const day=log.days[0];
+    if(!owner || log.v!==1) return last;
+    if(!day || day.at<=(last?.timestamp || 0)) return last?.timestamp<=log.clearedAt?null:last;
+    const {surah,n}=day.place;
+    return {number:surah,ayah:n,englishName:"Surah "+surah,timestamp:day.at};
+  } catch { return null; }
 }

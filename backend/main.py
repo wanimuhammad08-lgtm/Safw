@@ -13,6 +13,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from core.config import db
 from services.verse_notes import router as notes_router
 from services.verse_study import router as study_router
+from services.voice_search import router as voice_router
 from services.qa_history import router as history_router
 from routes import ai, quran, hadith, duas
 
@@ -35,6 +36,7 @@ async def root():
 
 api.include_router(ai.router)
 api.include_router(history_router)
+api.include_router(voice_router)
 api.include_router(notes_router)
 api.include_router(study_router)
 api.include_router(quran.router)

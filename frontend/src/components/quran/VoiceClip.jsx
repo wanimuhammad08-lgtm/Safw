@@ -1,0 +1,128 @@
+import { useEffect, useRef, useState } from "react";
+import { API } from "../../lib/api";
+import { prepareClip } from "./voiceClip";
+
+export default function VoiceClip({token,lang,done}) {
+  const [phase,setPhase]=useState("ready");
+  const [error,warn]=useState("");
+  const [audio,preview]=useState(null);
+  const task=useRef(null);
+  const input=useRef(null);
+
+  useEffect(()=>()=>{task.current?.cancel();task.current=null;},[]);
+  useEffect(()=>{
+    if(audio) return ()=>URL.revokeObjectURL(audio.url);
+  },[audio]);
+
+  async function prepare(file) {
+    if(!file) return;
+    const operation={cancel:()=>{}};
+    task.current=operation;
+    warn("");
+    setPhase("preparing");
+    try {
+      const blob=await prepareClip(file);
+      if(task.current===operation) preview({blob,url:URL.createObjectURL(blob)});
+    } catch(e) {
+      if(task.current===operation) warn(e.name==="Error"?e.message:"Could not read this recording. Try a short WAV clip.");
+    } finally {
+      if(task.current===operation) {task.current=null;setPhase("ready");}
+    }
+  }
+
+  async function record() {
+    if(task.current) return;
+    let stream,recorder,timer;
+    function release(){
+      clearTimeout(timer);
+      stream?.getTracks().forEach(track=>track.stop());
+    }
+    const operation={cancel:release,stop:()=>{
+      if(recorder?.state==="recording") recorder.stop();
+      release();
+    }};
+    task.current=operation;
+    warn("");
+    setPhase("requesting");
+    try {
+      stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      if(task.current!==operation) {release();return;}
+      recorder=new MediaRecorder(stream);
+      const pieces=[];
+      recorder.ondataavailable=e=>pieces.push(e.data);
+      recorder.onstop=()=>{
+        release();
+        if(task.current===operation) prepare(new Blob(pieces,{type:recorder.mimeType}));
+      };
+      recorder.onerror=()=>{
+        release();
+        if(task.current===operation) {task.current=null;setPhase("ready");warn("Recording interrupted.");}
+      };
+      recorder.start();
+      setPhase("recording");
+      timer=setTimeout(operation.stop,11000);
+    } catch {
+      release();
+      if(task.current===operation) {task.current=null;setPhase("ready");warn("Microphone unavailable. Check browser permissions.");}
+    }
+  }
+
+  async function send() {
+    if(task.current || !audio) return;
+    const controller=new AbortController();
+    const operation={cancel:()=>controller.abort()};
+    task.current=operation;
+    setPhase("sending");
+    warn("");
+    const timer=setTimeout(operation.cancel,30000);
+    try {
+      const response=await fetch(API+"/quran/voice-search?language="+lang.slice(0,2),{
+        method:"POST",headers:{"Content-Type":"audio/wav",Authorization:"Bearer "+token},
+        body:audio.blob,signal:controller.signal,redirect:"error",cache:"no-store"
+      });
+      if(!response.ok) {
+        if(task.current===operation) warn(({401:"Sign in again to transcribe.",422:"No clear speech detected. Record again.",
+          429:"Please wait a minute and try again."})[response.status] || "Transcription unavailable. Try typing instead.");
+        return;
+      }
+      const result=await response.json();
+      if(!result.text?.trim()) throw Error();
+      if(task.current===operation) done(result.text);
+    } catch {
+      if(task.current===operation) warn("Could not connect. Try again or type your search.");
+    } finally {
+      clearTimeout(timer);
+      if(task.current===operation) {task.current=null;setPhase("ready");}
+    }
+  }
+
+  useEffect(()=>{
+    function hide(){
+      if(document.hidden && task.current?.stop) {
+        task.current.cancel();
+        task.current=null;
+        setPhase("ready");
+        warn("Recording cancelled when you left the page.");
+      }
+    }
+    document.addEventListener("visibilitychange",hide);
+    return ()=>document.removeEventListener("visibilitychange",hide);
+  },[]);
+
+  const action="rounded-full bg-primary text-primary-foreground px-3 py-2";
+  return <div className="mt-2 border-t border-border pt-2 text-sm">
+    <p className="text-xs leading-relaxed">Up to 12 seconds. Only “Transcribe” sends the clip to Safw and Groq for speech recognition. Safw doesn’t save audio.</p>
+    {audio && <audio aria-label="Preview recording" className="w-full my-2 h-10" controls src={audio.url}/>}
+    <div className="flex flex-wrap items-center gap-3 mt-2">
+      {phase==="ready" && (audio?<><button type="button" className={action} onClick={send}>Transcribe</button>
+        <button type="button" onClick={()=>{preview(null);warn("");}}>Discard</button></>:<>
+        {window.MediaRecorder && navigator.mediaDevices?.getUserMedia &&
+          <button type="button" className={action} onClick={record}>Record</button>}
+        <input type="file" ref={input} hidden accept="audio/*" onChange={e=>{prepare(e.target.files[0]);e.target.value="";}}/>
+        <button type="button" className="underline py-2" onClick={()=>input.current.click()}>Choose clip</button>
+      </>)}
+      {phase==="recording" && <button type="button" className={action} onClick={()=>task.current?.stop()}>Stop recording</button>}
+      <span role="status">{error || ({sending:"Transcribing…",preparing:"Preparing…",requesting:"Waiting for microphone…"})[phase]}</span>
+    </div>
+  </div>;
+}

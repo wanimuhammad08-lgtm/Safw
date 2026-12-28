@@ -1,3 +1,4 @@
+import { wave } from "./voiceClip";
 import VersePage from "./VersePage";
 import { defaults } from "./reader";
 import { act } from "react";
@@ -46,7 +47,7 @@ it("normalizes only spoken references",()=>{
   expect(spokenQuery("mercy")).toBe("mercy");
 });
 
-function voice() {
+function voice(lang="ar-SA") {
   const onText=vi.fn();
   let mic;
   vi.stubGlobal("SpeechRecognition",class {
@@ -58,6 +59,9 @@ function voice() {
   act(()=>root.render(<VoiceSearch value="" onText={onText}/>));
   act(()=>host.querySelector("button").click());
   expect(mic).toBeUndefined();
+  const select=host.querySelector("select");
+  select.value=lang;
+  act(()=>select.dispatchEvent(new Event("change",{bubbles:true})));
   act(()=>host.querySelectorAll("button")[1].click());
   return {mic,onText};
 }
@@ -136,4 +140,49 @@ it("keeps the same Arabic verse anchors, word buttons and folio before intersect
   await act(async()=>root.render(view(true)));
   expect(host.querySelector("[data-ayah-row]")).toBe(anchor);
   expect(host.querySelector("[data-word]")).toBe(word);
+});
+
+it.each([
+  ["en-US","Chapter two, verse five.","2:5"],
+  ["ar-SA","سورة ٢ الآية ٢٥٥","2:255"],
+  ["en-US","page six hundred and four","page 604"],
+  ["ar-SA","الصفحة ٤٠","page 40"],
+  ["en-US","Surah two ayah two hundred fifty-five","2:255"],
+  ["ar-SA","الرحمن","الرحمن"],
+  ["en-US","one hundred years","one hundred years"]
+])("uses %s to recognize %s as an editable query", (lang,transcript,query)=>{
+  const {mic,onText}=voice(lang);
+  expect(mic.lang).toBe(lang);
+  act(()=>host.querySelectorAll("button")[1].click());
+  expect(mic.stop).toHaveBeenCalledOnce();
+  act(()=>mic.onresult({results:[Object.assign([{transcript}],{isFinal:true})]}));
+  expect(onText).toHaveBeenCalledWith(query);
+});
+it("cancels recognition when the reader starts typing",()=>{
+  const {mic,onText}=voice();
+  act(()=>root.render(<VoiceSearch value="typed" onText={onText}/>));
+  expect(mic.abort).toHaveBeenCalledOnce();
+  expect(mic.onresult).toBeNull();
+  expect(onText).not.toHaveBeenCalled();
+});
+it.each(["no-speech","audio-capture","network"])("allows a fresh start after %s",error=>{
+  const {mic,onText}=voice();
+  act(()=>mic.onerror({error}));
+  expect(host.querySelectorAll("button")[1].textContent).toBe("Start");
+  expect(onText).not.toHaveBeenCalled();
+});
+
+it("encodes only 16 kHz mono samples with a bounded PCM header",async()=>{
+  const wav=wave(new Float32Array([0,-1,1]));
+  expect(wav.type).toBe("audio/wav");
+  expect(wav.size).toBe(50);
+  const bytes=await new Promise(resolve=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.readAsArrayBuffer(wav);
+  });
+  const data=new DataView(bytes);
+  expect(data.getUint32(24,true)).toBe(16000);
+  expect(data.getUint32(40,true)).toBe(6);
+  expect(data.getInt16(46,true)).toBe(-32767);
 });

@@ -12,7 +12,7 @@ import {
 import { qurancom } from "@/lib/qurancom";
 import { useAuth } from "@/context/AuthContext";
 import ReadingActivity from "@/components/quran/ReadingActivity";
-import { readerKey } from "@/components/quran/readingLog";
+import { latestReading, readerKey } from "@/components/quran/readingLog";
 
 const TABS = [
   { key: "surah", label: "Surah", icon: BookOpen },
@@ -36,7 +36,7 @@ export default function Quran() {
 
 
   const owner=useAuth().user?.id;
-  const LAST_SEEN_KEY=readerKey("last",owner), FAV_KEY=readerKey("favorites",owner);
+  const FAV_KEY=readerKey("favorites",owner);
 
   const SURAH_CACHE_KEY = "safw_chapters_v3";
   const SURAH_CACHE_TS_KEY = "safw_chapters_ts_v3";
@@ -71,15 +71,19 @@ export default function Quran() {
   useEffect(()=>{
     function sync() {
       try {
-        setLastSeen(JSON.parse(localStorage.getItem(LAST_SEEN_KEY) || "null"));
+        setLastSeen(latestReading(owner));
         const stored=JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
         setFavorites(Array.isArray(stored)?stored:[]);
       } catch { setFavorites([]); }
     }
     sync();
     window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, [LAST_SEEN_KEY,FAV_KEY]);
+    window.addEventListener("safw:activity",sync);
+    return () => {
+      window.removeEventListener("storage",sync);
+      window.removeEventListener("safw:activity",sync);
+    };
+  }, [owner,FAV_KEY]);
 
   useEffect(() => {
     if (!showSearch) {
@@ -156,10 +160,10 @@ export default function Quran() {
         <p role="status" className="mb-5 text-sm text-muted-foreground">{direct.error}</p> :
         <Link to={direct.url} className="dg-textlink mb-5 flex items-center gap-2"><BookOpen size={17}/>Go to {direct.label}</Link>)}
       {!q.trim() && lastSeen?.number && <Link className="dg-textlink mb-4 inline-flex" to={`/quran/${lastSeen.number}#ayah=${lastSeen.ayah || 1}`}>
-        <BookOpen size={17}/>Continue reading {lastSeen.englishName} · Ayah {lastSeen.ayah || 1}
+        <BookOpen size={17}/>Continue reading {list[lastSeen.number-1]?.englishName || lastSeen.englishName} · Ayah {lastSeen.ayah || 1}
       </Link>}
 
-      {!q.trim() && <ReadingActivity owner={owner}/>}
+      {!q.trim() && <ReadingActivity key={owner || "guest"} owner={owner}/>}
       {/* Underline Tabs */}
       <div className="library-tabs">
         {TABS.map((t) => (

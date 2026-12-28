@@ -33,7 +33,13 @@ export const AuthProvider = ({ children }) => {
 
   const owner = user?.id;
   useEffect(() => {
-    if (owner) syncBookmarks(owner);
+    if (!owner) return;
+    syncBookmarks(owner);
+    let live=true,disconnect;
+    import("../components/quran/readingSync").then(({connectActivity})=>{
+      if(live) disconnect=connectActivity(owner);
+    }).catch(()=>{ /* The activity panel will offer a fresh load. */ });
+    return ()=>{live=false;disconnect?.();};
   }, [owner]);
 
   const signIn = async (email, password) => {
