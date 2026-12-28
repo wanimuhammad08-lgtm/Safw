@@ -84,13 +84,25 @@ function measure(tokens) {
 export default memo(function Mushaf({list, prefs, font, page, single, active}) {
   const ref = useRef(null);
   const fitted = !prefs.meaning && !prefs.latin;
+  const printed=fitted && prefs.mushafLines && !single && prefs.size<=32;
   useLayoutEffect(() => {
-    if (!fitted) return;
     const root = ref.current;
     const tokens = [...root.querySelectorAll("[data-line]")];
+    // A font swap must not expose a one-line page between layout reads.
+    // Only clear the previous fit when switching out of its layout mode.
+    if (!printed) {
+      root.style.removeProperty("--page-step");
+      root.style.removeProperty("height");
+    }
+    if (!fitted) {
+      for (const el of tokens) {
+        el.style.removeProperty("margin-inline-end");
+        el.classList.remove("qr-cut");
+      }
+      return;
+    }
     if (!tokens.length) return;
-    const job={root,tokens,prefs,font,center:page<3 || single,
-      printed:prefs.mushafLines && !single && prefs.size<=32};
+    const job={root,tokens,prefs,font,center:page<3 || single,printed};
     let live=true;
     const fit=()=>{if(live) schedule(job);};
     job.refit=fit;
@@ -101,18 +113,12 @@ export default memo(function Mushaf({list, prefs, font, page, single, active}) {
       live=false;
       queue.delete(job);
       observer.disconnect();
-      root.style.removeProperty("--page-step");
-      root.style.removeProperty("height");
-      for (const el of tokens) {
-        el.style.removeProperty("margin-inline-end");
-        el.classList.remove("qr-cut");
-      }
     };
-  }, [fitted, list, prefs, font, page, single]);
+  }, [fitted, printed, list, prefs, font, page, single]);
   useLayoutEffect(()=>{
     if (active && fitted) showLines(ref.current);
   },[active, fitted]);
-  return <div ref={ref} dir="rtl" data-active={active || undefined} className={"qr-mushaf " + (fitted ? "qr-fitted" : "")}
+  return <div ref={ref} dir="rtl" data-printed={printed || undefined} data-active={active || undefined} className={"qr-mushaf " + (fitted ? "qr-fitted" : "")}
     style={{"--line-width": Math.min(740,prefs.size * 17.8) + "px"}}>
     {list.map(v => <span key={v.id} className="qr-anchor" data-ayah-row={v.verse_number}>
       <Words inline fitted={fitted} verse={v} prefs={prefs} font={font}/>{!fitted && " "}
