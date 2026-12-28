@@ -509,7 +509,11 @@ html[data-reader-header=compact] .qr-bar {box-shadow:0 5px 8px -8px #17392f40}
   .qr-panel.qr-nav-panel {width:96vw;padding-inline:9px}
   .qr-nav-panel .qr-rail-tabs button {font-size:10.5px}
 }
-.qr-nav-panel .qr-list [lang=ar] {display:none}
+.qr-rail .qr-list .qr-saved-item {display:flex;align-items:center;gap:8px}
+.qr-rail .qr-saved-item>span {flex:1;min-width:0}
+.qr-rail .qr-saved-item>svg {flex:none;width:16px}
+.qr-rail .qr-saved-item [lang=ar] {display:block;text-align:right;line-height:1.9;margin:4px 0;overflow-wrap:anywhere}
+.qr-rail .qr-saved-item small {color:var(--tone);font-size:14px;line-height:1.6}
 .qr-nav-panel .qr-list button {padding-block:9px;min-height:43px}
 .qr-settings-shade {background:rgb(5 13 16 / 40%)}
 .qr-settings-panel {width:min(430px,100%);gap:9px;padding-top:12px}
