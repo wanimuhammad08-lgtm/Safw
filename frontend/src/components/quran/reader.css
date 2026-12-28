@@ -788,6 +788,7 @@ html[data-reader-header=compact]:has(.sf-site-header:has(:focus-visible) + main 
 .qr-study-sheet .qr-go-verse {float:right}
 .qr-study-sheet .qr-answer {border-top:1px solid var(--edge)}
 .qr-study-sheet .qr-answer summary {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 0;font-size:var(--study-size);color:var(--tone)}
+.qr-answer summary svg {flex:none}
 .qr-answer summary::-webkit-details-marker {display:none}
 .qr-answer[open] svg {transform:rotate(90deg)}
 .qr .qr-words .qr-word small {font-size:var(--word-size,14px)}
@@ -805,6 +806,7 @@ html[data-reader-header=compact]:has(.sf-site-header:has(:focus-visible) + main 
   .qr-panel.qr-study-sheet[data-state=open] {animation:qr-sheet-enter .4s ease}
   .qr-panel.qr-study-sheet[data-state=closed] {animation:qr-sheet-leave .26s ease-in both}
   .qr-overlay.qr-study-dim[data-state=closed] {animation:qr-dim-out .26s ease-in both}
+  .qr-answer[open] .qr-study-body {animation:qr-appear .16s ease-out}
   .qr-answer svg,.qr-study-tabs button {transition:transform .2s,border-color .2s,color .2s}
   @keyframes qr-sheet-enter {from{opacity:0;transform:translateY(100%)}}
   @keyframes qr-sheet-leave {to{opacity:0;transform:translateY(100%)}}

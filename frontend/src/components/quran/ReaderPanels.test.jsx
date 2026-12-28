@@ -10,6 +10,7 @@ import { qurancom } from "../../lib/qurancom";
 
 vi.mock("../../context/AuthContext",()=>({useAuth:()=>({session:null})}));
 vi.mock("../../lib/api",()=>({quran:{
+  study:vi.fn(),
   places:vi.fn().mockResolvedValue([null,"1:2",null]),
   place:vi.fn().mockResolvedValue("1:1"),
 }}));
@@ -193,4 +194,15 @@ test("playback replaces a hovered word and survives automatic scroll",()=>{
   expect(bubble.hidden).toBe(false);
   host.dispatchEvent(new CustomEvent("reciting"));
   expect(bubble.hidden).toBe(true);
+});
+
+test("published questions render emphasis without treating provider text as HTML",async()=>{
+  quran.study.mockResolvedValueOnce({verse:"1:1",kind:"answers",source:"quran-foundation",
+    items:[{id:"test",title:"Question (*term*)",body:"**Title** with <img> text"}]});
+  await render("answers");
+  const answer=document.querySelector(".qr-answer");
+  expect(answer.querySelector("summary em").textContent).toBe("term");
+  expect(answer.querySelector("strong").textContent).toBe("Title");
+  expect(answer.textContent).toContain("with <img> text");
+  expect(answer.querySelector("img")).toBeNull();
 });

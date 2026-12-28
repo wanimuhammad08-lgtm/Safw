@@ -19,15 +19,23 @@ const sourceName = {
   hadith:"Sahih narrations from al-Bukhari and Muslim linked by Quran Foundation.",
 };
 
+// Only support the provider's inline emphasis. All text stays escaped by React.
+function AnswerText({text}) {
+  return text.split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g).map((part,i)=>{
+    if(i%2===0) return part;
+    return part.startsWith("**") ? <strong key={i}>{part.slice(2,-2)}</strong> :
+      <em key={i}>{part.slice(1,-1)}</em>;
+  });
+}
+
 function Article({item,kind,go}) {
   const [expanded,set] = useState(false);
   const long = item.body.length > 490;
-  // Render provider text as text only. Strip basic Markdown emphasis in Q&A.
-  const body = kind==="answers" ? item.body.replace(/\*\*([^*]+)\*\*/g,"$1").replace(/^\s*\\\s*$/gm,"") : item.body;
+  const body = kind==="answers" ? item.body.replace(/^[ \t]*\\[ \t]*$/gm,"") : item.body;
   const related = kind==="related";
   if(kind==="answers" && item.title) return <details className="qr-answer">
-    <summary>{item.title}<ChevronRight/></summary>
-    <div className="qr-study-body" dir="auto">{body}</div>
+    <summary><span dir="auto"><AnswerText text={item.title}/></span><ChevronRight/></summary>
+    <div className="qr-study-body" dir="auto"><AnswerText text={body}/></div>
   </details>;
   return <article className="qr-resource">
     {item.author && <div className="qr-flex"><span className="qr-initial" aria-hidden>{Array.from(item.author)[0]}</span>
