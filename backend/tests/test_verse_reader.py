@@ -150,6 +150,23 @@ def test_catalog_supplement(monkeypatch):
         assert client.get(path+"/1?ids=1120&ayah=8").status_code == 422
 
 
+def test_reader_distinguishes_missing_tafsir_from_provider_outage(monkeypatch):
+    app = FastAPI()
+    app.include_router(verse_study.router)
+
+    async def headers(scope):
+        return {}
+
+    response = Mock(status_code=404)
+    monkeypatch.setattr(verse_study, "service_headers", headers)
+    monkeypatch.setattr(verse_study.requests, "get", Mock(return_value=response))
+    with TestClient(app) as client:
+        route = "/quran/reader-tafsir/14/11/47"
+        assert client.get(route).status_code == 404
+        response.status_code = 503
+        assert client.get(route).status_code == 502
+
+
 def test_reader_tafsir_verifies_edition_and_ayah_group(monkeypatch):
     app = FastAPI()
     app.include_router(verse_study.router)
@@ -166,6 +183,10 @@ def test_reader_tafsir_verifies_edition_and_ayah_group(monkeypatch):
         assert client.get(path + "6").status_code == 422
         result = client.get(path + "2").json()
         assert result["verses"] == ["105:1", "105:2"] and "private" not in result
+        for empty in (None, "", " "):
+            item["text"] = empty
+            assert client.get(path + "2").status_code == 404
+        item["text"] = "test"
         item["resource_id"] = 1
         assert client.get(path + "2").status_code == 502
         item["resource_id"] = 169

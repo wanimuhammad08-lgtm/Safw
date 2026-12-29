@@ -9,12 +9,13 @@ import { AdvancedCopy, ShareVerse } from "./ShareVerse";
 import { Places, Compare } from "./ReaderLibrary";
 import StudyDialog from "./StudyDialog";
 import VerseNote from "./VerseNote";
+import MarkPanel from "./MarkPanel";
 import WordDialog from "./WordDialog";
 import TafsirModal from "./TafsirModal";
 
 const titles = { Arabic:"Reading settings", Translation:"Reading settings", Words:"Reading settings", Audio:"Reading settings",
   places:"Reading bookmarks", share:"Share verse", navigate:"Go to", repeat:"Repeat", info:"Surah Info", tafsir:"Tafsir", footnote:"Translation footnote",
-  playback:"Playback options", feedback:"Translation feedback", study:"Related content", lessons:"Lessons", reflections:"Reflections", answers:"Answers", hadith:"Hadith", related:"Related verses", words:"Word by word", note:"Private note", embed:"Embed verse",advanced:"Advanced copy", compare:"Pin & compare" };
+  highlight:"Personal highlight", playback:"Playback options", feedback:"Translation feedback", study:"Related content", lessons:"Lessons", reflections:"Reflections", answers:"Answers", hadith:"Hadith", related:"Related verses", words:"Word by word", note:"Private note", embed:"Embed verse",advanced:"Advanced copy", compare:"Pin & compare" };
 
 function Navigation({panel,verses,...props}) {
   const [tab,select]=useState(panel.tab || "Surah");
@@ -47,7 +48,7 @@ function RepeatPanel({ panel, verses, play, close, single, first=1, last=verses.
   </>;
 }
 
-function VerseTools({ single, panel, open, prefs, save, verses, editions, chapter, player, play, close }) {
+function VerseTools({ practice, single, panel, open, prefs, save, verses, editions, chapter, player, play, close }) {
   const { kind, n } = panel;
   const v = verses[n-1], key = v.verse_key;
 
@@ -85,9 +86,19 @@ function VerseTools({ single, panel, open, prefs, save, verses, editions, chapte
       <span className="qr-quote" lang="ar">{w.text_uthmani}</span>
     </button>)}
   </div>;
+  if (kind==="highlight") return <MarkPanel {...{practice,chapter,n,close}}/>;
   if (kind==="playback") return <div className="qr-scroll qr-list">
     <PlaybackSpeed value={prefs.speed} change={speed=>save({...prefs,speed})}/>
     {link("Reciter & volume",()=>open("Audio",n))}
+    <label className="flex items-center justify-between gap-2 py-3">Sleep timer
+      <select className="rounded-lg bg-primary/5 p-2" value={panel.sleep==="end"?"end":panel.sleep?"active":""}
+        onChange={e=>{const v=e.target.value; player.current?.setSleep(v==="end"?v:Number(v));close();}}>
+        <option value="">Off</option>
+        {typeof panel.sleep==="number" && <option value="active" disabled>Until {new Date(panel.sleep).toLocaleTimeString()}</option>}
+        {[15,30,60].map(v=><option key={v} value={v}>{v} minutes</option>)}
+        <option value="end">End of selection</option>
+      </select>
+    </label>
     {link("Manage repeat settings",()=>open("repeat",n,{plan:panel.plan}))}
     {!single && link("Play through end of surah",()=>{play(n);close();})}
     {!single && <Toggle label="Continue to the next surah" checked={prefs.autoNext} change={autoNext=>save({...prefs,autoNext})}/>}

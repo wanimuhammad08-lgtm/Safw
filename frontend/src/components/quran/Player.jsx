@@ -1,9 +1,19 @@
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useReducer, useRef } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { Root, Trigger, Portal, Content } from "@radix-ui/react-popover";
 import { Volume2, VolumeX, Pause, Play, SkipBack, SkipForward, X, SlidersHorizontal, Repeat, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Recitation } from "./Recitation";
 import { clock, follow, reciterName } from "./reader";
+
+function SleepStatus({deadline}){
+  const [now,set]=useState(Date.now);
+  useEffect(()=>{
+    if(deadline==="end")return;
+    const timer=setInterval(()=>set(Date.now()),1000);
+    return ()=>clearInterval(timer);
+  },[deadline]);
+  return <small className="qr-sleep">{deadline==="end"?"Stops at end":"Sleep · "+clock(Math.max(0,Math.ceil((deadline-now)/1000)))}</small>;
+}
 
 function Volume({prefs,save}) {
   const previous=useRef(prefs.volume || 1);
@@ -49,6 +59,7 @@ const Player = forwardRef(function Player({ area, open, status, covered, save, .
   useImperativeHandle(ref, () => ({
     start: (n, plan) => engine.current.start(n,plan),
     toggle: () => engine.current.toggle(),
+    setSleep: value => engine.current.setSleep(value),
     sample: url => engine.current.sample(url),
     stop: () => engine.current.stop()
   }), []);
@@ -119,6 +130,7 @@ const Player = forwardRef(function Player({ area, open, status, covered, save, .
   return <>
     <audio ref={audio} preload="none" />
     {active && <section className="qr-player" aria-label="Recitation player">
+      {state.sleep && <SleepStatus key={state.sleep} deadline={state.sleep}/>}
       <div className="qr-progress">
         <span>{clock(Math.max(0,elapsed-start))}</span>
         <input type="range" min={start} step=".1" max={stop || start+1} value={elapsed || start} disabled={!!phase || !duration}
@@ -138,7 +150,7 @@ const Player = forwardRef(function Player({ area, open, status, covered, save, .
         <button className="qr-repeat" aria-label="Repeat settings" aria-pressed={repeating} onClick={() => open("repeat",verse,{plan})}>
           <Repeat/>{repeating && <small>{plan.pass}/{plan.each} · {plan.round}/{plan.times || "∞"}</small>}
         </button>
-        <button aria-label="Playback options" onClick={() => open("playback",verse,{ ...state })}><SlidersHorizontal/></button>
+        <button title={state.sleep ? state.sleep==="end" ? "Stops after this selection" : "Stops at "+new Date(state.sleep).toLocaleTimeString() : "Playback options"} aria-label="Playback options" onClick={() => open("playback",verse,{ ...state })}><SlidersHorizontal/></button>
         <button aria-label="Close player" onClick={() => player.stop()}><X/></button>
       </div>
     </section>}

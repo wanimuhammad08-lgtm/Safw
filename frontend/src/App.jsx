@@ -12,6 +12,7 @@ import { lazy, Suspense } from "react";
 // Lazy-loaded routes for strict code-splitting & minimal initial bundle (<200 kB gzip)
 const Home = lazy(() => import("@/pages/Home"));
 const Ask = lazy(() => import("@/pages/Ask"));
+const QuranPractice = lazy(() => import("@/pages/QuranPractice"));
 const Quran = lazy(() => import("@/pages/Quran"));
 const SurahReader = lazy(() => import("@/pages/SurahReader"));
 const Hadith = lazy(() => import("@/pages/Hadith"));
@@ -114,6 +115,7 @@ function App() {
                   <Route path="/" element={<Home />} />
                   <Route path="/ask" element={<Ask />} />
                   <Route path="/quran" element={<Quran />} />
+                  <Route path="/quran/practice" element={<QuranPractice />} />
                   <Route path="/quran/:number" element={<SurahReader />} />
                   <Route path="/quran/:unit/:number" element={<SurahReader />} />
                   <Route path="/hadith" element={<Hadith />} />

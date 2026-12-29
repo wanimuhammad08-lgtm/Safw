@@ -384,7 +384,10 @@ html[data-reader-header=compact] .qr-bar {box-shadow:0 5px 8px -8px #17392f40}
 .qr [data-script="tajweed"] .qr-word:is(:hover,:focus-visible,.pointed,.spoken,.selected-word)>span {
   filter:brightness(0) saturate(100%) var(--word-filter);
 }
-.qr .qr-word.spoken>span {transition-duration:80ms}
+/* A recitation cue owns the ink immediately, including short words. Avoid
+   leaving a second word lit under a stationary pointer during playback. */
+.qr .reciting .qr-word>span {transition:none}
+.qr .reciting:has(.spoken) .qr-word:not(.spoken,.selected-word)>span {color:inherit;filter:none}
 .qr .qr-word small {color:var(--tone)}
 .qr .qr-colors {border:0;margin:16px 0 12px;padding:0;min-width:0}
 .qr .qr-colors legend {font-weight:600;font-size:14px;margin-bottom:8px}
@@ -959,3 +962,20 @@ html[data-reader-header] .safw-notices [data-sonner-toast]:not(:has(button,a)) {
 /* Printed line geometry is explicit. Never let the browser follow a moving
    fallback glyph during a font swap or interrupt a smooth jump. */
 .qr-mushaf[data-printed] {overflow-anchor:none}
+.qr [data-mark=mint],.qp select[data-mark=mint]{background-color:#def3e6}
+.qr [data-mark=sky],.qp select[data-mark=sky]{background-color:#e0f0fc}
+.qr [data-mark=lilac],.qp select[data-mark=lilac]{background-color:#efe7fa}
+.qr [data-mark=rose],.qp select[data-mark=rose]{background-color:#fbe7ea}
+.qr .qr-word.spoken>span{transition:none}
+.qr-player .qr-sleep{position:absolute;right:12px;bottom:100%;background:#08463e;color:white;padding:4px 12px;border-radius:10px 10px 0 0;font-size:12px;pointer-events:none}
+
+/* A color Mushaf page font belongs only to the Arabic glyph run. Set the
+   translation font and WebKit text fill explicitly, including inline notes. */
+.qr .qr-translation,.qr .qr-translation :is(span,sup,button),
+.qr .qr-words .qr-word small,.qr .qr-word-nav>div>span,.qr .qr-word-nav>div>span small {
+  font-family:"DM Sans","Noto Naskh Arabic",sans-serif;
+  color:#111;
+  -webkit-text-fill-color:currentColor;
+  filter:none;
+  font-palette:normal;
+}

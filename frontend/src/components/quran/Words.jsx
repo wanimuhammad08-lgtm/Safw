@@ -36,7 +36,7 @@ function colored(word) {
     });
 }
 
-export const Words = memo(function Words({ verse, selected, prefs, font, inline = false, limit, fitted = false }) {
+export const Words = memo(function Words({ readOnly=false, spoken, through, verse, selected, prefs, font, inline = false, limit, fitted = false }) {
   const below = prefs.meaning || prefs.latin;
   const map = prefs.script === "tajweed" ? "v2" : prefs.font;
   const family = prefs.script === "indopak" ? "SafwIndoPak, 'Noto Naskh Arabic', serif"
@@ -53,6 +53,12 @@ export const Words = memo(function Words({ verse, selected, prefs, font, inline 
       const glyph = font && w[map + "_page"] === verse.page_number && w["code_" + map];
       const nastaleeq = prefs.script === "indopak" && w.text_indopak_nastaleeq;
       const content = nastaleeq || glyph || (prefs.script === "tajweed" ? colored(w) : arabic);
+      if (readOnly) return <span key={w.position}>
+        <span className={end?"qr-end":spoken && w.position>=spoken && w.position<=(through || spoken)?"qr-word spoken":"qr-word"}>
+          <span aria-hidden={glyph || nastaleeq ? true : undefined}>{end?nastaleeq || glyph || "﴿"+arabic+"﴾":content}</span>
+          {(glyph || nastaleeq) && <span className="sr-only">{arabic}</span>}
+        </span>{" "}
+      </span>;
       if (end) return <span key={w.position} data-line={w.line_number}><button className="qr-end" data-action="inspect" data-n={verse.verse_number}
         aria-label={"Study " + verse.verse_key}>{nastaleeq || glyph || "﴿" + arabic + "﴾"}</button></span>;
       return <span key={w.position} data-line={w.line_number}><button type="button" data-n={verse.verse_number} data-word={w.position}

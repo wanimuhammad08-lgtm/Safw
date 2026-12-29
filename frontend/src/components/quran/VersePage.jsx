@@ -1,7 +1,7 @@
 import { Root, Trigger, Portal, Content, Item, CheckboxItem, ItemIndicator, Label } from "@radix-ui/react-dropdown-menu";
 import { Link } from "react-router-dom";
 import { memo, useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Code2, Languages, Pin, Repeat, SlidersHorizontal, MessageSquareText, AudioLines, Book, Network, Lightbulb, Bookmark, Play, Pause, Share2, Copy, PenLine, MoreHorizontal, BookOpen, Layers, GraduationCap, MessagesSquare } from "lucide-react";
+import { Highlighter, BookOpenCheck, Check, ChevronDown, Code2, Languages, Pin, Repeat, SlidersHorizontal, MessageSquareText, AudioLines, Book, Network, Lightbulb, Bookmark, Play, Pause, Share2, Copy, PenLine, MoreHorizontal, BookOpen, Layers, GraduationCap, MessagesSquare } from "lucide-react";
 import { toast } from "sonner";
 import { formatVerse } from "./exportVerse";
 import useIndopak from "./useIndopak";
@@ -12,6 +12,7 @@ import { hasTranslation } from "./translationGroups";
 import { credit } from "./reader";
 
 const options = [
+  ["highlight","Highlight",Highlighter], ["practice","Practice verse",BookOpenCheck],
   ["compare","Pin & compare",Pin], ["advanced","Advanced copy",Copy],
   ["words","Word by word",BookOpen], ["repeat","Repeat verse",Repeat],
   ["Translation","Translations",Languages], ["feedback","Translation feedback",MessageSquareText],
@@ -99,9 +100,9 @@ function MissingEntry({id,v,editions,inStudy}) {
   </span>;
 }
 
-function Row({ chapterName, v, selected, saved, noted, active, font, prefs, editions, single, interactive=true, inStudy=false, unavailable=[] }) {
+function Row({ mark, chapterName, v, selected, saved, noted, active, font, prefs, editions, single, interactive=true, inStudy=false, unavailable=[] }) {
   const key = v.verse_key;
-  return <article className="qr-row qr-anchor" data-ayah-row={v.verse_number}>
+  return <article data-mark={mark} className="qr-row qr-anchor" data-ayah-row={v.verse_number}>
     {interactive ? <div className="qr-flex qr-actions">
       {single ? <span className="qr-number">{key}</span> : <Link to={"/quran/"+key.split(":")[0]+"?verse="+v.verse_number} title="Read this verse alone" className="qr-number">{key}</Link>}
       <button data-action="play" aria-label={(active ? "Pause " : "Play ") + key}>{active ? <Pause/> : <Play/>}</button>
@@ -158,7 +159,7 @@ function useNearby(container, enabled) {
   },[container,enabled]);
   return visible;
 }
-export default memo(function VersePage({ chapterName, list:source, prefs, editions, saved, notes, active, eager,single,showFolio=true }) {
+export default memo(function VersePage({ marks, chapterName, list:source, prefs, editions, saved, notes, active, eager,single,showFolio=true }) {
   // A whole page without an edition gets one notice instead of a warning
   // under every ayah. Keep every Arabic anchor navigable in reading mode.
   const unavailable=single || source.length<2 ? [] : prefs.translations.filter(id=>source.every(v=>!hasTranslation(v,id)));
@@ -168,16 +169,16 @@ export default memo(function VersePage({ chapterName, list:source, prefs, editio
   const visible = useNearby(container,prefs.mode==="verse" || prefs.script==="indopak");
   const list = useIndopak(source, (visible || eager) && prefs.script==="indopak" && prefs.mode!=="translation");
   return <section ref={container} className={"qr-page " + prefs.mode}>
-    {prefs.mode === "verse" ? list.map(v => <VerseRow interactive={visible || eager} chapterName={chapterName} unavailable={unavailable} single={single} key={v.id} v={v} prefs={prefs} font={font} editions={editions}
+    {prefs.mode === "verse" ? list.map(v => <VerseRow mark={marks?.[v.verse_key]?.color} interactive={visible || eager} chapterName={chapterName} unavailable={unavailable} single={single} key={v.id} v={v} prefs={prefs} font={font} editions={editions}
       saved={saved.has(v.verse_key)} noted={!!notes[v.verse_key]} active={active === v.verse_number}/>) :
-    prefs.mode === "arabic" ? <Mushaf {...{list, prefs, font, page, single, active}}/> :
+    prefs.mode === "arabic" ? <Mushaf marks={marks} {...{list, prefs, font, page, single, active}}/> :
     prefs.translations.map((id,i) => <div className={"qr-reading " + prefs.layout} key={id}>
       <h3>{credit(editions,id)}</h3>
       {unavailable.includes(id) &&
         <div className="qr-version">Translation unavailable for {list[0].verse_key}–{list.at(-1).verse_number}.</div>}
       <div dir="auto">{list.map(v => {
         const t = v.translations.find(x => x.resource_id === id);
-        return <span key={v.id} className={i===0?"qr-passage qr-anchor":"qr-passage"} data-ayah-row={i === 0 ? v.verse_number : undefined} data-n={v.verse_number}>
+        return <span key={v.id} data-mark={marks?.[v.verse_key]?.color} className={i===0?"qr-passage qr-anchor":"qr-passage"} data-ayah-row={i === 0 ? v.verse_number : undefined} data-n={v.verse_number}>
           <button data-action="inspect" data-n={v.verse_number} aria-label={"Study "+v.verse_key} className="qr-number">{v.verse_number}</button>{" "}
           {t ? <>{id===1014 && v.muyassar && <small className="qr-by">{v.muyassar.label}</small>}<Translation item={t} n={v.verse_number}/></> :
             id===1014 && v.muyassar ? <SharedPassage group={v.muyassar} author={credit(editions,id)} n={v.verse_number} expanded={single}/> :

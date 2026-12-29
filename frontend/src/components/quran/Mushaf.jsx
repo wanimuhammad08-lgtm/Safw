@@ -81,7 +81,7 @@ function measure(tokens) {
   }));
 }
 
-export default memo(function Mushaf({list, prefs, font, page, single, active}) {
+export default memo(function Mushaf({marks,list, prefs, font, page, single, active}) {
   const ref = useRef(null);
   const fitted = !prefs.meaning && !prefs.latin;
   const printed=fitted && prefs.mushafLines && !single && prefs.size<=32;
@@ -120,7 +120,7 @@ export default memo(function Mushaf({list, prefs, font, page, single, active}) {
   },[active, fitted]);
   return <div ref={ref} dir="rtl" data-printed={printed || undefined} data-active={active || undefined} className={"qr-mushaf " + (fitted ? "qr-fitted" : "")}
     style={{"--line-width": Math.min(740,prefs.size * 17.8) + "px"}}>
-    {list.map(v => <span key={v.id} className="qr-anchor" data-ayah-row={v.verse_number}>
+    {list.map(v => <span key={v.id} data-mark={marks?.[v.verse_key]?.color} className="qr-anchor" data-ayah-row={v.verse_number}>
       <Words inline fitted={fitted} verse={v} prefs={prefs} font={font}/>{!fitted && " "}
     </span>)}
   </div>;

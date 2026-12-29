@@ -22,12 +22,14 @@ export function readHeading(event, rotation = 0) {
 // A saved choice lets us listen silently. Only an actual heading confirms access.
 const compassKey = "safw:compass";
 let sessionGrant = false;
+let pendingGrant;
 function rememberCompass(on) {
-  sessionGrant = on;
   try {
     if (on) localStorage.setItem(compassKey, "on");
     else localStorage.removeItem(compassKey);
-  } catch { /* Session only. */ }
+    sessionGrant = false;
+  } catch { sessionGrant = on; }
+  window.dispatchEvent(new Event("safw:compass-access"));
 }
 function optedIn() {
   try { return sessionGrant || localStorage.getItem(compassKey) === "on"; }
@@ -38,18 +40,19 @@ function useCompass(enabled) {
   const [deviceHeading, setHeading] = useState(null);
   const [status, setStatus] = useState("checking");
   const [needsCalibration, setCalibration] = useState(false);
+  const [blocked,setBlocked]=useState(false);
   const [attempt, setAttempt] = useState(0);
 
   async function enableCompass() {
     try {
       if (typeof window.DeviceOrientationEvent?.requestPermission === "function") {
-        const permission = await window.DeviceOrientationEvent.requestPermission(true);
-        if (permission !== "granted") {
-          rememberCompass(false);
-          setStatus("denied");
-          return;
-        }
-        rememberCompass(true);
+        // A grant can finish while the reader navigates from Home to Qibla.
+        // Share that result without a second prompt or a cached heading.
+        pendingGrant ??= Promise.resolve(window.DeviceOrientationEvent.requestPermission(true))
+          .then(value=>{rememberCompass(value==="granted");return value;})
+          .finally(()=>{pendingGrant=undefined;});
+        if(await pendingGrant!=="granted")setStatus("denied");
+        return;
       }
       setAttempt(n => n + 1);
     } catch {
@@ -57,7 +60,23 @@ function useCompass(enabled) {
     }
   }
 
+  useEffect(()=>{
+    function changed(event){
+      if(event.type==="storage" && event.key!==null && event.key!==compassKey)return;
+      setBlocked(event.type!=="storage" && !optedIn());
+      setAttempt(n=>n+1);
+    }
+    window.addEventListener("safw:compass-access",changed);
+    window.addEventListener("storage",changed);
+    return ()=>{
+      window.removeEventListener("safw:compass-access",changed);
+      window.removeEventListener("storage",changed);
+    };
+  },[]);
+
   useEffect(() => {
+    setHeading(null);
+    setCalibration(false);
     if (!enabled) return;
     if (window.isSecureContext === false) {
       setStatus("insecure");
@@ -69,7 +88,7 @@ function useCompass(enabled) {
       return;
     }
     if (typeof orientation?.requestPermission === "function" && !optedIn()) {
-      setStatus("needsPermission");
+      setStatus(blocked ? "denied" : "needsPermission");
       return;
     }
 
@@ -92,25 +111,33 @@ function useCompass(enabled) {
       window.removeEventListener("deviceorientationabsolute", update);
       window.removeEventListener("deviceorientation", update);
     }
-    function listen() {
+    function listen(event) {
+      if(event?.type==="pageshow" && !event.persisted)return;
       stop();
-      if (document.hidden) return;
       last = null;
       setHeading(null);
+      setCalibration(false);
       setStatus("checking");
+      if (document.hidden) return;
       window.addEventListener("deviceorientationabsolute", update);
       window.addEventListener("deviceorientation", update);
       timer = setTimeout(() => {
-        setStatus(typeof orientation?.requestPermission === "function" ? "needsPermission" : "unavailable");
-      }, 4000);
+        // A stationary phone or a slow sensor is not a permission denial.
+        // Keep listening even while a manual retry is available.
+        setStatus(optedIn() ? "waiting" : "unavailable");
+      }, 10000);
     }
     listen();
     document.addEventListener("visibilitychange", listen);
+    window.addEventListener("pageshow", listen);
+    window.addEventListener("pagehide", stop);
     return () => {
       stop();
       document.removeEventListener("visibilitychange", listen);
+      window.removeEventListener("pageshow",listen);
+      window.removeEventListener("pagehide",stop);
     };
-  }, [enabled, attempt]);
+  }, [enabled, attempt, blocked]);
 
   return {deviceHeading, status, needsCalibration, enableCompass};
 }
@@ -153,10 +180,11 @@ export function useQibla(place) {
   const instruction = Math.abs(delta) < 4 ? "Facing Qibla" :
     "Turn "+Math.round(Math.abs(delta))+"° "+(delta > 0 ? "right" : "left");
   const action = status === "needsPermission" ? "Enable compass" :
+    status==="waiting" ? "Reconnect compass" :
     ["denied","unavailable"].includes(status) ? "Retry compass" : null;
   const message = {
     checking: "Checking compass…", unsupported: "North-up view", insecure: "Live compass requires HTTPS",
-    unavailable: "No heading available", denied: "Compass access blocked", needsPermission: "North-up view"
+    waiting:"Waiting for a heading · move your phone", unavailable: "No heading available", denied: "Compass access blocked", needsPermission: "North-up view"
   }[status];
   return {bearing,location,deviceHeading,live,instruction,needsCalibration,enableCompass,action,message};
 }

@@ -22,10 +22,49 @@ beforeEach(() => {
   window.DeviceOrientationEvent = class {};
 });
 afterEach(() => {
+  vi.useRealTimers();
   act(() => root.unmount());
   window.DeviceOrientationEvent = originalOrientation;
   Object.defineProperty(navigator,"geolocation",{configurable:true,value:originalGPS});
   Object.defineProperty(navigator,"permissions",{configurable:true,value:originalPermission});
+});
+
+test("slow sensor wakes after a restore without prompting or showing stale north",async()=>{
+  vi.useFakeTimers();
+  const ask=vi.fn().mockResolvedValue("granted");
+  window.DeviceOrientationEvent.requestPermission=ask;
+  act(()=>root.render(<Probe place={city}/>));
+  await act(async()=>state.enableCompass());
+  reading({webkitCompassHeading:180});
+  expect(state.live).toBe(true);
+  act(()=>root.render(null));
+  act(()=>root.render(<Probe place={city}/>));
+  act(()=>vi.advanceTimersByTime(4500));
+  expect(state.action).toBeNull();
+  expect(state.live).toBe(false);
+  act(()=>vi.advanceTimersByTime(6000));
+  expect(state.action).toBe("Reconnect compass");
+  reading({webkitCompassHeading:90});
+  expect(state.live).toBe(true);
+  act(()=>window.dispatchEvent(Object.assign(new Event("pageshow"),{persisted:true})));
+  expect(state.live).toBe(false);
+  reading({webkitCompassHeading:270});
+  expect(state.deviceHeading).toBe(270);
+  expect(ask).toHaveBeenCalledTimes(1);
+});
+
+test("a double tap and page transition share one permission result",async()=>{
+  let resolve;
+  const ask=vi.fn(()=>new Promise(done=>{resolve=done;}));
+  window.DeviceOrientationEvent.requestPermission=ask;
+  act(()=>root.render(<Probe place={city}/>));
+  const grant=state.enableCompass();
+  const repeat=state.enableCompass();
+  act(()=>root.render(<Probe key="new" place={city}/>));
+  await act(async()=>{resolve("granted");await Promise.all([grant,repeat]);});
+  reading({webkitCompassHeading:240});
+  expect(state.live).toBe(true);
+  expect(ask).toHaveBeenCalledTimes(1);
 });
 
 test("relative alpha cannot drive a bearing and a landscape screen changes the reference", () => {
@@ -92,4 +131,16 @@ test("iOS can grant compass access from Home after a denial", async () => {
   expect(state.instruction).toBe("Facing Qibla");
   reading({webkitCompassHeading:295,webkitCompassAccuracy:-1});
   expect(state.needsCalibration).toBe(true);
+});
+
+test("a rejected reconnect stops listening to previous headings",async()=>{
+  window.DeviceOrientationEvent.requestPermission=vi.fn().mockResolvedValueOnce("granted").mockResolvedValueOnce("denied");
+  act(()=>root.render(<Probe place={city}/>));
+  await act(async()=>state.enableCompass());
+  reading({webkitCompassHeading:42});
+  expect(state.live).toBe(true);
+  await act(async()=>state.enableCompass());
+  reading({webkitCompassHeading:100});
+  expect(state.live).toBe(false);
+  expect(state.action).toBe("Retry compass");
 });

@@ -10,11 +10,12 @@ export class Recitation {
     this.update = update;
     this.samples = new Audio();
     this.generation = 0;
+    this.checkSleep=()=>this.expired();
     this.audio.onended = () => this.advance();
     this.audio.ondurationchange = () => this.checkRecording();
     this.audio.ontimeupdate = () => this.tick();
     this.audio.onerror = () => this.fail();
-    this.audio.onplaying = () => this.frame();
+    this.audio.onplaying = () => { if(this.state==="playing")this.frame(); else this.audio.pause(); };
     this.audio.onwaiting = () => {
       if (this.state === "playing") {
         this.buffered = null;
@@ -46,12 +47,32 @@ export class Recitation {
     cancelAnimationFrame(this.raf);
   }
 
+  setSleep(value) {
+    clearTimeout(this.sleepTimer);
+    document.removeEventListener("visibilitychange",this.checkSleep);
+    this.sleep = value === "end" ? "end" : [15,30,60].includes(value) ? Date.now()+value*60000 : null;
+    if (typeof this.sleep === "number") {
+      this.sleepTimer=setTimeout(()=>this.stop(), value*60000);
+      document.addEventListener("visibilitychange",this.checkSleep);
+    }
+    this.update({sleep:this.sleep});
+  }
+
+  expired() {
+    if (typeof this.sleep !== "number" || Date.now()<this.sleep) return false;
+    this.stop();
+    return true;
+  }
+
   stop() {
+    this.setSleep(null);
     this.cancel();
     this.update({ active:false, playing:false, loading:false, verse:0, word:null, phase:"" });
   }
 
   destroy() {
+    clearTimeout(this.sleepTimer);
+    document.removeEventListener("visibilitychange",this.checkSleep);
     this.cancel();
     const a = this.audio;
     a.ondurationchange = a.onended = a.onerror = a.ontimeupdate = a.onplaying = a.onwaiting = a.onpause = null;
@@ -119,7 +140,7 @@ export class Recitation {
       // reciter's verse file. Always change the audio and timings together.
       const chapter=this.fallback ? null : this.chapterTrack;
       let track=chapter;
-      if (!chapter || (!skipAlternate && prefs.playTip && chapter.times[n-1].partial)) {
+      if (!chapter || (!skipAlternate && chapter.times[n-1].partial)) {
         const file = await qurancom.verseAudio(verses[n-1].verse_key,prefs.reciter,signal).catch(()=>null);
         if (token !== this.generation) return;
         if (file?.url) {
@@ -143,6 +164,7 @@ export class Recitation {
   }
 
   play() {
+    if (this.expired()) return;
     const token = this.generation;
     this.configure();
     this.state = "playing";
@@ -192,6 +214,7 @@ export class Recitation {
   }
 
   tick() {
+    if (this.expired()) return;
     if (this.state !== "playing" || this.audio.seeking || this.audio.readyState < 3 || !this.checkRecording()) return;
     const ms = this.audio.currentTime * 1000;
     const { verse, word, through } = positionAt(this.times, ms);
@@ -202,7 +225,7 @@ export class Recitation {
       const { speakTranslation, speakTafsir } = this.options().prefs;
       // Continuous playback used to bypass load() and its paired verse
       // fallback. Re-enter it only at a boundary that needs another file.
-      const needsFile=this.options().prefs.playTip && this.times[verse-1]?.partial;
+      const needsFile=this.times[verse-1]?.partial;
       if (next?.next !== this.n + 1 || verse!==next.next || needsFile ||
           this.plan.delay || speakTranslation || speakTafsir) {
         this.advance();
@@ -241,7 +264,7 @@ export class Recitation {
   }
 
   async advance() {
-    if (this.state !== "playing") return;
+    if (this.expired() || this.state !== "playing") return;
     this.state = "between";
     this.audio.pause();
     cancelAnimationFrame(this.raf);
@@ -283,9 +306,10 @@ export class Recitation {
       if (token !== this.generation) return;
       this.speaking = false;
     }
-    if (!next) {
+    if (!next || (this.sleep==="end" && this.n===this.plan.to && next.round>this.plan.round)) {
+      const timed=!!this.sleep;
       this.stop();
-      if (this.continuous && this.options().prefs.autoNext) this.options().onNext?.();
+      if (!timed && this.continuous && this.options().prefs.autoNext) this.options().onNext?.();
       return;
     }
     this.plan = next;

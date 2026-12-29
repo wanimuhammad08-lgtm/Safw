@@ -1,4 +1,5 @@
 import { useAuth } from "@/context/AuthContext";
+import PracticeLinks from "../components/quran/PracticeLinks";
 import ReadingActivity from "@/components/quran/ReadingActivity";
 import { latestReading } from "@/components/quran/readingLog";
 import { useEffect, useState } from "react";
@@ -112,6 +113,10 @@ export default function Home() {
               <Link className="cream" key={name} to={path}>{content}</Link>;
           })}
         </div>
+      </section>
+      <section className="sf-section">
+        <div className="sf-title"><h2>Quran practice</h2></div>
+        <PracticeLinks/>
       </section>
     </div>
     <div>

@@ -1,3 +1,4 @@
+import PracticeLinks from "../components/quran/PracticeLinks";
 import VoiceSearch from "@/components/quran/VoiceSearch";
 import { QuranSearch } from "@/components/quran/QuranSearch";
 import { juzData } from "@/lib/juz";
@@ -162,6 +163,7 @@ export default function Quran() {
         <BookOpen size={17}/>Continue reading {list[lastSeen.number-1]?.englishName || lastSeen.englishName} · Ayah {lastSeen.ayah || 1}
       </Link>}
 
+      {!q.trim() && <PracticeLinks/>}
       {/* Underline Tabs */}
       <div className="library-tabs">
         {TABS.map((t) => (

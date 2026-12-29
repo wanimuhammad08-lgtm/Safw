@@ -76,6 +76,9 @@ async def fetch(path, params, scope="content"):
                     return {"junctures": [], "verse": {"verse_key": path.split("/")[-1]}}
                 if response.status_code == 403:
                     raise HTTPException(403, "Qira'at permission is required")
+            if (response.status_code == 404 and scope == "content"
+                    and path.startswith(CONTENT + "tafsirs/") and "/by_ayah/" in path):
+                raise HTTPException(404, "This tafsir has no entry for the requested verse.")
             if response.status_code != 200:
                 raise provider_error()
             data = response.json()
@@ -370,9 +373,14 @@ async def reader_tafsir(edition: int, surah: int, ayah: int):
     refs = item.get("verses")
     if (not isinstance(refs, dict) or key not in refs
             or not all(k.startswith(f"{surah}:") for k in refs)
-            or not isinstance(item.get("text"), str) or not item["text"].strip()
             or not isinstance(item.get("resource_name"), str)):
         raise provider_error()
+    # Some editions return an identified verse group with an empty body
+    # rather than a 404. A malformed or unrelated record is still an error.
+    if "text" not in item or not isinstance(item["text"], (str, type(None))):
+        raise provider_error()
+    if not (item["text"] or "").strip():
+        raise HTTPException(404, "This tafsir has no entry for the requested verse.")
     return {"resource_id": edition, "resource_name": item["resource_name"],
             "verses": list(refs), "text": item["text"], "source": "quran-foundation"}
 

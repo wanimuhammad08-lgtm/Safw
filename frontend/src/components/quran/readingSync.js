@@ -55,17 +55,17 @@ export function updateActivity(owner,action) {
   if(!local) syncNow(owner);
 }
 
-export function activityApi(client,owner) {
+export function activityApi(client,owner,tableName="reading_activity") {
   return {
     async read() {
-      const {data,error}=await client.from("reading_activity").select("revision,activity")
+      const {data,error}=await client.from(tableName).select("revision,activity")
         .eq("user_id",owner).maybeSingle();
       if(error) throw error;
       return data;
     },
     async write(previous,activity) {
       const revision=crypto.randomUUID();
-      const table=client.from("reading_activity");
+      const table=client.from(tableName);
       const request=previous?table.update({activity,revision}).eq("user_id",owner).eq("revision",previous)
         :table.insert({user_id:owner,activity,revision});
       const {data,error}=await request.select("revision").maybeSingle();

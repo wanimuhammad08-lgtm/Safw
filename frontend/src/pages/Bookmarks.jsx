@@ -62,6 +62,7 @@ export default function Bookmarks() {
         </button>)}
       </div>
       {!user && <p className="sf-hint mb-4"><Link className="font-semibold text-primary" to="/more/profile">Sign in</Link> to sync your bookmarks across devices.</p>}
+      {tab==="ayahs" && <Link className="dg-textlink mb-4 inline-flex" to="/quran/practice?tab=highlights">Personal highlights →</Link>}
       {tab==="ayahs" && collections.length>0 && <label className="mb-4 flex items-center gap-3 text-sm">
         Collection
         <select className="rounded-lg bg-primary/5 px-3 py-2 min-w-0" value={selected} onChange={e=>select(e.target.value)}>

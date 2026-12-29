@@ -94,9 +94,9 @@ test("pause, buffer and seek clear old cues and resume from the media clock",asy
   engine.stop();
 });
 
-test("a sparse chapter cue uses the same reciter's paired verse file and falls back safely",async()=>{
+test.each([true,false])("a sparse chapter cue uses the same reciter's paired verse file and falls back safely with tooltip %s",async playTip=>{
   const {engine,status,audio}=make(5);
-  engine.options().prefs.playTip=true;
+  engine.options().prefs.playTip=playTip;
   engine.options().verses=[{verse_key:"1:1",words:[{position:1},{position:2},{position:3}]},file.timestamps[1]];
   qurancom.verseAudio.mockResolvedValue({url:"verse.mp3",segments:[[0,2,0,65],[2,3,70,100]]});
   await engine.load(1);
@@ -123,9 +123,9 @@ test("a queued pause from a prior recording cannot interrupt the current one",as
   expect(status.playing).toBe(false);
 });
 
-test("continuous playback switches to paired verse audio at a missing cue",async()=>{
+test.each([true,false])("continuous playback switches to paired verse audio at a missing cue with tooltip %s",async playTip=>{
   const {engine,audio,status}=make(5);
-  engine.options().prefs.playTip=true;
+  engine.options().prefs.playTip=playTip;
   engine.options().verses=[file.timestamps[0],{verse_key:"1:2",words:[{position:1},{position:2}]}];
   qurancom.verseAudio.mockResolvedValue({url:"paired.mp3",segments:[[0,1,0,50],[1,2,50,120]]});
   engine.start(1);
@@ -182,4 +182,43 @@ test("narration never substitutes the second author when the first is missing",a
     expect(opts.error).toHaveBeenCalledWith("Translation narration unavailable");
     expect(speak).not.toHaveBeenCalled();
   } finally {vi.unstubAllGlobals();}
+});
+
+test("sleep deadline wins over a paused repeat and delayed background timers",async()=>{
+  vi.useFakeTimers();
+  const {engine,status}=make();
+  try{
+    engine.start(1,{times:0});
+    await engine.load(1);
+    engine.setSleep(15);
+    engine.pause();
+    vi.setSystemTime(Date.now()+16*60000);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(status).toMatchObject({active:false,playing:false,sleep:null});
+  } finally {engine.stop();vi.useRealTimers();}
+});
+
+test("end of selection stops a repeating range at its last ayah",async()=>{
+  const {engine,status}=make();
+  engine.start(1,{times:0,to:1});
+  await engine.load(1);
+  engine.setSleep("end");
+  await engine.advance();
+  expect(status).toMatchObject({active:false,sleep:null});
+});
+
+test("changing or clearing a sleep timer cancels the previous deadline",async()=>{
+  vi.useFakeTimers();
+  const {engine,status}=make();
+  try{
+    engine.start(1);
+    await engine.load(1);
+    engine.setSleep(15);
+    engine.setSleep(30);
+    vi.advanceTimersByTime(16*60000);
+    expect(status.active).toBe(true);
+    engine.setSleep(0);
+    vi.advanceTimersByTime(31*60000);
+    expect(status.active).toBe(true);
+  }finally {engine.stop();vi.useRealTimers();}
 });
