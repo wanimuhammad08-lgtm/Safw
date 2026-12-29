@@ -1,0 +1,15 @@
+@font-face{font-family:Naskh;src:url("/offline/naskh.woff2") format("woff2");font-display:swap}
+body{background:#fffefa;color:#162d29;margin:0;font:16px/1.65 system-ui,sans-serif}
+header{position:sticky;top:0;display:flex;align-items:center;gap:12px;background:#eaf4ef;padding:10px max(14px,calc((100vw - 730px)/2))}
+header a{font-weight:750;font-size:20px;text-decoration:none}
+a{color:#075046}
+header b{flex:1;font-size:14px}
+main{max-width:730px;margin:auto;padding:24px 16px}
+select,button{font:inherit;background:#fffefa;border:1px solid #d4e4dc;border-radius:12px;padding:9px;color:#074940}
+select{display:block;width:100%;margin-top:6px}
+button{min-width:42px}
+#status,footer,small{font-size:14px;color:#526763}
+section{padding:16px 0;border-bottom:1px solid #dce8df}
+[lang=ar]{font:var(--size,32px)/2.1 Naskh,serif;margin:6px 0}
+p[lang=en]{color:#111;font-size:calc(var(--size,32px)*.56)}
+footer{margin-top:32px}

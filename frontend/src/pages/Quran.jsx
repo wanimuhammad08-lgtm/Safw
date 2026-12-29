@@ -163,7 +163,14 @@ export default function Quran() {
         <BookOpen size={17}/>Continue reading {list[lastSeen.number-1]?.englishName || lastSeen.englishName} · Ayah {lastSeen.ayah || 1}
       </Link>}
 
-      {!q.trim() && <PracticeLinks/>}
+      {!q.trim() && <>
+        <PracticeLinks/>
+        <Link to="/quran/learn" className="flex items-center gap-3 mb-5 border-b border-[#d9e5e1] pb-4 text-[#094d43]">
+          <Layers size={20}/><span className="flex-1"><strong>Study tools</strong>
+          <small className="block text-xs mt-1">Offline Quran, topics, dictionary and similar passages</small></span>
+          <span aria-hidden="true">→</span>
+        </Link>
+      </>}
       {/* Underline Tabs */}
       <div className="library-tabs">
         {TABS.map((t) => (
