@@ -65,6 +65,7 @@ function WordStudy({panel,chapter,chapters,verses,prefs,go,open,close,player,
           <span><b>Translation</b> · <span dir="auto">{plain(word.translation?.text) || "Unavailable"}</span>
             {word.transliteration?.text && <small>{word.transliteration.text}</small>}
             <Link className="underline text-xs" to={"/quran/learn?tab=dictionary&location="+v.verse_key+":"+position}>Dictionary →</Link>
+            <Link className="underline text-xs ml-2" to={"/quran/study?ref="+v.verse_key}>Scholar Desk →</Link>
           </span>
           {word.audio_url && <button aria-label="Listen to word" onClick={()=>player.current.sample(word.audio_url)}><Volume2/></button>}
         </div>

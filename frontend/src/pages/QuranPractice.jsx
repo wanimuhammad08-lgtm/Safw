@@ -61,6 +61,7 @@ function Practice({owner}){
     <header><Link to="/quran"><ArrowLeft/>Quran</Link><small role="status">{practice.status}</small></header>
     <h1>Quran practice</h1>
     <PracticeLinks active={tab}/>
+    {tab==="revision" && <Link className="qp-row mb-4" to="/quran/study?tab=memory">View memory insights →</Link>}
     {tab==="planner"?<Planner practice={practice}/>:tab==="revision"?<Revision practice={practice}/>:tab==="highlights"?<Highlights practice={practice}/>:
       !chapters?<p role="status">Loading surahs…</p>:!chapters.length?<button onClick={()=>{set(null);retry(n=>n+1);}}>Couldn’t load surahs. Retry</button>:
       <Hifz key={params.toString()} {...{practice,params,chapters,reciters}}/>}

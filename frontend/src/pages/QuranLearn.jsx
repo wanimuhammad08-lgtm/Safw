@@ -1,6 +1,9 @@
 import {useState} from "react";
 import {Link,useSearchParams} from "react-router-dom";
 import {ArrowLeft, ChevronRight, Columns2, Download, Languages, Tags} from "lucide-react";
+import {useStudy} from "../components/quran/useStudy";
+import {SaveWord} from "../components/quran/StudyPractice";
+import {useAuth} from "../context/AuthContext";
 import Downloads from "../components/quran/Downloads";
 import {useResource} from "../components/quran/library";
 import "../components/quran/practice.css";
@@ -56,6 +59,7 @@ function Topics({params,page}){
 }
 
 function Dictionary({params,page}){
+  const study=useStudy(useAuth().user?.id);
   const ref=params.get("location");
   const term=params.get("q") || "";
   const exact=params.has("exact")?params.get("exact")==="true":!!ref;
@@ -84,7 +88,8 @@ function Dictionary({params,page}){
       {!data.total && <p>No matches. Check the spelling or search without diacritics.</p>}
       {data.items.map(x=><section className="ql-group" key={x.id}>
         <div className="qp-row"><div><Passage start={x.key}/> · Word {x.position}</div>
-          <strong>{x.meaning || "Meaning unavailable"}</strong></div>
+          <strong>{x.meaning || "Meaning unavailable"}</strong>
+          <SaveWord study={study} row={x} exact={exact} page={page}/></div>
         <div className="ql-ar" lang="ar" dir="rtl">{x.verse}</div>
       </section>)}
       <Pager {...{params,page}} next={page*20<data.total?page+1:null}/>
@@ -127,6 +132,9 @@ export default function QuranLearn(){
     <h1>Study tools</h1>
     <nav className="ql-tabs" aria-label="Study tools">{tabs.map(([id,title,Icon])=>
       <Link key={id} to={"?tab="+id} aria-current={tab===id?"page":undefined}><Icon/>{title}</Link>)}</nav>
+    <Link className="qp-row mb-4" to="/quran/study">
+      <span><strong>Connected study</strong><small>Scholar Desk, Universe, Arabic and Memory</small></span><ChevronRight/>
+    </Link>
     <View key={params.toString()} {...{params,page}}/>
   </section>;
 }

@@ -1,0 +1,21 @@
+# Quran Phase 3 · Connected study
+
+[Open the local preview](http://127.0.0.1:4183/quran/study). This branch implements the four Quran tools in the Connected study group of the Safw roadmap. It leaves Ask AI, the other sections and future audio-recognition work outside this release.
+
+## Using the tools
+
+- **Scholar Desk** opens two translation or tafsir sources next to one another. On a phone, select a source tab. Use the verse controls together or unlink them. Each panel scrolls independently. Save desk records the sources, references and linked state. The note under a source belongs to that edition and ayah. Unsaved drafts last while switching sources within the open desk. Save before navigating away.
+- **Quran Universe** follows one step at a time. Previous and next follow canonical ayah order. Related passages use the subject heading, references and text from the Quran Foundation related verses service. Compare opens Scholar Desk at the selected ayah. Browser Back retraces previous selections. The list depends on what the provider has indexed.
+- **Safw Arabic** starts in the dictionary. Save a word and open the review link. Show context and reveal the meaning before rating recall. The browser stores a reference, provider ID, edition and digest. It fetches the approved word and verifies the position, spelling, context and gloss before each review. An altered, ambiguous or missing record blocks review. Vocabulary dates are independent of Hifz.
+- **Memory insights** uses new Hifz ratings only. It keeps up to eight recent sessions per ayah within 90 days. Ratings spaced less than 30 minutes apart count as a single session. At least three sessions and either two word hints or two Hard or Again ratings are required. Undo restores the prior state. Dismiss hides a suggestion until the next rating. No microphone input, inferred pronunciation or assessment of religious practice contributes.
+
+## Storage and release
+
+The preview keeps study notes, vocabulary and desk settings on this device under an owner-specific key. The separate [study migration](../../supabase/migrations/20261230120000_safw_quran_study.sql) is staged for review. It has only been tested locally. To enable account sync in a later release, first apply it to the Safw project, validate owner isolation and then build the frontend with REACT_APP_STUDY_SYNC_ENABLED=true. Retest with two independent authenticated clients before signing off. Memory uses the existing review record, so additional attempts follow the existing practice sync rules.
+
+## Verification
+
+- Local desktop and mobile layouts from 320 to 1366 pixels. Checked source tabs, linked and independent verse changes, restored desk state, saved note persistence and removal, a translation footnote, related references, returning via Back, a vocabulary review, removal and an empty memory history.
+- Tested the known gap in Arabic Al-Sa’di at 16:64. The commentary panel showed an unavailable state and preserved the other edition. No substitute commentary was attributed to the missing source.
+- The local PostgreSQL exercise verified owner writes and blocked anonymous access and unauthorized reads, updates and inserts. Unit tests covered revision conflict recovery, notes and removals, source identity, changed meanings, canonical adjacency for all 6,236 positions, and simulated session history.
+- All 193 frontend tests and ESLint passed. The build passed with 545,741 bytes of initial JavaScript and 161,710 bytes gzip. The raw chunk warning remains under Safw’s limits. Browser sizes were emulated on a computer. The checks do not amount to an independent scholarly review of the catalogue or physical phone testing.
