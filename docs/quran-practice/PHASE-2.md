@@ -1,6 +1,12 @@
 # Safw Quran · Study tools
 
-Phase 2 is implemented locally at [Quran → Study tools](http://127.0.0.1:4181/quran/learn). Phase 1 remains deployed. No additional database migration is required for this phase.
+[Phase 2 is live on Safw](https://safw.vercel.app/quran/learn) on Vercel and Render at [16ef848](https://github.com/wanimuhammad08-lgtm/Safw/commit/16ef848dd644b37d2ffe8551ced92257dc0c35ad). No additional migration was required. [Phase 3](PHASE-3.md) and [Phase 4](PHASE-4.md) are separate local changes.
+
+## Production verification
+
+- Compared the live responses for all 114 surahs against the Quran Foundation snapshots. Both download formats matched the manifests and source text for all 6,236 ayahs. Verified the deployed reader assets against the local release.
+- Saved the full bilingual library in the browser. Al-Baqarah showed 286 Arabic and 286 English paragraphs. A separate Arabic-only Al-Fatihah download initially failed after a long wait. Refreshing and retrying succeeded. The offline reader showed all seven Arabic paragraphs and no English text at 375 pixels. Removing that test copy left all 114 bilingual copies. The local follow-up adds a single automatic retry on transient transport failures without relaxing validation.
+- Tested the 295-heading index, sampled seven topic endpoints, checked all four pairs and tested the dictionary with 2,150 occurrences of الله and distinct results on the next page. Also verified health, sample tafsir, 18 Hadith collections and the search index. Disconnected reopening was tested on a local build. Live tests ran with connectivity.
 
 | Tool | Scope and evidence |
 | --- | --- |

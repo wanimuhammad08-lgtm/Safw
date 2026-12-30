@@ -1,8 +1,10 @@
 # Quran Phase 3 · Connected study
 
-[Open the local preview](http://127.0.0.1:4183/quran/study). This branch implements the four Quran tools in the Connected study group of the Safw roadmap. It leaves Ask AI, the other sections and future audio-recognition work outside this release.
+[Open the integrated local preview](http://127.0.0.1:4185/quran/study). This phase implements the four Quran tools in the Connected study group of the Safw roadmap. The follow-up includes a topic reading list. [Recitation tools](PHASE-4.md) are in the next local phase.
 
 ## Using the tools
+
+- **My Quran journey** starts under Study tools → Topics. Save a passage and choose an optional timer. The reading list stores references, completion state and the current ayah. Reopening checks the topic, source group and both verse boundaries before displaying a passage. A missing link pauses the step. Skipping and marking complete are separate actions. Home offers a resume link when there is an unfinished step. The session timer adds no reading minutes. In the integrated preview, tested two steps, the timer, Home resume, skip, completion, reopening at 7:21 within 7:20–7:21 and removing the test entries.
 
 - **Scholar Desk** opens two translation or tafsir sources next to one another. On a phone, select a source tab. Use the verse controls together or unlink them. Each panel scrolls independently. Save desk records the sources, references and linked state. The note under a source belongs to that edition and ayah. Unsaved drafts last while switching sources within the open desk. Save before navigating away.
 - **Quran Universe** follows one step at a time. Previous and next follow canonical ayah order. Related passages use the subject heading, references and text from the Quran Foundation related verses service. Compare opens Scholar Desk at the selected ayah. Browser Back retraces previous selections. The list depends on what the provider has indexed.
