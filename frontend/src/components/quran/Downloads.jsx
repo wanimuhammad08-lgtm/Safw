@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import {Download,Trash2} from "lucide-react";
 import {API} from "../../lib/api";
-import {useResource,libraryRequest} from "./library";
+import {useResource,downloadBatch} from "./library";
 
 const storePath="/offline/store.js";
 const storage=()=>import(/* @vite-ignore */storePath);
@@ -80,7 +80,8 @@ export default function Downloads(){
       for(let i=0;i<queue.length;i+=10){
         const group=queue.slice(i,i+10);
         report("Downloading "+(i+1)+"–"+(i+group.length)+" of "+queue.length);
-        const batch=await libraryRequest("pack-batch?ids="+group.map(x=>x.s).join(",")+"&english="+english,controller.signal,true);
+        const batch=await downloadBatch("pack-batch?ids="+group.map(x=>x.s).join(",")+"&english="+english,
+          controller.signal,()=>report("Connection interrupted. Retrying this batch once…"));
         if(batch.byteLength!==group.reduce((sum,x)=>sum+x.bytes,0))throw Error();
         let offset=0;
         for(const row of group){

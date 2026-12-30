@@ -9,6 +9,38 @@ from fastapi import HTTPException
 from services import quran_library as lib
 
 
+def test_phrase_search_orders_matches_and_omits_footnote_markers(tmp_path,monkeypatch):
+    core, eng = tmp_path/"core.db", tmp_path/"en.db"
+    monkeypatch.setattr(lib, "_KEYS", tuple(f"2:{i}" for i in range(1,15)))
+    for path in (core,eng):
+        with sqlite3.connect(path) as db:
+            db.executescript("create table verses(id,s,n,body);create table words(id,ref,pos,form);")
+            for i in range(1,15):
+                body="fixture" if path==core else "one<sup>1</sup>, two"
+                db.execute("insert into verses values (?,2,?,?)",(i,i,body))
+                db.execute("insert into words values (?,?,1,'وَاحِد')",(i,f"2:{i}"))
+    assert lib.phrase_matches((core,None),"واحد",2)["items"][0]["key"]=="2:13"
+    assert lib.phrase_matches((core,eng),"one two",1)["total"]==14
+    assert lib.phrase_matches((core,eng),"one t",1)["total"]==0
+    assert lib.phrase_matches((core,eng),"one two",1)["items"][0]["translation"]=="one, two"
+    assert len(lib.practice_words(core,2,1,10)["words"])==10
+    with sqlite3.connect(core) as db:
+        db.execute("update words set pos=2 where id=1")
+    with pytest.raises(ValueError):
+        lib.practice_words(core,2,1,1)
+
+
+def test_recitation_limits_and_empty_or_mixed_transcripts():
+    for s,first,last in [(1,0,3),(2,1,11),(1,1,8),(115,1,2),(2,5,4)]:
+        with pytest.raises(HTTPException) as err:
+            asyncio.run(lib.recitation_words(s,first,last))
+        assert err.value.status_code==422
+    for phrase in (" !!! ", "123", "text كلمة"):
+        with pytest.raises(HTTPException) as err:
+            asyncio.run(lib.find_passages(lib.PhraseQuery(phrase=phrase),lib.Response()))
+        assert err.value.status_code==422
+
+
 def test_integrity_rejects_empty_wrong_or_mispositioned_records(tmp_path):
     for i, record in enumerate([{}, {"record_type":"verse","verse_key":"1:2","id":1},
                                   {"record_type":"word","char_type_name":"word","verse_key":"1:1",

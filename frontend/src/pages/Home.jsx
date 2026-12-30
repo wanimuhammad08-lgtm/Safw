@@ -1,7 +1,9 @@
 import { useAuth } from "@/context/AuthContext";
 import PracticeLinks from "../components/quran/PracticeLinks";
 import ReadingActivity from "@/components/quran/ReadingActivity";
+import {useStudy} from "@/components/quran/useStudy";
 import { latestReading } from "@/components/quran/readingLog";
+
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useOutletContext } from "react-router-dom";
@@ -11,6 +13,14 @@ import { events, hijriDate } from "@/lib/prayerSchedule";
 import { QiblaPreview } from "@/components/QiblaPreview";
 import { PrayerCard, PrayerExtras } from "@/components/PrayerCard";
 import { usePlace, useSchedule } from "@/components/PrayerLocation";
+
+function JourneyResume({owner}){
+  const {data}=useStudy(owner);
+  const remaining=Object.values(data.journey).filter(row=>!row.deleted && row.state==="pending").length;
+  return remaining?<Link className="dg-textlink inline-flex py-2" to="/quran/learn?tab=topics&list=1">
+    <BookOpen size={16}/> Resume Quran journey · {remaining} remaining <ChevronRight size={15}/>
+  </Link>:null;
+}
 
 const DAILY_VERSES = [
   { text: "Indeed, this is a reminder, so whoever wills may take to his Lord a way.", ref: "Quran 73:19", link: "/quran/73#ayah=19" },
@@ -103,6 +113,7 @@ export default function Home() {
         <BookOpen size={16}/> Continue {last.englishName || "reading"} · Ayah {last.ayah || 1}<ChevronRight size={15}/>
       </Link>}
       <ReadingActivity key={owner || "guest"} owner={owner}/>
+      <JourneyResume owner={owner} key={"journey-"+(owner||"guest")}/>
       <section className="sf-section">
         <div className="sf-title"><h2>Explore</h2><Link to="/more">All tools <ChevronRight size={14}/></Link></div>
         <div className="explore">

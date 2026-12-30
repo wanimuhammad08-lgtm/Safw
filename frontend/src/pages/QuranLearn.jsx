@@ -1,4 +1,5 @@
-import {useState} from "react";
+import {lazy,Suspense,useState} from "react";
+import {journeyKey,journeySteps,putStudy} from "../components/quran/studyData";
 import {Link,useSearchParams} from "react-router-dom";
 import {ArrowLeft, ChevronRight, Columns2, Download, Languages, Tags} from "lucide-react";
 import {useStudy} from "../components/quran/useStudy";
@@ -8,6 +9,8 @@ import Downloads from "../components/quran/Downloads";
 import {useResource} from "../components/quran/library";
 import "../components/quran/practice.css";
 import "../components/quran/learn.css";
+
+const TopicJourney=lazy(()=>import("../components/quran/TopicJourney"));
 
 function Passage({start,end=start}){
   const [s,n]=start.split(":");
@@ -33,22 +36,33 @@ function Pager({params,page,next}){
 }
 
 function Topics({params,page}){
+  const study=useStudy(useAuth().user?.id);
   const [query,set]=useState("");
   const id=Number(params.get("topic"));
+  const list=<Link className="ql-ref" to="?tab=topics&list=1">My Quran journey · {journeySteps(study.data).length} →</Link>;
+  if(params.has("list"))return <Suspense fallback={<p>Opening your reading list…</p>}><TopicJourney study={study}/></Suspense>;
   if(id>0 && Number.isInteger(id))return <>
-    <Link className="ql-ref" to="?tab=topics">← All topics</Link>
+    <div className="qp-row"><Link className="ql-ref" to="?tab=topics">← All topics</Link>{list}</div>
     <Resource path={"topics/"+id+"?page="+page}>{data=><>
       <h2>{data.title}</h2>
       <p>{data.authority} · Open any reference to read the passage in context.</p>
       {data.items.map(group=><section className="ql-group" key={group.id}>
         <h3>{group.title}</h3>
-        {group.spans.map(([start,end],i)=><Passage key={i} {...{start,end}}/>)}
+        {group.spans.map(([start,end],i)=>{
+          const key=journeyKey(id,page,group.id,start,end);
+          const prior=study.data.journey[key];
+          return <div className="qp-row" key={i}>
+            <Passage {...{start,end}}/>
+            {prior && !prior.deleted?<Link to="?tab=topics&list=1">In reading list →</Link>:
+              <button onClick={()=>study.update(d=>putStudy(d,"journey",key,prior,{state:"pending",added:Date.now()}))}>Save passage</button>}
+          </div>;
+        })}
       </section>)}
       {!data.items.length && <p>No passages listed.</p>}
       <Pager {...{params,page}} next={data.next}/>
     </>}</Resource>
   </>;
-  return <><h2>Explore by topic</h2>
+  return <><div className="qp-row"><h2>Explore by topic</h2>{list}</div>
     <label>Search the subject index<input type="search" placeholder="Find a topic" value={query} onChange={e=>set(e.target.value)}/></label>
     <Resource path="topics">{data=>{
       const rows=data.items.filter(x=>x.name.toLowerCase().includes(query.trim().toLowerCase()));
@@ -132,9 +146,12 @@ export default function QuranLearn(){
     <h1>Study tools</h1>
     <nav className="ql-tabs" aria-label="Study tools">{tabs.map(([id,title,Icon])=>
       <Link key={id} to={"?tab="+id} aria-current={tab===id?"page":undefined}><Icon/>{title}</Link>)}</nav>
-    <Link className="qp-row mb-4" to="/quran/study">
+    {!(tab==="topics" && params.has("list")) && <><Link className="qp-row mb-4" to="/quran/study">
       <span><strong>Connected study</strong><small>Scholar Desk, Universe, Arabic and Memory</small></span><ChevronRight/>
     </Link>
+    <Link className="qp-row mb-4" to="/quran/listen">
+      <span><strong>Recitation tools</strong><small>Find a passage after Salah or follow your recitation</small></span><ChevronRight/>
+    </Link></>}
     <View key={params.toString()} {...{params,page}}/>
   </section>;
 }

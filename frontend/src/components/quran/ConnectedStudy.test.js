@@ -2,7 +2,38 @@
 import {validKey,counts,adjacent,approvedEdges,checkedWord,wordDigest,emptyStudy,validateStudy,putStudy,mergeStudy} from "./studyData";
 import {recordRecall,patterns} from "./memory";
 import {reconcileStudy} from "./useStudy";
+import {currentSource,journeyItem,journeyKey,journeySteps} from "./studyData";
 vi.mock("../../lib/supabase",()=>({supabase:null}));
+
+test("old study data loads without losing notes, and skipped passages stay distinct from completed ones",()=>{
+  const old={v:1,words:{},desks:{},notes:{"1:1:tr-20":{body:"sample",at:1}}};
+  const data=validateStudy(old);
+  const a=journeyKey(1,1,3,"1:1","1:3"), b=journeyKey(1,1,3,"1:4","1:4");
+  data.journey[b]={state:"skipped",at:5,added:3};
+  data.journey[a]={state:"done",at:8,added:2};
+  expect(journeySteps(validateStudy(data)).map(x=>x[1].state)).toEqual(["done","skipped"]);
+  const other=emptyStudy();
+  other.journey[a]={at:10,deleted:true};
+  const result=mergeStudy(data,other);
+  expect(result.notes).toEqual(old.notes);
+  expect(journeySteps(result).map(x=>x[0])).toEqual([b]);
+  expect(journeyItem("1/1/3/1:3/1:2")).toBeNull();
+  expect(journeyItem("1/1/3/1:1/1:8")).toBeNull();
+  data.journey[a].cursor="1:2";
+  expect(validateStudy(JSON.parse(JSON.stringify(data))).journey[a].cursor).toBe("1:2");
+  data.journey[a].cursor="1:4";
+  expect(()=>validateStudy(data)).toThrow();
+});
+
+test("the exact source group and both passage endpoints are required to resume",()=>{
+  const step=journeyItem("1/1/3/1:1/1:3");
+  const group={id:3,title:"test",spans:[["1:1","1:3"]]};
+  const data={source:"quran-foundation",authority:"example",items:[group]};
+  expect(currentSource(data,step)).toBe(group);
+  expect(currentSource({...data,authority:""},step)).toBeNull();
+  expect(currentSource({...data,items:[]},step)).toBeNull();
+  expect(currentSource(data,{...step,end:"1:2"})).toBeNull();
+});
 
 test("canonical adjacency crosses all 114 chapters exactly once",()=>{
   expect(counts).toHaveLength(114);

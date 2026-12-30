@@ -53,7 +53,7 @@ function Picker({value,move}){
   </div>;
 }
 
-function Passage({value}){
+export function Passage({value}){
   const [s,n]=value.split(":").map(Number);
   const result=useResource("packs/"+s);
   const row=result.data?.verses?.[n-1];

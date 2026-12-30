@@ -22,12 +22,43 @@ export function adjacent(key,step){
   return s+":"+(n+step);
 }
 
-export const emptyStudy=()=>({v:1,words:{},notes:{},desks:{}});
+export const emptyStudy=()=>({v:1,words:{},notes:{},desks:{},journey:{}});
+export function journeyKey(topic,page,group,start,end){
+  return [topic,page,group,start,end].join("/");
+}
+export function journeyItem(id){
+  const [topic,page,group,start,end]=id.split("/");
+  if(!/^[1-9]\d{0,4}$/.test(topic) || !/^[1-9]\d{0,2}$/.test(page) || +page>200 ||
+    !/^[1-9]\d{0,11}$/.test(group) || !validKey(start) || !validKey(end) ||
+    start.localeCompare(end,"en",{numeric:true})>0 || journeyKey(topic,page,group,start,end)!==id)return null;
+  return {topic:+topic,page:+page,group:+group,start,end};
+}
+export function currentSource(data,step){
+  if(!step || data?.source!=="quran-foundation" || !data.authority?.trim())return null;
+  return data.items.find(row=>row.id===step.group && row.title?.trim() &&
+    row.spans.some(([a,b])=>a===step.start && b===step.end))||null;
+}
+export function journeySteps(data){
+  return Object.entries(data.journey||{}).filter(([,x])=>!x.deleted)
+    .sort(([a,x],[b,y])=>x.added-y.added || a.localeCompare(b));
+}
+export function withinStep(step,key){
+  return !!step && validKey(key) && key.localeCompare(step.start,"en",{numeric:true})>=0 &&
+    key.localeCompare(step.end,"en",{numeric:true})<=0;
+}
 const time=t=>Number.isSafeInteger(t) && t>=0 && t<8640000000000000;
 export const sourceId=id=>typeof id==="string" && /^(tr|tf)-[1-9]\d{0,4}$/.test(id);
 export function validateStudy(data){
   function check(ok){if(!ok)throw Error("Invalid study record");}
   check(data?.v===1);
+  if(data.journey===undefined)data.journey={};
+  check(data.journey && typeof data.journey==="object" && !Array.isArray(data.journey));
+  for(const [id,row] of Object.entries(data.journey)){
+    const step=journeyItem(id);
+    check(step && time(row?.at) && (row.deleted===true ||
+      (time(row.added) && ["pending","done","skipped"].includes(row.state) &&
+       (row.cursor===undefined || withinStep(step,row.cursor)))));
+  }
   for(const field of ["words","notes","desks"]){
     const items=data[field];
     check(items && typeof items==="object" && !Array.isArray(items));
@@ -56,8 +87,8 @@ export function validateStudy(data){
 }
 export function mergeStudy(first,second){
   const result=emptyStudy();
-  for(const field of ["words","desks","notes"]){
-    for(const data of [first,second])for(const [id,item] of Object.entries(data[field])){
+  for(const field of ["words","desks","notes","journey"]){
+    for(const data of [first,second])for(const [id,item] of Object.entries(data[field]||{})){
       const prior=result[field][id];
       if(!prior || item.at>prior.at || (item.at===prior.at &&
         (item.deleted && !prior.deleted || !!item.deleted===!!prior.deleted && serializePractice(item)>serializePractice(prior))))result[field][id]=item;
