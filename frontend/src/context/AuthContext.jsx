@@ -35,11 +35,16 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     if (!owner) return;
     syncBookmarks(owner);
-    let live=true,disconnect;
+    let live=true,disconnect,disconnectStudy;
+    // A save can still be in flight after the reader changes routes.
+    // Keep the owner's connection alive until the session ends.
+    import("../components/quran/useStudy").then(({connectStudy})=>{
+      if(live) disconnectStudy=connectStudy(owner,true);
+    }).catch(()=>{ /* The study route can still reconnect on its own. */ });
     import("../components/quran/readingSync").then(({connectActivity})=>{
       if(live) disconnect=connectActivity(owner);
     }).catch(()=>{ /* The activity panel will offer a fresh load. */ });
-    return ()=>{live=false;disconnect?.();};
+    return ()=>{live=false;disconnect?.();disconnectStudy?.();};
   }, [owner]);
 
   const signIn = async (email, password) => {

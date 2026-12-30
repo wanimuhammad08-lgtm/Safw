@@ -17,6 +17,13 @@
 .ql-ref:hover,.ql .qp-link:hover{text-decoration:underline}
 .ql-group{padding:14px 0;border-bottom:1px solid #d9e5e1}
 .ql-group .qp-row{border:0;padding:0 0 8px}
+.ql-steps{max-height:36vh;overflow:auto}
+.ql-steps button[aria-pressed=true]{color:#076457}
+.ql-journey .ql-group{min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){
+ .ql-journey .ql-group{grid-row:1;padding-top:0}
+ .ql-journey .ql-ar{margin-top:10px}
+}
 .ql .ql-ar,.ql .ql-query input[type=search]{font:normal 26px/2 SafwStudy,serif;color:#102f2a;overflow-wrap:anywhere}
 .ql-query{display:flex;align-items:center;gap:10px}
 .ql .ql-query input[type=search]{padding:3px 12px;margin:0;line-height:1.6}

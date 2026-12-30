@@ -8,6 +8,7 @@ import {Words,usePageFont} from "./Words";
 import useIndopak from "./useIndopak";
 import {Recitation} from "./Recitation";
 import {entries,review} from "./practice";
+import {recordRecall} from "./memory";
 
 const pretty=ts=>new Date(ts).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
 const options=(start,end)=>Array.from({length:end-start+1},(_,i)=><option key={start+i}>{start+i}</option>);
@@ -58,6 +59,7 @@ function Session({practice,verses,config,change,prefs}){
   const audio=useRef(),engine=useRef();
   const [state,set]=useState({});
   const [hint,reveal]=useState({});
+  const usedHints=useRef(new Set());
   const [result,rate]=useState(null);
   const n=state.active?state.verse:config.n;
   const verse=verses[n-1],key=verse.verse_key;
@@ -88,6 +90,7 @@ function Session({practice,verses,config,change,prefs}){
     if(result)return;
     const item=review(old,rating);
     item.at=Math.max(item.at,(old?.at||0)+1);
+    recordRecall(item,old,usedHints.current.has(key));
     if(practice.update(d=>{if(d.reviews[key]?.at!==old?.at)throw Error();d.reviews[key]=item;d.session={...config,n,at:item.at};}))rate({old,item});
   }
   function undo(){
@@ -112,7 +115,7 @@ function Session({practice,verses,config,change,prefs}){
     <div className="qp-actions">
       <button className="qp-primary" onClick={listen}>{state.playing?<Pause/>:<Play/>}{state.loading?"Loading…":state.playing?"Pause":state.active?"Resume":"Listen"}</button>
       {state.active && <button onClick={()=>move(n)}>Stop</button>}
-      <button disabled={limit>=total} onClick={()=>reveal({key,count:limit+1})}>Reveal word</button>
+      <button disabled={limit>=total} onClick={()=>{usedHints.current.add(key);reveal({key,count:limit+1});}}>Reveal word</button>
       <button onClick={()=>reveal({full:limit<total})}>{limit>=total?<><EyeOff/> Hide</>:"Reveal ayah"}</button>
     </div>
     <div className="qp-recall">

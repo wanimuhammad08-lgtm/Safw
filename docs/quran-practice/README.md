@@ -40,4 +40,4 @@ Two separate browser origins running the production build used a temporary accou
 
 In Tajweed mode both widths showed near-black text (#111) for seven verse translations, 29 inline meanings and four footnotes. The Arabic font retained its rule colors. The deployed API returned 404 for all 13 known tafsir gaps, 200 for an available edition 169 entry and 200 for a translation request. Production health, all 18 Hadith collections and a search for “prayer” also responded.
 
-See the [Phase 2 verification report](PHASE-2.md) for local study tools. Later research and live recognition phases remain gated.
+The [Phase 2 verification report](PHASE-2.md) covers the live study tools. [Connected study](PHASE-3.md) and [recitation tools](PHASE-4.md) are local previews.

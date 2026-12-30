@@ -9,10 +9,13 @@ const clientKeys = [
   "REACT_APP_SUPABASE_ANON_KEY",
   "REACT_APP_QIRAAT_ENABLED",
   "REACT_APP_PUBLIC_EMAIL_ENABLED",
+  "REACT_APP_STUDY_SYNC_ENABLED",
 ];
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "REACT_APP_");
+  // The production schema includes quran_study. Other environments opt in explicitly.
+  env.REACT_APP_STUDY_SYNC_ENABLED ??= String(mode === "production");
   return {
     plugins: [react()],
     resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },

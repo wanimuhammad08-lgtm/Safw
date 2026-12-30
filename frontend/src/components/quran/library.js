@@ -10,6 +10,17 @@ export async function libraryRequest(path,signal,raw=false){
   return data;
 }
 
+// Only retry the public GET. Validation and writes happen once, outside this function.
+export async function downloadBatch(path,signal,onRetry){
+  try{
+    return await libraryRequest(path,signal,true);
+  }catch(error){
+    if(signal.aborted || (!(error instanceof TypeError) && ![408,502,503,504].includes(error.status)))throw error;
+    onRetry();
+    return libraryRequest(path,signal,true);
+  }
+}
+
 export function useResource(path){
   const [request,set]=useState({});
   const [attempt,reload]=useState(0);

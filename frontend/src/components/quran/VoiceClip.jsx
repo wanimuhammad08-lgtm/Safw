@@ -2,7 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { API } from "../../lib/api";
 import { prepareClip } from "./voiceClip.js";
 
-export default function VoiceClip({token,lang,done}) {
+function RecordingStatus({phrase}){
+  const [elapsed,set]=useState(0);
+  useEffect(()=>{
+    const start=Date.now();
+    const clock=setInterval(()=>set(Math.min(11,Math.floor((Date.now()-start)/1000))),1000);
+    return ()=>clearInterval(clock);
+  },[]);
+  return <p className="mt-2 text-xs font-semibold" role="status">Listening… {phrase?"Say the phrase you remember, then stop.":"Say “chapter two, verse five” or a search phrase, then stop."}
+    <span aria-hidden="true"> {elapsed} / 11 s</span></p>;
+}
+
+export default function VoiceClip({token,lang,done,phrase=false}) {
   const [phase,setPhase]=useState("ready");
   const [error,warn]=useState("");
   const [audio,preview]=useState(null);
@@ -143,7 +154,7 @@ export default function VoiceClip({token,lang,done}) {
         <option value="">Default microphone</option>
         {devices.filter(d=>d.deviceId!=="default").map((d,i)=><option value={d.deviceId} key={d.deviceId}>{d.label || "Microphone "+(i+1)}</option>)}
       </select>}
-    {phase==="recording" && <p className="mt-2 text-xs font-semibold" role="status">Listening… Say “chapter two, verse five” or a search phrase, then stop.</p>}
+    {phase==="recording" && <RecordingStatus phrase={phrase}/>}
     {audio && <audio aria-label="Preview recording" className="w-full my-2 h-10" controls src={audio.url}/>}
     <div className="flex flex-wrap items-center gap-3 mt-2">
       {phase==="ready" && (audio?<><button type="button" className={action} onClick={send}>Transcribe</button>
