@@ -333,6 +333,10 @@ def comparison(path,refs):
 
 def passage_tokens(text):
     # Only the comparison key is folded. All displayed text comes from the snapshot.
+    # Decompose Latin letters only. Decomposing Arabic would also remove
+    # hamza from ؤ and ئ when we strip combining marks below.
+    text = re.sub(r"[^\W\d_]", lambda m: unicodedata.normalize("NFD", m[0])
+                  if unicodedata.name(m[0], "").startswith("LATIN ") else m[0], text)
     folded = simple(text.casefold()).translate(str.maketrans("أإآٱى", "ااااي"))
     return " ".join(re.findall(r"[^\W_]+", folded))
 

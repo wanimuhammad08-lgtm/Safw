@@ -1,6 +1,6 @@
 # Quran Phase 3 · Connected study
 
-[Open the integrated local preview](http://127.0.0.1:4185/quran/study). This phase implements the four Quran tools in the Connected study group of the Safw roadmap. The follow-up includes a topic reading list. [Recitation tools](PHASE-4.md) are in the next local phase.
+[Open connected study](https://safw.vercel.app/quran/study). See also [recitation tools](PHASE-4.md).
 
 ## Using the tools
 
@@ -13,11 +13,13 @@
 
 ## Storage and release
 
-The preview keeps study notes, vocabulary and desk settings on this device under an owner-specific key. The separate [study migration](../../supabase/migrations/20261230120000_safw_quran_study.sql) is staged for review. It has only been tested locally. To enable account sync in a later release, first apply it to the Safw project, validate owner isolation and then build the frontend with REACT_APP_STUDY_SYNC_ENABLED=true. Retest with two independent authenticated clients before signing off. Memory uses the existing review record, so additional attempts follow the existing practice sync rules.
+The [study migration](../../supabase/migrations/20261230120000_safw_quran_study.sql) was applied via the Safw SQL editor. Reconcile its history before using CLI migrations. Owner-only row policies were checked, including the block on anonymous access. Study sync is on by default in production. Set REACT_APP_STUDY_SYNC_ENABLED=false to disable it at build time. Guest work stays local. Memory insights use the practice record.
+
+Two independent browser origins running release builds used a temporary account against production Supabase. Checked desk selections, note edits and removals, vocabulary scheduling and removal, journey progress and completion, and dismissal of a memory insight from synthetic practice sessions. The two browser sessions shared one computer.
 
 ## Verification
 
 - Local desktop and mobile layouts from 320 to 1366 pixels. Checked source tabs, linked and independent verse changes, restored desk state, saved note persistence and removal, a translation footnote, related references, returning via Back, a vocabulary review, removal and an empty memory history.
 - Tested the known gap in Arabic Al-Sa’di at 16:64. The commentary panel showed an unavailable state and preserved the other edition. No substitute commentary was attributed to the missing source.
 - The local PostgreSQL exercise verified owner writes and blocked anonymous access and unauthorized reads, updates and inserts. Unit tests covered revision conflict recovery, notes and removals, source identity, changed meanings, canonical adjacency for all 6,236 positions, and simulated session history.
-- All 193 frontend tests and ESLint passed. The build passed with 545,741 bytes of initial JavaScript and 161,710 bytes gzip. The raw chunk warning remains under Safw’s limits. Browser sizes were emulated on a computer. The checks do not amount to an independent scholarly review of the catalogue or physical phone testing.
+- In the initial Phase 3 preview, 193 frontend tests and ESLint passed. The build passed with 545,741 bytes of initial JavaScript and 161,710 bytes gzip. The raw chunk warning remains under Safw’s limits. Browser sizes were emulated on a computer. The checks do not amount to an independent scholarly review of the catalogue or physical phone testing.

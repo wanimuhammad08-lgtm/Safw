@@ -41,6 +41,13 @@ def test_recitation_limits_and_empty_or_mixed_transcripts():
         assert err.value.status_code==422
 
 
+def test_passage_search_matches_spoken_english_without_changing_arabic():
+    token = lib.passage_tokens
+    assert token("in the name of Allah.") == token("In the name of Allāh,")
+    assert token("Ādam") == token("A\u0304dam") == token("adam")
+    assert token("ؤ ئ") != token("و ي")
+
+
 def test_integrity_rejects_empty_wrong_or_mispositioned_records(tmp_path):
     for i, record in enumerate([{}, {"record_type":"verse","verse_key":"1:2","id":1},
                                   {"record_type":"word","char_type_name":"word","verse_key":"1:1",
