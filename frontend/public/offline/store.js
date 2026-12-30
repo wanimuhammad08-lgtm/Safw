@@ -25,6 +25,21 @@ export async function verified(row){
     || !Array.isArray(data.verses) || data.verses.length!==row.count || row.count<1 ||
     data.verses.some(([key,arabic,translation],i)=>key!==row.s+":"+(i+1) || !arabic?.trim() ||
       (row.english && !translation?.trim())))throw Error("Incomplete chapter");
+  if(row.script){
+    const encoded=new TextEncoder().encode(row.display);
+    const sum=await crypto.subtle.digest("SHA-256",encoded);
+    const hash=Array.from(new Uint8Array(sum),x=>x.toString(16).padStart(2,"0")).join("");
+    if(hash!==row.displayHash || encoded.length!==row.displayBytes)throw Error("Display verification failed");
+    const extra=JSON.parse(row.display);
+    if(extra.script!==row.script || extra.id!==row.translationId || extra.title!==row.titleEdition ||
+      row.english!==(extra.id===20) || !["v2","naskh","indopak","tajweed"].includes(extra.script) ||
+      extra.lines.length!==data.verses.length || extra.lines.some(([key,style,tr],i)=>
+       key!==data.verses[i][0] || (extra.id && extra.id!==20 && !tr?.trim()) ||
+       (extra.script==="indopak" && !style?.trim()) ||
+       (["v2","tajweed"].includes(extra.script) && (!style?.[1]?.trim() || !extra.fonts.some(f=>f.page===style[0])))))
+       throw Error("Edition mismatch");
+    data.extra=extra;
+  }
   return data;
 }
 export async function save(row,signal){

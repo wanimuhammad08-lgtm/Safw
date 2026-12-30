@@ -1,5 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline Quran · Safw</title>
 <link rel="stylesheet" href="/offline/reader.css"><script type="module" src="/offline/reader.js"></script></head>
-<body><header><a href="/quran/learn?tab=offline">Safw</a><b>Offline Quran</b><button type="button" id="less" aria-label="Decrease text size">−</button><button type="button" id="more" aria-label="Increase text size">+</button></header>
-<main><label>On this device<select id="library"></select></label><p role="status" id="status">Checking saved surahs…</p><article id="verses"></article><footer>Quran Foundation · Uthmani script · <a href="/offline/OFL.txt">Font license</a></footer></main></body></html>
+<body><header><a href="/quran/learn?tab=offline">Safw</a><b>Offline Quran</b><button type="button" id="less" aria-label="Decrease Arabic text size">−</button><button type="button" id="more" aria-label="Increase Arabic text size">+</button></header>
+<main><label>On this device<select id="library"></select></label>
+<div class="toolbar"><label>Reading mode<select id="mode">
+<option value="verse">Verse by verse</option><option value="arabic">Arabic reading</option>
+<option value="translation">Translation</option></select></label>
+<div id="translationTools">Translation <button id="minus" aria-label="Decrease translation size">−</button><button id="plus" aria-label="Increase translation size">+</button></div></div>
+<p role="status" id="status">Checking saved surahs…</p><article id="verses"></article><footer>Quran Foundation · Quran.com · <a href="/offline/OFL.txt">Font license</a></footer></main></body></html>

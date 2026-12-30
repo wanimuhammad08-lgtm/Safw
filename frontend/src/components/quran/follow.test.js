@@ -59,3 +59,21 @@ test("silence, denied permission, uncertainty, timeout and background close the 
     expect(onPosition).not.toHaveBeenCalled();
   }
 });
+test("holds a single word between final results and can finish on the last word",()=>{
+  const {mic,onPosition,onStop}=begin();
+  const results=[input("واحد")];
+  mic.onresult({resultIndex:0,results});
+  expect(onPosition).not.toHaveBeenCalled();
+  results.push(input("اثنان ثلاثة"));
+  mic.onresult({resultIndex:1,results});
+  results.push(input("أربعة"));
+  mic.onresult({resultIndex:2,results});
+  expect(onPosition.mock.calls).toEqual([[0,3],[3,4]]);
+  expect(onStop).toHaveBeenCalledOnce();
+});
+test("a low confidence word cannot complete a buffered phrase",()=>{
+  const {mic,onPosition,onStop}=begin();
+  mic.onresult({resultIndex:0,results:[input("واحد"),input("اثنان",0.2)]});
+  expect(onPosition).not.toHaveBeenCalled();
+  expect(onStop).toHaveBeenCalledOnce();
+});

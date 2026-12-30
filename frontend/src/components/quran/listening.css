@@ -20,3 +20,9 @@
  .qf input[type=search]{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.qf-passage button{transition:none}}
+
+.qf .qf-reveal{display:flex;gap:9px;align-items:center;font-size:14px;cursor:pointer}
+.qf .qf-reveal input{accent-color:#06493e;width:18px;height:18px;margin:0}
+.qf .qf-heard button{color:#98600b}
+.qf .qf-prompt{padding:22px 15px;border-block:1px solid #dce8e2;text-align:center}
+.qf .qf-strip button:disabled{opacity:.45}

@@ -23,13 +23,21 @@ export function checkedRange(data,s,first,last){
   return n===last?words:null;
 }
 
-export function matchedEnd(words,cursor,result){
+function confirmedSpeech(result){
   const alternative=result?.[0];
   if(!result?.isFinal || !Number.isFinite(alternative?.confidence) ||
      alternative.confidence<0.85 || alternative.confidence>1 ||
-     typeof alternative.transcript!=="string" || alternative.transcript.length>1500)return cursor;
-  const tokens=normalize(alternative.transcript).split(" ");
-  if(tokens.length<2 || cursor+tokens.length>words.length || tokens.some(t=>!/^[ء-ي]+$/u.test(t)))return cursor;
+     typeof alternative.transcript!=="string" || alternative.transcript.length>1500)return "";
+  return alternative.transcript.trim();
+}
+export function matchedEnd(words,cursor,result){
+  return exactPhraseEnd(words,cursor,confirmedSpeech(result));
+}
+
+export function exactPhraseEnd(words,cursor,text){
+  if(typeof text!=="string" || text.length>1500 || !Number.isInteger(cursor) || cursor<0 || cursor>=words.length)return cursor;
+  const tokens=normalize(text).split(" ");
+  if((tokens.length<2 && cursor!==words.length-1) || cursor+tokens.length>words.length || tokens.some(t=>!/^[ء-ي]+$/u.test(t)))return cursor;
   const same=start=>tokens.every((t,i)=>words[start+i]?.token===t);
   if(!same(cursor) || words.some((word,i)=>i!==cursor && word.token===tokens[0] && same(i)))return cursor;
   return cursor+tokens.length;
@@ -47,7 +55,7 @@ export function startFollowing({Recognition,words,initial,local,onPosition,onSto
     mic.processLocally=true;
     if(!mic.processLocally)throw Error();
   }
-  let cursor=initial,closed=false,processed=0,timer;
+  let cursor=initial,closed=false,processed=0,timer,prefix="";
   function stop(reason="Stopped. Tap any word to resume there."){
     if(closed)return;
     closed=true;
@@ -67,8 +75,23 @@ export function startFollowing({Recognition,words,initial,local,onPosition,onSto
       if(!result.isFinal)break;
       if(i!==processed)return stop("Recognition was interrupted. Check your place.");
       processed=i+1;
-      const next=matchedEnd(words,cursor,result);
-      if(next===cursor)return stop("Couldn’t confirm that phrase. Check your place or tap a word.");
+      // Some recognizers send one final word per event. Hold an exact prefix
+      // until it identifies a unique phrase. Never skip past uncertain speech.
+      const heard=confirmedSpeech(result);
+      if(!heard)
+        return stop("Couldn’t confirm that phrase. Check your place or tap a word.");
+      const phrase=prefix+heard;
+      const next=exactPhraseEnd(words,cursor,phrase);
+      if(next===cursor){
+        const parts=normalize(phrase).split(" ");
+        if(phrase.length<=1500 && cursor+parts.length<words.length &&
+          parts.every((part,i)=>part && words[cursor+i]?.token===part)){
+          prefix=phrase+" ";
+          continue;
+        }
+        return stop("Couldn’t confirm that phrase. Check your place or tap a word.");
+      }
+      prefix="";
       onPosition(cursor,next);
       cursor=next;
       if(cursor===words.length)return stop("End of selection. Review the passage or start again.");
@@ -78,7 +101,7 @@ export function startFollowing({Recognition,words,initial,local,onPosition,onSto
     "no-speech":"No speech detected. Your place is unchanged.",
     "language-not-supported":"Arabic recognition is unavailable in this mode. Follow manually.",
     network:"Recognition lost its connection. Check your place."})[e.error] || "Speech recognition unavailable. Follow manually.");
-  mic.onend=()=>stop("Listening ended. Continue from the highlighted word.");
+  mic.onend=()=>stop("Listening ended. You can resume from your current word.");
   document.addEventListener("visibilitychange",visibility);
   window.addEventListener("pagehide",leave);
   timer=setTimeout(()=>stop("Two-minute session ended. Check your place before continuing."),120000);

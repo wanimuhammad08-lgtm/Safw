@@ -17,7 +17,6 @@ import { TajweedKey } from "../components/quran/TajweedKey";
 import { WordTip } from "../components/quran/Words";
 import ChapterEnd from "../components/quran/ChapterEnd";
 import { hasTranslation } from "../components/quran/translationGroups";
-import { usePractice } from "../components/quran/usePractice";
 import VersePage from "../components/quran/VersePage";
 import { useVerseNotes } from "../components/quran/useVerseNotes";
 import Player from "../components/quran/Player";
@@ -47,7 +46,6 @@ function useCatalog(fetch) {
 
 function Reader({unit,id}) {
   const owner=useAuth().user?.id;
-  const practice=usePractice(owner);
   const previewOnly=new URLSearchParams(window.location.search).get("preview")==="1";
   const location = useLocation(), navigate = useNavigate();
   const requested = Number(new URLSearchParams(location.search).get("verse"));
@@ -357,7 +355,7 @@ function Reader({unit,id}) {
       if (audioPart===source && status.verse===n && status.active) player.current.toggle();
       else play(n,undefined,source);
     } else if (action==="bookmark") bookmark(verse);
-    else if (action==="practice") navigate("/quran/practice?tab=hifz&s="+surah+"&n="+n);
+    else if (action==="follow") navigate("/quran/listen?tab=follow&ref="+surah+":"+n);
     else if (action==="copy") copy([verse]);
     else if (action==="share") open("share",n,{surah});
     else if (action==="tafsir" && edition==="157" && verse?.verse_key==="37:110") open("tafsir",n,{surah,linkedEdition:157});
@@ -387,7 +385,7 @@ function Reader({unit,id}) {
               onClick={()=>open("Translation",current)}>Translation<ChevronDown/></button> :
             <button aria-pressed="false" onClick={()=>save({...prefs,mode:"translation"})}>Translation</button>}
         </div>;
-  const controls = {practice,studySurah,single,first:single || part.start,last:single || part.end,action,status:part===audioPart?status:{},panel,chapter,chapters,verses,prefs,save,
+  const controls = {studySurah,single,first:single || part.start,last:single || part.end,action,status:part===audioPart?status:{},panel,chapter,chapters,verses,prefs,save,
     open:(kind,n,options)=>open(kind,n,{surah:number,...options}),range,close,reciters,editions,tafsirs,go,play,player,notes,noteStore,saved,bookmark,copy,share,pinned,pin};
   return <div className={readerClass} style={{"--translation-size":prefs.translationSize+"px"}}>
     <div aria-hidden="true" className="qr-bar-space"/>
@@ -465,7 +463,7 @@ function Reader({unit,id}) {
             <Link to={"/quran/"+s} className="qr-part-name">{s}. {section.chapter.englishName}</Link>
             {s!==1 && s!==9 && prefs.mode!=="translation" && <img src="/bismillah.svg" className="qr-bismillah" alt="Bismillah"/>}
           </>}
-          <VersePage marks={practice.data.marks} chapterName={section.chapter.englishName} {...{list,prefs,editions,notes,saved,single,showFolio}}
+          <VersePage chapterName={section.chapter.englishName} {...{list,prefs,editions,notes,saved,single,showFolio}}
             eager={pages.length<5 || (!scoped && page===verses[target-1]?.page_number) || (audioPart===section && page===section.verses[status.verse-1]?.page_number)}
             active={status.playing && audioPart===section && page===section.verses[status.verse-1]?.page_number ? status.verse : 0}/>
         </div>;

@@ -1,7 +1,7 @@
 import { Root, Trigger, Portal, Content, Item, CheckboxItem, ItemIndicator, Label } from "@radix-ui/react-dropdown-menu";
 import { Link } from "react-router-dom";
 import { memo, useEffect, useRef, useState } from "react";
-import { Highlighter, BookOpenCheck, Check, ChevronDown, Code2, Languages, Pin, Repeat, SlidersHorizontal, MessageSquareText, AudioLines, Book, Network, Lightbulb, Bookmark, Play, Pause, Share2, Copy, PenLine, MoreHorizontal, BookOpen, Layers, GraduationCap, MessagesSquare } from "lucide-react";
+import { Mic, Check, ChevronDown, Code2, Languages, Pin, Repeat, SlidersHorizontal, MessageSquareText, AudioLines, Book, Network, Lightbulb, Bookmark, Play, Pause, Share2, Copy, PenLine, MoreHorizontal, BookOpen, Layers, GraduationCap, MessagesSquare } from "lucide-react";
 import { toast } from "sonner";
 import { formatVerse } from "./exportVerse";
 import useIndopak from "./useIndopak";
@@ -12,7 +12,7 @@ import { hasTranslation } from "./translationGroups";
 import { credit } from "./reader";
 
 const options = [
-  ["highlight","Highlight",Highlighter], ["practice","Practice verse",BookOpenCheck],
+  ["follow","Follow my recitation",Mic],
   ["compare","Pin & compare",Pin], ["advanced","Advanced copy",Copy],
   ["words","Word by word",BookOpen], ["repeat","Repeat verse",Repeat],
   ["Translation","Translations",Languages], ["feedback","Translation feedback",MessageSquareText],

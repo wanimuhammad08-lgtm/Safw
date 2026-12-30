@@ -19,3 +19,16 @@ it("checks download integrity before storage and display",async()=>{
     await expect(verified(fixture(change))).rejects.toThrow();
   }
 });
+
+it("rejects a mismatched translation reference, damaged display data or changed edition label",async()=>{
+  const row={...fixture(),script:"naskh",translationId:20,titleEdition:"English"};
+  function record(ref){
+    const display=JSON.stringify({id:20,script:"naskh",title:"English",lines:[[ref,null,null]],fonts:[]});
+    return {...row,display,displayBytes:Buffer.byteLength(display),displayHash:createHash("sha256").update(display).digest("hex")};
+  }
+  const good=record("1:1");
+  expect((await verified(good)).extra.title).toBe("English");
+  for(const item of [{...good,titleEdition:"Other"},record("1:2"),{...good,display:good.display+" "}]){
+    await expect(verified(item)).rejects.toThrow();
+  }
+});

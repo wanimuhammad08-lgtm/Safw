@@ -1,4 +1,4 @@
-const cacheName="safw-offline-reader-2";
+const cacheName="safw-offline-reader-5";
 const paths=["/offline/index.html","/offline/reader.css","/offline/reader.js","/offline/store.js","/offline/naskh.woff2","/offline/OFL.txt"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   const cache=await caches.open(cacheName);

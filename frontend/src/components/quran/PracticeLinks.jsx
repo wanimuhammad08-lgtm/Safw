@@ -1,14 +1,28 @@
-import { BookOpenCheck, CalendarDays, Highlighter, Repeat2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import {CalendarDays,Download,AudioLines,ScanSearch,ChevronDown,BookOpenText,Languages,PenTool,BookMarked,Sparkles,LibraryBig} from "lucide-react";
+import {Link} from "react-router-dom";
+import "./shelf.css";
 
-export const practiceTabs=[
-  ["hifz","Hifz",BookOpenCheck],["revision","Revision",Repeat2],
-  ["planner","Planner",CalendarDays],["highlights","Highlights",Highlighter]
+const tools=[
+  ["Planner","practice?tab=planner",CalendarDays],
+  ["Offline Quran","learn?tab=offline",Download],
+  ["Follow my recitation","listen?tab=follow",AudioLines],
+  ["Find a verse","listen?tab=find",ScanSearch]
 ];
-export default function PracticeLinks({active}){
-  return <nav aria-label="Quran practice" className="grid grid-cols-4 gap-1 rounded-2xl bg-[#eaf4ef] p-1 mb-5">
-    {practiceTabs.map(([id,name,Icon])=><Link to={"/quran/practice?tab="+id} key={id} aria-current={id===active?"page":undefined}
-      className={"flex flex-col md:flex-row items-center justify-center gap-1.5 rounded-xl py-3 text-xs sm:text-sm font-semibold "+(active===id?"bg-[#08463e] text-white":"text-[#114940] hover:bg-white/70")}>
-      <Icon size={18}/>{name}</Link>)}
+export const guides=[
+  ["Top 600 words","words",BookOpenText],
+  ["Roman Urdu","roman",Languages],
+  ["Trace the Quran","trace",PenTool],
+  ["Tajweed rules","tajweed",Sparkles],
+  ["Sciences of the Quran","sciences",LibraryBig],
+  ["Stories of the Quran","stories",BookMarked]
+];
+export default function PracticeLinks(){
+  return <nav className="safw-shelf" aria-label="Quran tools">
+    <div>{tools.map(([title,path,Icon])=><Link key={path} to={"/quran/"+path}>
+      <Icon aria-hidden="true"/>{title}</Link>)}</div>
+    <details>
+      <summary><LibraryBig/>Learn the Quran <span>6 guides</span><ChevronDown/></summary>
+      <div>{guides.map(([name,key,Icon])=><Link key={key} to={"/quran/learn?tab="+key}><Icon/>{name}</Link>)}</div>
+    </details>
   </nav>;
 }

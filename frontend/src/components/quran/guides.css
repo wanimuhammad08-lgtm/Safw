@@ -1,0 +1,22 @@
+.sg{max-width:830px}
+.sg .sg-line,.sg-row{padding:18px 0;border-bottom:1px solid #d9e5e1}
+.sg .sg-line .ql-ar,.sg .sg-rules,.sg-example .ql-ar{font-size:clamp(27px,4vw,34px);line-height:2.1;margin:14px 0;overflow-wrap:anywhere}
+.sg-tr{font-size:18px;line-height:1.75;color:#182925;white-space:pre-line}
+.sg-pick{display:grid;grid-template-columns:minmax(0,2fr) minmax(108px,1fr);gap:14px}
+.sg-source{font-size:13px;color:#07594c;text-decoration:underline;text-underline-offset:3px}
+.sg-row{padding:0}
+.sg-row>button{width:100%;display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:8px;text-align:left;padding:10px 0}
+.sg-row>button[aria-expanded=true],.sg-choose button[aria-pressed=true]{background:#eaf4ef;border-radius:10px}
+.sg .sg-row .ql-ar{font-size:28px}
+.sg-example{padding:14px}
+.sg .sg-choose button{min-width:40px;padding:2px 7px}
+.sg .sg-choose button[aria-pressed=true]{box-shadow:0 2px #076855}
+.sg .trace-sheet{display:block;width:100%;height:auto;max-width:590px;margin:12px auto;background:#fbfdfb;border:1px solid #c8dcd4;border-radius:17px;touch-action:none;user-select:none;font-family:SafwStudy,serif}
+.sg .trace-sheet text{pointer-events:none}
+.sg .qp-actions{align-items:center}
+.sg .sg-rules mark{color:#006756;background:#d1f2e3}
+.sg .ql-ref{font-weight:600;color:#07594c}
+.sg header a{min-height:42px}
+.sg select{max-width:100%;text-overflow:ellipsis}
+.sg .qp-banner{margin-top:14px}
+@media(max-width:480px){.sg .qp-actions button{font-size:13px;padding:10px 11px}}

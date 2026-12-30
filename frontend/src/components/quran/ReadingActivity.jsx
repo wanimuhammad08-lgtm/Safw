@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarDays, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
-import { usePractice } from "./usePractice";
-import { entries } from "./practice";
 import { dayKey, readLog, readerKey, streak } from "./readingLog";
 import { activityEvent, importActivity, needsConsent, syncNow, syncState, updateActivity } from "./readingSync";
 
@@ -62,41 +60,6 @@ export function useReadingActivity(owner, place, enabled) {
       flush();
     };
   },[owner,enabled,tracking]);
-}
-
-function Progress({owner,days}) {
-  const [period,select]=useState(7);
-  const {data}=usePractice(owner);
-  const today=new Date();
-  const since=dayKey(today,1-period);
-  const inside=key=>key>=since && key<=dayKey(today);
-  const active=days.filter(day=>inside(day.key) && day.seconds>0);
-  const peak=Math.max(1,...active.map(d=>d.seconds));
-  const seconds=active.reduce((sum,d)=>sum+d.seconds,0);
-  const reviews=entries(data.reviews).filter(([,r])=>r.rating!=="Manual" && inside(dayKey(new Date(r.at)))).length;
-  return <div className="mt-4 border-t border-primary/10 pt-3">
-    <label className="flex justify-between items-center font-semibold">Reading progress
-      <select value={period} onChange={e=>select(+e.target.value)} className="rounded-lg bg-card p-2">
-        {[7,30,90,365].map(n=><option value={n} key={n}>Last {n} days</option>)}
-      </select>
-    </label>
-    <div className="grid grid-cols-3 gap-2 py-3 text-center text-xs" aria-live="polite">
-      {[[seconds && seconds<60?"<1":Math.floor(seconds/60),"Minutes"],[active.length,"Active days"],[reviews,"Ayahs rated"]].map(([value,title])=>
-        <div key={title}><b className="block text-lg">{value}</b>{title}</div>)}
-    </div>
-    {active.length>0?<details className="mb-2 text-xs">
-      <summary className="cursor-pointer py-2">Daily minutes · {period} days</summary>
-      <div className="max-h-48 overflow-auto">
-        <table className="w-full"><thead><tr><th scope="col">Day</th><th scope="col">Reading time</th></tr></thead>
-          <tbody>{active.map(d=><tr key={d.key}>
-            <th className="py-1 text-left font-normal" scope="row">{d.key}</th>
-            <td className="text-right"><progress aria-hidden="true" className="w-1/2 mr-2 accent-primary" max={peak} value={d.seconds}/>
-              {d.seconds<60?"<1":Math.floor(d.seconds/60)} min</td></tr>)}</tbody>
-        </table>
-      </div>
-    </details>:<p className="mb-2 text-xs">No tracked time in this period. <Link to="/quran" className="underline">Open Quran</Link></p>}
-    <Link className="underline text-xs" to="/quran/practice?tab=revision">View revision schedule</Link>
-  </div>;
 }
 
 export default function ReadingActivity({owner}) {
@@ -163,7 +126,6 @@ export default function ReadingActivity({owner}) {
         Your earlier activity is still on this device. Merge it with your private Safw history to sync across devices.
         <button className="underline block py-2" onClick={()=>save({import:true})}>Merge and sync</button>
       </div>:<p className="mt-2 text-xs">Guest history stays here. <Link className="underline" to="/more/profile">Sign in</Link> to sync account activity.</p>}
-      <Progress owner={owner} days={log.days}/>
       <div className="my-4 grid grid-cols-7 gap-1 text-center text-xs">
         {Array.from({length:7},(_,i)=>{
           const key=dayKey(now,i-6),day=log.days.find(d=>d.key===key);

@@ -11,5 +11,25 @@ button{min-width:42px}
 #status,footer,small{font-size:14px;color:#526763}
 section{padding:16px 0;border-bottom:1px solid #dce8df}
 [lang=ar]{font:var(--size,32px)/2.1 Naskh,serif;margin:6px 0}
-p[lang=en]{color:#111;font-size:calc(var(--size,32px)*.56)}
 footer{margin-top:32px}
+
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}
+.toolbar>label{flex:1 1 176px}
+.toolbar button{padding:5px 10px;margin-inline-start:5px}
+header{z-index:1}
+header a{font-size:17px}
+header b{line-height:1.25}
+select{min-width:0;text-overflow:ellipsis}
+.meaning{font-size:var(--translation);color:#111;white-space:pre-line}
+.meaning[lang=ur]{font-family:Naskh;font-size:calc(var(--translation) * 1.2);line-height:2}
+[lang=ar]{overflow-wrap:anywhere}
+.end{font:normal .72em Naskh;color:#07675c;white-space:nowrap}
+article>div{display:none}
+[data-mode=translation] [lang=ar],[data-mode=arabic] .meaning,[data-mode=arabic] section small{display:none}
+[data-mode=arabic] article{direction:rtl;text-align:justify;text-align-last:center;line-height:2.2;font-size:var(--size)}
+[data-mode=arabic] section,[data-mode=arabic] [lang=ar]{display:inline;border:none;padding:0;margin:0}
+[data-mode=arabic] section::after{content:" "}
+[data-mode=arabic] article>div{display:block;text-align:center;font:14px system-ui;padding:20px 0;margin-bottom:20px;border-bottom:1px solid #dce8df}
+
+[data-mode=arabic] #translationTools,[data-mode=translation] header button{display:none}
+section p[lang=ar]{text-wrap:pretty}

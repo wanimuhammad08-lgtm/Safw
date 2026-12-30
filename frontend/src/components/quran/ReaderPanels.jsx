@@ -9,13 +9,12 @@ import { AdvancedCopy, ShareVerse } from "./ShareVerse";
 import { Places, Compare } from "./ReaderLibrary";
 import StudyDialog from "./StudyDialog";
 import VerseNote from "./VerseNote";
-import MarkPanel from "./MarkPanel";
 import WordDialog from "./WordDialog";
 import TafsirModal from "./TafsirModal";
 
 const titles = { Arabic:"Reading settings", Translation:"Reading settings", Words:"Reading settings", Audio:"Reading settings",
   places:"Reading bookmarks", share:"Share verse", navigate:"Go to", repeat:"Repeat", info:"Surah Info", tafsir:"Tafsir", footnote:"Translation footnote",
-  highlight:"Personal highlight", playback:"Playback options", feedback:"Translation feedback", study:"Related content", lessons:"Lessons", reflections:"Reflections", answers:"Answers", hadith:"Hadith", related:"Related verses", words:"Word by word", note:"Private note", embed:"Embed verse",advanced:"Advanced copy", compare:"Pin & compare" };
+  playback:"Playback options", feedback:"Translation feedback", study:"Related content", lessons:"Lessons", reflections:"Reflections", answers:"Answers", hadith:"Hadith", related:"Related verses", words:"Word by word", note:"Private note", embed:"Embed verse",advanced:"Advanced copy", compare:"Pin & compare" };
 
 function Navigation({panel,verses,...props}) {
   const [tab,select]=useState(panel.tab || "Surah");
@@ -48,7 +47,7 @@ function RepeatPanel({ panel, verses, play, close, single, first=1, last=verses.
   </>;
 }
 
-function VerseTools({ practice, single, panel, open, prefs, save, verses, editions, chapter, player, play, close }) {
+function VerseTools({ single, panel, open, prefs, save, verses, editions, chapter, player, play, close }) {
   const { kind, n } = panel;
   const v = verses[n-1], key = v.verse_key;
 
@@ -86,7 +85,6 @@ function VerseTools({ practice, single, panel, open, prefs, save, verses, editio
       <span className="qr-quote" lang="ar">{w.text_uthmani}</span>
     </button>)}
   </div>;
-  if (kind==="highlight") return <MarkPanel {...{practice,chapter,n,close}}/>;
   if (kind==="playback") return <div className="qr-scroll qr-list">
     <PlaybackSpeed value={prefs.speed} change={speed=>save({...prefs,speed})}/>
     {link("Reciter & volume",()=>open("Audio",n))}
