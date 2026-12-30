@@ -7,6 +7,9 @@ const { parse } = require("dotenv");
 const root = resolve(__dirname, "..");
 const build = resolve(root, process.env.BUILD_PATH || "build");
 const manifest = JSON.parse(readFileSync(join(build, ".vite/manifest.json"), "utf8"));
+if (!manifest["src/pages/QuranListening.jsx"]?.dynamicImports?.includes("src/components/quran/VoiceClip.jsx")) {
+  throw new Error("Recitation tools must load the VoiceClip React component");
+}
 const initial = new Set();
 function include(id) {
   if (initial.has(id)) return;

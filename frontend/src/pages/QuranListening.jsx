@@ -10,7 +10,8 @@ import "../components/quran/practice.css";
 import "../components/quran/learn.css";
 import "../components/quran/listening.css";
 
-const Clip=lazy(()=>import("../components/quran/VoiceClip"));
+// The lowercase voiceClip.js is a PCM encoder, not a React component.
+const Clip=lazy(()=>import("../components/quran/VoiceClip.jsx"));
 const reader=key=>"/quran/"+key.replace(":","#ayah=");
 
 function AfterPrayer(){

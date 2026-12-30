@@ -2,8 +2,9 @@ import {act} from "react";
 import {createRoot} from "react-dom/client";
 import {MemoryRouter} from "react-router-dom";
 import {Desk} from "./StudyDesk";
-import {emptyStudy} from "./studyData";
-import {connectStudy} from "./useStudy";
+import {emptyStudy,mergeStudy,validateStudy} from "./studyData";
+import {activityStore} from "./activityStore";
+import {serializePractice} from "./practice";
 
 const reads=vi.hoisted(()=>vi.fn(async()=>null));
 vi.mock("../../lib/supabase",()=>({supabase:{}}));
@@ -60,6 +61,8 @@ it("preserves explicit deep links when opening the same account elsewhere",async
 });
 
 it("refreshes on entry and only polls active study views",async()=>{
+  const {connect:connectStudy}=activityStore({name:"study",table:"quran_study",empty:emptyStudy,
+    merge:mergeStudy,validate:validateStudy,serialize:serializePractice});
   vi.useFakeTimers();
   vi.spyOn(document,"hidden","get").mockReturnValue(false);
   reads.mockClear();
