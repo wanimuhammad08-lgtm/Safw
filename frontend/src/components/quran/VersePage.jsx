@@ -12,7 +12,7 @@ import { hasTranslation } from "./translationGroups";
 import { credit } from "./reader";
 
 const options = [
-  ["follow","Follow my recitation",Mic],
+  ["follow","Recitation practice",Mic],
   ["compare","Pin & compare",Pin], ["advanced","Advanced copy",Copy],
   ["words","Word by word",BookOpen], ["repeat","Repeat verse",Repeat],
   ["Translation","Translations",Languages], ["feedback","Translation feedback",MessageSquareText],

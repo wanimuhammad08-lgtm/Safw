@@ -4,7 +4,7 @@ import repeated from "./repeated.json";
 export function phraseStart(w){
   return repeated[w.key]?.find(n=>w.pos>=n && w.pos<n+3);
 }
-export default function RecitationPage({data,chapterNames,script,position,preview,peek,show,marks,similar,settings,select,turn}){
+export default function RecitationPage({data,chapterNames,script,position,preview,peek,show,marks,similar,settings,select,turn,problem}){
   const root=useRef(null),touch=useRef(null);
   const font=usePageFont(data.page,{script,font:"v2",mode:"reading"},root);
   const [scale,fit]=useState(settings.size);
@@ -58,12 +58,13 @@ export default function RecitationPage({data,chapterNames,script,position,previe
           const glyph=font && w.glyph;
           const label=script==="indopak" && w.indo?w.indo:w.arabic;
           const current=!w.end && w.at===position+preview;
-          const hidden=!show && !w.end && w.at>=position+preview && w.at>=peek;
+          const correction=current && !!problem;
+          const hidden=!correction && !show && !w.end && w.at>=position+preview && w.at>=peek;
           const mark=marks.get(w.key+":"+w.pos);
           const style={fontFamily:glyph || script==="indopak"?family:"QpcHafs, SafwStudy"};
           return <button key={w.id} type="button" style={style} aria-current={current?"step":undefined}
             aria-label={w.end?"Ayah "+w.key:hidden?"Hint for "+w.key+", word "+w.pos:label+" · "+w.key}
-            data-frequency={mark>2?3:mark||undefined} className={[w.end?"end":"",hidden?"covered":"",current?"current":"",
+            data-frequency={mark>2?3:mark||undefined} className={[correction?"correction":"",w.end?"end":"",hidden?"covered":"",current?"current":"",
               !show && w.at>=position && w.at<peek && !w.end?"hinted":"",
               !w.end && similar && phraseStart(w)?"similar":"",mark&&!w.end?"marked":"",
               !w.end && w.at>=position && w.at<position+preview?"tentative":""].join(" ")}

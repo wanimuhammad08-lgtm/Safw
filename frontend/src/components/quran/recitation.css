@@ -97,3 +97,19 @@
 .rc-sheet .rc-match{overflow-wrap:anywhere}
 .rc .rc-line.compact{gap:.11em}
 @media(max-width:360px){.rc .rc-tools{gap:2px}.rc-summary{gap:1px}}
+
+.rc .rc-tools>button:not(.rc-mic){padding:6px 10px;font-size:14px;background:#eef5f2}
+.rc .rc-tools .rc-mic{touch-action:none;user-select:none;-webkit-touch-callout:none;position:relative}
+.rc .rc-mic.holding::before{content:"";position:absolute;inset:-5px;border:3px solid #34977f;border-radius:50%;animation:rc-hold .55s ease-out}
+@keyframes rc-hold{from{transform:scale(.65);opacity:.1}to{transform:scale(1);opacity:1}}
+.rc .rc-mic.active{box-shadow:0 0 0 5px #bde4d6}
+.rc .rc-line .correction{background:#fce6d6;box-shadow:inset 0 -3px #ac4c29}
+.rc-dock .rc-privacy{font-size:11px;color:#526960}
+.rc-correct{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;background:#fff4ea;border:1px solid #f1cfb4;color:#8e3a1c;padding:8px 12px;border-radius:12px;margin:0 0 6px}
+.rc-correct>div{display:grid;min-width:0}
+.rc-correct b{font:23px/1.5 SafwStudy,serif;overflow-wrap:anywhere}
+.rc-correct>div:nth-child(2){color:#054d3e}
+.rc-correct>div:nth-child(2) b{font-size:26px}
+.rc-correct button{font-size:12px;flex-direction:column;gap:2px}
+.rc-correct>div:first-child span{overflow:hidden;max-width:130px;text-overflow:ellipsis;white-space:nowrap}
+.rc-correct>div:first-child b{font-size:18px}

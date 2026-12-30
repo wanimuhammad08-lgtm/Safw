@@ -3,11 +3,16 @@ import {Headphones} from "lucide-react";
 import {qurancom} from "../../lib/qurancom";
 import {audioUrl} from "./reader";
 
-export default function PlayAyah({verse,reciter}){
+export default function PlayAyah({verse,reciter,beforePlay,interrupt}){
   const [state,set]=useState("");
   const audio=useRef(null);
   useEffect(()=>()=>{const old=audio.current;audio.current=null;old?.pause();},[verse]);
+  useEffect(()=>{
+    if(!interrupt || !audio.current)return;
+    audio.current.pause();audio.current=null;set("");
+  },[interrupt]);
   async function play(){
+    beforePlay?.();
     if(audio.current){audio.current.pause();audio.current=null;set("");return;}
     const player=new Audio();
     audio.current=player;

@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState} from "react";
+import {lazy,useEffect,useMemo,useState} from "react";
 import {Link} from "react-router-dom";
 import {digital,ruleSegments} from "./digital";
 import {plain,preferences} from "./reader";
@@ -105,8 +105,17 @@ function Tajweed(){
       <Nav i={j} set={go} total={examples.length} label="Example"/></>:<p>Examples unavailable.</p>}
   </>;
 }
+const Teacher=lazy(()=>import("./TajweedTeacher"));
+const Original=lazy(()=>import("./SourceReader"));
+const Book=lazy(()=>import("./BookText"));
 export default function Guides({tab}){
-  if(tab==="tajweed")return <Tajweed/>;
-  if(tab==="stories" || tab==="sciences")return <Lessons story={tab==="stories"}/>;
-  return null;
+  const tajweed=tab==="tajweed";
+  const [mode,set]=useState(0);
+  const tabs=tajweed?["Word by word","Rules","Book"]:["Read the book","Study ayahs"];
+  return <>
+    <div className="bk-tabs">{tabs.map((label,i)=>
+      <button key={i} aria-pressed={i===mode} onClick={()=>set(i)}>{label}</button>)}</div>
+    {tajweed?(mode===0?<Teacher/>:mode===1?<Tajweed/>:<Original kind="tajweed"/>):
+      mode===0?<Book kind={tab}/>:<Lessons story={tab==="stories"}/>}
+  </>;
 }

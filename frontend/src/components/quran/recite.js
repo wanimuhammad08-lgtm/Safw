@@ -4,8 +4,8 @@ export function speechTokens(text){
     .replace(/ى/g,"ي").replace(/[\p{P}\s]+/gu," ").trim().split(" ").filter(Boolean);
 }
 export const tokenOf=word=>speechTokens(word.form).join("");
-// Some single Mushaf words contain two spoken units (e.g. a vocative).
-// Join only an exact pair attested by this passage's Imla’i word record.
+// A single source word may contain several spoken units, including three in 20:94.
+// Join only the exact sequence at the current Imla’i word position.
 const letters={ا:"الف",ل:"لام",م:"ميم",ص:"صاد",ر:"را",ك:"كاف",ه:"ها",ي:"يا",ع:"عين",ط:"طا",س:"سين",ح:"حا",ق:"قاف",ن:"نون"};
 const openings=new Set([2,3,7,10,11,12,13,14,15,19,20,26,27,28,29,30,31,32,36,38,40,41,42,43,44,45,46,50,68]);
 function namedLetters(word){
@@ -14,7 +14,6 @@ function namedLetters(word){
 }
 function heardWords(words,text){
   const tokens=speechTokens(text);
-  const multi=new Set(words.filter(w=>w.form.includes(" ") && speechTokens(w.form).length===2).map(tokenOf));
   const result=[];
   for(let i=0;i<tokens.length;i++){
     const here=words[result.length];
@@ -24,8 +23,10 @@ function heardWords(words,text){
         result.push(tokenOf(here));i+=names.length-1;continue;
       }
     }
-    if(i+1<tokens.length && multi.has(tokens[i]+tokens[i+1]))result.push(tokens[i]+tokens[++i]);
-    else result.push(tokens[i]);
+    const units=here?.form.includes(" ")?speechTokens(here.form):[];
+    if(units.length>1 && units.every((unit,j)=>unit===tokens[i+j])){
+      result.push(units.join(""));i+=units.length-1;
+    }else result.push(tokens[i]);
   }
   return result;
 }
@@ -86,6 +87,21 @@ export function alignSpeech(words,text){
   return {end,matches,notes};
 }
 
+// Only the uninterrupted, exact prefix may be revealed. An alignment
+// can describe what was heard, but it never chooses how far to advance.
+export function inspectPhrase(words,text){
+  const heard=heardWords(words,text);
+  if(!words.length || !heard.length || heard.length>220 || heard.some(t=>!/^[ء-ي]+$/u.test(t)))return null;
+  const count=prefixLength(words,text);
+  if(count===heard.length || count===words.length)return {count};
+  const w=words[count],spoken=heard[count];
+  const aligned=alignSpeech(words,text);
+  const extra=heard[count+1]===tokenOf(w);
+  const skipped=words[count+1] && spoken===tokenOf(words[count+1]);
+  const anchored=!!aligned?.notes?.length || extra || skipped;
+  const kind=extra?"Extra word":skipped?"Missed word":anchored?"Different word":"Check this word";
+  return {count,problem:{key:w.key,pos:w.pos,expected:w.arabic,heard:spoken,kind,pending:!anchored,source:w.audio}};
+}
 export function listenToPage({Recognition,local,onFinal,onInterim,onStop}){
   const mic=new Recognition();
   mic.lang="ar-SA";mic.interimResults=true;mic.continuous=true;mic.maxAlternatives=1;

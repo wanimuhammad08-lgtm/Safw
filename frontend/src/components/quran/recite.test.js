@@ -1,6 +1,6 @@
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
-import {alignSpeech,unconfirmedEnding,listenWithReplay,listenToPage,prefixLength,speechTokens} from "./recite";
+import {alignSpeech,inspectPhrase,unconfirmedEnding,listenWithReplay,listenToPage,prefixLength,speechTokens} from "./recite";
 import {firstKey,pageFor,pageRows} from "./practicePages";
 import {counts} from "./studyData";
 import glossary from "./frequent.json";
@@ -129,4 +129,12 @@ test("several disagreements in a short speech result never turn into a row of fa
   const list=[...words,...words];
   expect(alignSpeech(list,"ستة اثنان ثلاثة أربعة خمسة واحد اثنان ستة أربعة")).toBeNull();
   expect(alignSpeech(list,"ستة اثنان ثلاثة أربعة خمسة واحد اثنان ستة أربعة خمسة")).toBeNull();
+});
+
+test("only the exact prefix counts before the first different, skipped, extra or missing word",()=>{
+  for(const [heard,at,kind] of [["واحد اثنان أربعة خمسة",2,"Missed word"],["واحد اثنان ستة ثلاثة أربعة",2,"Extra word"],
+    ["واحد ستة ثلاثة أربعة",1,"Different word"],["ستة",0,"Check this word"],["واحد ستة",1,"Check this word"]]){
+    expect(inspectPhrase(words,heard)).toMatchObject({count:at,problem:{kind,pos:at+1,expected:words[at].arabic}});
+  }
+  expect(inspectPhrase(words,"واحد")).toEqual({count:1});
 });

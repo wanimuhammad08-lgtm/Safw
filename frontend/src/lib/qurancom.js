@@ -120,6 +120,13 @@ export const qurancom = {
   }),
   footnote: (id,source) => source==="quran-foundation" ? quran.readerFootnote(id)
     : quranApi.get("/foot_notes/" + id).then(r => r.data.foot_note.text),
+  teacherVerse: async (key,signal)=>{
+    const {data}=await quranApi.get("/verses/by_key/"+key,{signal,params:{
+      words:true,word_fields:"text_uthmani,text_uthmani_tajweed"
+    }});
+    if(data.verse?.verse_key!==key)throw Error("Verse mismatch");
+    return data.verse.words;
+  },
   recitationPage: async (page,signal)=>{
     const {data}=await quranApi.get("/verses/by_page/"+page,{signal,params:{
       words:true,per_page:50,word_fields:"text_uthmani,text_indopak,text_indopak_nastaleeq,text_imlaei,code_v2,v2_page"

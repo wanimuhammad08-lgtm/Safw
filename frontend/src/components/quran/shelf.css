@@ -1,5 +1,5 @@
 .safw-shelf{margin:0 0 18px;color:#08483f}
-.safw-shelf>div,.safw-shelf details>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.safw-shelf>div,.safw-shelf details>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .safw-shelf a,.safw-shelf summary{display:flex;align-items:center;gap:10px;font-weight:600;line-height:1.35;font-size:14px;min-height:48px}
 .safw-shelf>div a{background:#eaf4ef;border-radius:13px;padding:15px 10px;justify-content:center;text-align:center}
 .safw-shelf svg{width:20px;height:20px;stroke-width:1.7;flex:none}
@@ -14,7 +14,7 @@
 @media(max-width:730px){
  .safw-shelf>div{grid-template-columns:repeat(2,minmax(0,1fr))}
  .safw-shelf>div a{font-size:13px;gap:8px;padding:12px 9px;justify-content:flex-start;text-align:left;text-wrap:balance}
- .safw-shelf>div a:first-child{background:#074940;color:white}
+ .safw-shelf>div a:first-child{grid-column:1/-1;justify-content:center;background:#074940;color:white}
  .safw-shelf details>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
  .safw-shelf details a{font-size:13px;gap:6px}
  .safw-shelf>div{gap:4px}

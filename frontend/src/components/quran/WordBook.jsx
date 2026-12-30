@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react";
+import {lazy,useEffect,useState} from "react";
 import {Link} from "react-router-dom";
 import {ChevronLeft,ChevronRight} from "lucide-react";
 import words from "./frequent.json";
@@ -43,7 +43,7 @@ function Example({row}){
     <div className="wb-language"><small>Roman Urdu · Abul Ala Maududi</small><p lang="ur-Latn">{data.roman}</p></div>
   </>;
 }
-export default function WordBook(){
+function WordIndex(){
   const [query,search]=useState("");
   const [index,go]=useState(0);
   const filtered=words.map((row,i)=>({row,i})).filter(({row,i})=>!query.trim() ||
@@ -77,5 +77,15 @@ export default function WordBook(){
       Written forms are ranked across 77,429 words, grouping vowel marks. One example shows the meaning and stem grammar in context.
       Meanings and pronunciation come from Quran Foundation. Grammar from the <a href="https://corpus.quran.com/" target="_blank" rel="noreferrer">Quranic Arabic Corpus</a> v0.4, © 2011 Kais Dukes. <a href="/quran-grammar-notice.txt">Source notices</a>.
     </details>
+  </>;
+}
+
+const Original=lazy(()=>import("./SourceReader"));
+export default function WordBook(){
+  const [original,choose]=useState(true);
+  return <>
+    <div className="bk-tabs"><button aria-pressed={original} onClick={()=>choose(true)}>Original workbook</button>
+      <button aria-pressed={!original} onClick={()=>choose(false)}>Safw word index</button></div>
+    {original?<Original kind="words"/>:<WordIndex/>}
   </>;
 }

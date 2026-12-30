@@ -36,7 +36,7 @@ export function pageRows(page,verses){
         line={number:w.line_number,items:[]};lines.push(line);
       }
       const end=w.char_type_name==="end";
-      const item={key:v.verse_key,form:w.text_imlaei||w.text_uthmani,arabic:w.text_uthmani,indo:w.text_indopak_nastaleeq||w.text_indopak,
+      const item={key:v.verse_key,form:w.text_imlaei||w.text_uthmani,audio:w.audio_url,arabic:w.text_uthmani,indo:w.text_indopak_nastaleeq||w.text_indopak,
         glyph:w.v2_page===page?w.code_v2:null,at:words.length,pos:i+1,id:w.id,end,page};
       if(!end)words.push(item);
       line.items.push(item);

@@ -13,7 +13,7 @@ function RecordingStatus({phrase}){
     <span aria-hidden="true"> {elapsed} / 11 s</span></p>;
 }
 
-export default function VoiceClip({token,lang,done,phrase=false,includePreview=false}) {
+export default function VoiceClip({token,lang,done,phrase=false,includePreview=false,autoRecord=false}) {
   const [phase,setPhase]=useState("ready");
   const [error,warn]=useState("");
   const [audio,preview]=useState(null);
@@ -101,6 +101,15 @@ export default function VoiceClip({token,lang,done,phrase=false,includePreview=f
       if(task.current===operation) {task.current=null;setPhase("ready");warn("Microphone unavailable. Check browser permissions.");}
     }
   }
+
+  // Only the practice reader opts in after an explicit press-and-hold.
+  useEffect(()=>{
+    if(!autoRecord)return;
+    const start=setTimeout(()=>{if(!document.hidden && !task.current)record();},0);
+    return ()=>clearTimeout(start);
+    // Each press mounts a fresh recorder. Never restart when the user stops.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[autoRecord]);
 
   async function send() {
     if(task.current || !audio) return;

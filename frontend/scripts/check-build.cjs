@@ -7,7 +7,9 @@ const { parse } = require("dotenv");
 const root = resolve(__dirname, "..");
 const build = resolve(root, process.env.BUILD_PATH || "build");
 const manifest = JSON.parse(readFileSync(join(build, ".vite/manifest.json"), "utf8"));
-if (!manifest["src/pages/QuranListening.jsx"]?.dynamicImports?.includes("src/components/quran/VoiceClip.jsx")) {
+const follow = "src/components/quran/FollowReader.jsx";
+if (!manifest["src/pages/QuranListening.jsx"]?.dynamicImports?.includes(follow)
+    || !manifest[follow]?.dynamicImports?.includes("src/components/quran/VoiceClip.jsx")) {
   throw new Error("Recitation tools must load the VoiceClip React component");
 }
 const initial = new Set();
@@ -42,7 +44,7 @@ for (const path of ["../backend/.env", ".env", ".env.production", ".env.local"])
   catch (error) { if (error.code !== "ENOENT") throw error; }
 }
 for (const file of readdirSync(build, { recursive: true })) {
-  if (!/\.(html|js|map|css|json)$/.test(file)) continue;
+  if (!/\.(html|m?js|map|css|json)$/.test(file)) continue;
   const text = readFileSync(join(build, file), "utf8");
   if (/-----BEGIN (?:RSA |EC )?PRIVATE KEY-----|sb_secret_[A-Za-z0-9_-]{20,}|QURAN_FOUNDATION_CLIENT_SECRET|SUPABASE_SERVICE_ROLE_KEY/.test(text)
     || Array.from(secrets).some(value => text.includes(value))) {

@@ -30,7 +30,17 @@ const send=async (phrase,final=true,confidence=.97)=>{
   await act(async()=>mic.active.onresult({results:[...mic.results,part]}));
   if(final)mic.results.push(part);
 };
+async function hold(){
+  vi.useFakeTimers();
+  try{
+    const micButton=host.querySelector(".rc-mic");
+    await act(async()=>micButton.dispatchEvent(new MouseEvent("pointerdown",{bubbles:true,button:0})));
+    await act(async()=>vi.advanceTimersByTime(570));
+    await act(async()=>{micButton.dispatchEvent(new MouseEvent("pointerup",{bubbles:true}));micButton.click();});
+  }finally{vi.useRealTimers();}
+}
 beforeEach(async()=>{
+  mic.active=undefined;
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
   vi.stubGlobal("SpeechRecognition",class{
     start(){mic.active=this;mic.results=[];}
@@ -56,13 +66,16 @@ afterEach(()=>{
 test("keeps markers, previews interim text, reviews and restores a mismatch without saving the transcript",async()=>{
   expect(host.querySelectorAll(".covered")).toHaveLength(35);
   expect(host.querySelectorAll(".end")).toHaveLength(7);
-  await click("Start listening");
+  await click("Hold to recite");
   expect(mic.active).toBeUndefined();
-  await click("Start microphone");
+  await hold();
   await send("واحد اثنان",false);
   expect(host.querySelectorAll(".tentative")).toHaveLength(2);
   await send("واحد اثنان ستة أربعة خمسة");
-  expect(host.querySelectorAll(".covered")).toHaveLength(30);
+  expect(host.querySelectorAll(".covered")).toHaveLength(32);
+  expect(host.querySelector(".correction").textContent).toBe("ثلاثة");
+  expect(mic.active.abort).toHaveBeenCalledOnce();
+  expect(host.querySelector(".rc-correct").textContent).toContain("ستة");
   expect(host.querySelector(".rc-text").textContent).not.toContain("ستة");
   await click("Review · 1");
   expect(mic.active.abort).toHaveBeenCalled();
@@ -72,7 +85,7 @@ test("keeps markers, previews interim text, reviews and restores a mismatch with
   expect(JSON.stringify(localStorage)).not.toContain("ستة");
 });
 test("hands off at the next page without running a second microphone",async()=>{
-  await click("Start listening");await click("Start microphone");
+  await hold();
   const same=mic.active;
   for(let i=0;i<7;i++)await send("واحد اثنان ثلاثة أربعة خمسة");
   expect(host.textContent).toContain("Page 2");
@@ -84,17 +97,27 @@ test("hands off at the next page without running a second microphone",async()=>{
   expect(host.textContent).toContain("Unclear speech");
 });
 
-test("offers an unscored ending and clears it when later words confirm the passage",async()=>{
-  await click("Start listening");await click("Start microphone");
+test("pauses at an uncertain ending, then retries only the remaining word",async()=>{
+  await hold();
   await send("واحد اثنان ثلاثة أربعة ستة");
-  expect(host.querySelectorAll(".covered")).toHaveLength(35);
+  expect(host.querySelector(".correction").textContent).toBe("خمسة");
   expect(host.textContent).toContain("Review · 0 + ?");
-  await send("واحد اثنان");
-  expect(host.querySelectorAll(".covered")).toHaveLength(28);
-  await click("Review · 1");
-  expect(host.querySelector("dialog").textContent).toContain("Different word");
+  expect(mic.active.abort).toHaveBeenCalledOnce();
+  await hold();
+  await send("خمسة");
+  expect(host.querySelectorAll(".covered")).toHaveLength(30);
+  expect(host.querySelector(".rc-correct")).toBeNull();
 });
-
+test("cancelling the hold does not start the microphone",async()=>{
+  vi.useFakeTimers();
+  try{
+    const btn=host.querySelector(".rc-mic");
+    await act(async()=>btn.dispatchEvent(new MouseEvent("pointerdown",{bubbles:true,button:0})));
+    await act(async()=>btn.dispatchEvent(new MouseEvent("pointercancel",{bubbles:true})));
+    await act(async()=>vi.advanceTimersByTime(800));
+    expect(mic.active).toBeUndefined();
+  }finally{vi.useRealTimers();}
+});
 test("a hint remains in view without moving the recitation cursor",async()=>{
   const scroll=Element.prototype.scrollIntoView;
   scroll.mockClear();

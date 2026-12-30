@@ -1,10 +1,9 @@
-import {CalendarDays,Download,AudioLines,ScanSearch,ChevronDown,BookOpenText,BookMarked,Sparkles,LibraryBig} from "lucide-react";
+import {CalendarDays,Download,AudioLines,ChevronDown,BookOpenText,BookMarked,Sparkles,LibraryBig} from "lucide-react";
 import {Link} from "react-router-dom";
 import "./shelf.css";
 
 const tools=[
-  ["Follow my recitation","listen?tab=follow",AudioLines],
-  ["Find a verse","listen?tab=find",ScanSearch],
+  ["Recitation practice","listen?tab=follow",AudioLines],
   ["Planner","practice?tab=planner",CalendarDays],
   ["Offline Quran","learn?tab=offline",Download]
 ];
