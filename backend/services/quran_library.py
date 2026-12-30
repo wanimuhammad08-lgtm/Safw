@@ -1,7 +1,10 @@
 """Safw study tools. Only public Quran Foundation records enter this cache."""
 import asyncio
 import hashlib
+import html
 import json
+import re
+from functools import lru_cache
 import sqlite3
 import tempfile
 import time
@@ -9,6 +12,7 @@ import unicodedata
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Query, Response
+from pydantic import BaseModel, Field
 import ijson
 import requests
 
@@ -325,6 +329,88 @@ def comparison(path,refs):
         return [{"key":ref,"verse":db.execute("select body from verses where s=? and n=?",canonical(ref)).fetchone()[0]} for ref in refs]
     finally:
         db.close()
+
+
+def passage_tokens(text):
+    # Only the comparison key is folded. All displayed text comes from the snapshot.
+    folded = simple(text.casefold()).translate(str.maketrans("أإآٱى", "ااااي"))
+    return " ".join(re.findall(r"[^\W_]+", folded))
+
+
+def clean_translation(body):
+    return html.unescape(re.sub(r"<[^>]*>", "", re.sub(
+        r"<sup\b[^>]*>.*?</sup>", "", body, flags=re.I | re.S)))
+
+
+@lru_cache(maxsize=2)
+def phrase_index(path, english):
+    db = connect(path)
+    try:
+        if english:
+            rows = ((f"{s}:{n}", clean_translation(body))
+                    for s, n, body in db.execute("select s,n,body from verses order by id"))
+        else:
+            rows = db.execute("""select ref, group_concat(form,' ') from
+                (select ref,form from words order by ref,pos) group by ref""")
+        index = {ref: " " + passage_tokens(text) + " " for ref, text in rows}
+        require(index.keys() == set(_KEYS) and all(len(t) > 2 for t in index.values()))
+        return tuple(index[key] for key in _KEYS)
+    finally:
+        db.close()
+
+
+def phrase_matches(paths, term, page):
+    index = phrase_index(paths[1] or paths[0], bool(paths[1]))
+    needle = " " + term + " "
+    matches = [key for key, text in zip(_KEYS, index) if needle in text]
+    records = comparison(paths[0], matches[(page-1)*12:page*12])
+    if paths[1]:
+        for item, version in zip(records, comparison(paths[1], [r["key"] for r in records])):
+            require(item["key"] == version["key"])
+            item["translation"] = clean_translation(version["verse"])
+    return {"source":"quran-foundation", "edition":20 if paths[1] else None,
+            "total":len(matches), "items":records}
+
+
+class PhraseQuery(BaseModel):
+    phrase: str = Field(min_length=1, max_length=180)
+    page: int = Field(default=1, ge=1, le=520)
+
+
+@router.post("/passages")
+async def find_passages(query: PhraseQuery, response: Response):
+    # Keep typed and confirmed speech out of URLs, caches and access logs.
+    response.headers["Cache-Control"] = "no-store"
+    term = passage_tokens(query.phrase)
+    arabic = bool(re.search("[ء-ي]", term))
+    latin = bool(re.search("[a-z]", term))
+    if arabic == latin or len(term) < 2:
+        raise HTTPException(422, "Enter a phrase in Arabic or English")
+    return await asyncio.to_thread(phrase_matches, await files(latin), term, query.page)
+
+
+def practice_words(path, surah, first, last):
+    db = connect(path)
+    try:
+        words = []
+        for n in range(first, last+1):
+            ref = f"{surah}:{n}"
+            rows = db.execute("select id,pos,form from words where ref=? order by pos", (ref,)).fetchall()
+            require(rows and all(pos == i and form.strip() for i, (_,pos,form) in enumerate(rows,1)))
+            words.extend({"id":ident,"key":ref,"pos":pos,"form":form} for ident,pos,form in rows)
+        return {"source":"quran-foundation","script":"imlaei","words":words}
+    finally:
+        db.close()
+
+
+@router.get("/practice-words")
+async def recitation_words(surah: int, first: int, last: int):
+    if not 1 <= surah <= 114 or not 1 <= first <= last <= VERSE_COUNTS[surah-1] or last-first >= 10:
+        raise HTTPException(422, "Select one to ten consecutive ayahs")
+    try:
+        return await asyncio.to_thread(practice_words, await resource("quran_core"), surah, first, last)
+    except ValueError:
+        raise provider_error() from None
 
 
 @router.get("/similar/{number}")
