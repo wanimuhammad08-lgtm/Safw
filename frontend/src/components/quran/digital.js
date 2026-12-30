@@ -59,14 +59,3 @@ export function ruleSegments(text,tag){
   }
   return stack.length?null:parts;
 }
-export function traceWords(text){
-  const words=[];
-  let prefix="";
-  for(const token of text.trim().split(/\s+/)){
-    if(/[\u0621-\u063a\u0641-\u064a\u0671]/u.test(token)){
-      words.push(prefix+token);prefix="";
-    }else if(words.length)words[words.length-1]+=" "+token;
-    else prefix+=token+" ";
-  }
-  return words;
-}

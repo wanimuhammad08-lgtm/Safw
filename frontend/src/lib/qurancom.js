@@ -102,7 +102,11 @@ export const qurancom = {
       quranApi.get("/resources/translations?language=en").then(r=>r.data.translations),
       quran.readerEditions(),
     ]);
-    return [...new Map(results.flatMap(r=>r.value || []).map(t=>[t.id,t])).values()];
+    const entries=new Map(results.flatMap(r=>r.value || []).map(t=>[t.id,t]));
+    // The catalogs both group the Latin-script edition under Urdu.
+    // Preserve the original metadata and give it its own searchable script label.
+    if(entries.has(831))entries.set(831,{...entries.get(831),name:"Abul Ala Maududi (Roman Urdu)",language_name:"Roman Urdu"});
+    return [...entries.values()];
   },
 
   // Get reciters
@@ -116,6 +120,13 @@ export const qurancom = {
   }),
   footnote: (id,source) => source==="quran-foundation" ? quran.readerFootnote(id)
     : quranApi.get("/foot_notes/" + id).then(r => r.data.foot_note.text),
+  recitationPage: async (page,signal)=>{
+    const {data}=await quranApi.get("/verses/by_page/"+page,{signal,params:{
+      words:true,per_page:50,word_fields:"text_uthmani,text_indopak,text_indopak_nastaleeq,text_imlaei,code_v2,v2_page"
+    }});
+    if(data.pagination?.next_page)throw Error("Unexpected page length");
+    return data.verses;
+  },
   pageKeys: async (page,signal) => {
     const keys=[];
     for(let index=1;index<=6;index++){

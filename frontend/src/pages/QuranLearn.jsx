@@ -1,5 +1,5 @@
 import {lazy,Suspense} from "react";
-import {Link,useSearchParams} from "react-router-dom";
+import {Link,Navigate,useSearchParams} from "react-router-dom";
 import {ArrowLeft} from "lucide-react";
 import {guides} from "../components/quran/PracticeLinks";
 import "../components/quran/practice.css";
@@ -12,6 +12,7 @@ const Guides=lazy(()=>import("../components/quran/Guides"));
 export default function QuranLearn(){
   const [params]=useSearchParams();
   const tab=params.get("tab");
+  if(tab==="trace" || tab==="roman")return <Navigate replace to="/quran"/>;
   const guide=guides.find(([,key])=>key===tab);
   return <section className="qp ql sg">
     <header><Link to="/quran"><ArrowLeft/>Quran</Link>

@@ -188,7 +188,7 @@ export function WordTip({ container, prefs }) {
 export function Translation({ item, n, preview=false }) {
   // Attach the superscript to its preceding word even at narrow widths.
   const chunks=item.text.split(/(<sup\b[^>]*>.*?<\/sup>)/gi);
-  return <span dir="auto" className="qr-translation">{chunks.map((part,i)=>{
+  return <span dir={item.resource_id===831?"ltr":"auto"} lang={item.resource_id===831?"ur-Latn":undefined} className="qr-translation">{chunks.map((part,i)=>{
     if(i%2) return null;
     const text=part.replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&nbsp;/g,"\u00a0");
     const tag=chunks[i+1] || "";

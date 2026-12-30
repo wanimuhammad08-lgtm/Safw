@@ -174,7 +174,7 @@ export default function SettingsSidebar({ panel, prefs, save, verses, editions=[
         </select>
         <input type="search" aria-label="Find a translation" placeholder="Search by translator or language" value={search} onChange={e=>filter(e.target.value)}/>
         {!!editions.length && !available.length && <p role="status">No other matching translations.</p>}
-        {available.map(t=><Toggle key={t.id} label={t.name + " · " + t.language_name} checked={false} change={()=>toggleId(t.id,true)}/>)}
+        {available.map(t=><Toggle key={t.id} label={t.id===831?t.name:t.name + " · " + t.language_name} checked={false} change={()=>toggleId(t.id,true)}/>)}
         {!editions.length && <p role="status">Waiting for translation catalog…</p>}
       </>}
       {tab === "Words" && <>

@@ -13,7 +13,7 @@ function RecordingStatus({phrase}){
     <span aria-hidden="true"> {elapsed} / 11 s</span></p>;
 }
 
-export default function VoiceClip({token,lang,done,phrase=false}) {
+export default function VoiceClip({token,lang,done,phrase=false,includePreview=false}) {
   const [phase,setPhase]=useState("ready");
   const [error,warn]=useState("");
   const [audio,preview]=useState(null);
@@ -125,7 +125,7 @@ export default function VoiceClip({token,lang,done,phrase=false}) {
       }
       const result=await response.json();
       if(!result.text?.trim()) throw Error();
-      if(task.current===operation && done(result.text)===false) warn("No clear speech detected. Record again.");
+      if(task.current===operation && (includePreview?done(result.text,audio.blob):done(result.text))===false) warn("No clear speech detected. Record again.");
     } catch {
       if(task.current===operation) warn("Could not connect. Try again or type your search.");
     } finally {

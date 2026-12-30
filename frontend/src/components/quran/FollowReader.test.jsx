@@ -1,0 +1,109 @@
+import {act} from "react";
+import {createRoot} from "react-dom/client";
+import {MemoryRouter} from "react-router-dom";
+
+const {mic}=vi.hoisted(()=>({mic:{}}));
+vi.mock("../../lib/api",()=>({API:"/api"}));
+vi.mock("../../context/AuthContext",()=>({useAuth:()=>null}));
+vi.mock("./Words",()=>({usePageFont:()=>""}));
+vi.mock("../../lib/qurancom",()=>({qurancom:{
+  chapters:async()=>[],recitationPage:async page=>{
+    const count=page===1?7:page===2?5:0;
+    return Array.from({length:count},(_,i)=>({
+      verse_key:page+":"+(i+1),page_number:page,
+      words:["واحد","اثنان","ثلاثة","أربعة","خمسة",""].map((v,j)=>({
+        text_uthmani:v||String(i+1),position:j+1,id:page*1000+i*10+j,line_number:i+1,
+        char_type_name:j===5?"end":"word"
+      }))
+    }));
+  }
+}}));
+
+let root,host;
+const click=async name=>{
+  const btn=[...host.querySelectorAll("button")].find(b=>(b.getAttribute("aria-label")||b.textContent)===name);
+  expect(btn, name).toBeTruthy();
+  await act(async()=>btn.click());
+};
+const send=async (phrase,final=true,confidence=.97)=>{
+  const part={0:{transcript:phrase,confidence},isFinal:final};
+  await act(async()=>mic.active.onresult({results:[...mic.results,part]}));
+  if(final)mic.results.push(part);
+};
+beforeEach(async()=>{
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
+  vi.stubGlobal("SpeechRecognition",class{
+    start(){mic.active=this;mic.results=[];}
+    abort=vi.fn();
+  });
+  vi.stubGlobal("ResizeObserver",class{observe(){}disconnect(){}});
+  Object.defineProperty(document,"fonts",{value:{ready:Promise.resolve()},configurable:true});
+  Object.defineProperty(document,"hidden",{value:false,configurable:true});
+  HTMLDialogElement.prototype.showModal=vi.fn();
+  HTMLDialogElement.prototype.close=vi.fn();
+  Element.prototype.scrollIntoView=vi.fn();
+  vi.stubGlobal("scrollTo",vi.fn());
+  const {default:Follow}=await import("./FollowReader.jsx");
+  host=document.createElement("div");document.body.appendChild(host);
+  root=createRoot(host);
+  await act(async()=>root.render(<MemoryRouter><Follow/></MemoryRouter>));
+});
+afterEach(()=>{
+  act(()=>root.unmount());host.remove();
+  delete document.fonts;delete document.hidden;
+  vi.unstubAllGlobals();
+});
+test("keeps markers, previews interim text, reviews and restores a mismatch without saving the transcript",async()=>{
+  expect(host.querySelectorAll(".covered")).toHaveLength(35);
+  expect(host.querySelectorAll(".end")).toHaveLength(7);
+  await click("Start listening");
+  expect(mic.active).toBeUndefined();
+  await click("Start microphone");
+  await send("واحد اثنان",false);
+  expect(host.querySelectorAll(".tentative")).toHaveLength(2);
+  await send("واحد اثنان ستة أربعة خمسة");
+  expect(host.querySelectorAll(".covered")).toHaveLength(30);
+  expect(host.querySelector(".rc-text").textContent).not.toContain("ستة");
+  await click("Review · 1");
+  expect(mic.active.abort).toHaveBeenCalled();
+  expect(host.querySelector("dialog").textContent).toContain("ستة");
+  await click("Dismiss");await click("Restore");await click("Close");
+  expect(host.textContent).toContain("Review · 1");
+  expect(JSON.stringify(localStorage)).not.toContain("ستة");
+});
+test("hands off at the next page without running a second microphone",async()=>{
+  await click("Start listening");await click("Start microphone");
+  const same=mic.active;
+  for(let i=0;i<7;i++)await send("واحد اثنان ثلاثة أربعة خمسة");
+  expect(host.textContent).toContain("Page 2");
+  expect(mic.active).toBe(same);
+  await send("واحد اثنان");
+  expect(host.querySelectorAll(".covered")).toHaveLength(23);
+  await send("ثلاثة أربعة",true,.1);
+  expect(host.querySelectorAll(".covered")).toHaveLength(23);
+  expect(host.textContent).toContain("Unclear speech");
+});
+
+test("offers an unscored ending and clears it when later words confirm the passage",async()=>{
+  await click("Start listening");await click("Start microphone");
+  await send("واحد اثنان ثلاثة أربعة ستة");
+  expect(host.querySelectorAll(".covered")).toHaveLength(35);
+  expect(host.textContent).toContain("Review · 0 + ?");
+  await send("واحد اثنان");
+  expect(host.querySelectorAll(".covered")).toHaveLength(28);
+  await click("Review · 1");
+  expect(host.querySelector("dialog").textContent).toContain("Different word");
+});
+
+test("a hint remains in view without moving the recitation cursor",async()=>{
+  const scroll=Element.prototype.scrollIntoView;
+  scroll.mockClear();
+  await click("Reveal next word");
+  expect(scroll).toHaveBeenCalled();
+  const hint=host.querySelector(".hinted");
+  expect(scroll.mock.contexts.at(-1)).toBe(hint);
+  expect(hint.getAttribute("aria-current")).toBe("step");
+  await click("Reveal next ayah");
+  expect(scroll.mock.contexts.at(-1)).toBe(host.querySelectorAll(".hinted")[4]);
+  expect(host.querySelector('[aria-current="step"]')).toBe(hint);
+});

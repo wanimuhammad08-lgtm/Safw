@@ -1,0 +1,99 @@
+@font-face {
+  font-family:SafwIndoPak;
+  src:url("https://verses.quran.com/fonts/quran/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2") format("woff2");
+  font-display:swap;
+}
+.rc{max-width:825px;margin:0 auto;color:#12312a;--foot:0px;--mint:#e9f4ef;padding:0 0 15px}
+.rc svg{width:19px;height:19px;stroke-width:1.75;flex:none}
+.rc button,.rc a,.rc select{color:#074940}
+.rc button,.rc-head a,.rc-options a{display:inline-flex;justify-content:center;align-items:center;min-width:40px;min-height:40px;gap:6px;border-radius:12px}
+.rc button:disabled{opacity:.38;cursor:default}
+.rc :is(button,a):focus-visible{outline:2px solid #128575;outline-offset:2px}
+.rc :is(.rc-head,.rc-tools,.rc-options) button[aria-pressed=true]{background:#dcefe7}
+.rc-head,.rc-pager,.rc-tools,.rc-summary,.rc-sheet header,.rc-options,.rc-go{display:flex;align-items:center;gap:7px}
+.rc-head{position:sticky;top:var(--site-header-height,53px);z-index:4;background:#fffefa;padding:4px 0;border-bottom:1px solid #dde8e1}
+.rc .rc-title{margin-right:auto;text-align:left;padding:0 5px;max-width:50%;justify-content:flex-start}
+.rc-title strong,.rc-title small{display:flex;align-items:center;gap:5px;line-height:1.35}
+.rc-title small{font-size:12px;color:#526963}
+.rc-title svg{width:14px;height:14px}
+.rc-stage{margin:0 auto;max-width:690px;padding:18px 12px 0;min-height:clamp(320px,55dvh,680px)}
+.rc-text{width:100%;animation:rc-turn .2s ease-out;touch-action:pan-y pinch-zoom;user-select:none}
+@keyframes rc-turn{from{transform:translateX(-9px);opacity:.55}}
+.rc-surah{text-align:center;margin:6px 0 14px;font:26px/1.9 QpcHafs,SafwStudy,serif}
+.rc-surah h2{display:flex;gap:18px;align-items:center;justify-content:center;border-block:1px solid #bdd8ce;background:#edf6f1;line-height:1.8;color:#065143;font-size:27px;border-radius:8px;margin-bottom:10px}
+.rc-surah h2::before,.rc-surah h2::after{content:"۞";font-size:20px;color:#74a597}
+.rc .rc-line{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid transparent;min-height:1.95em;font-size:var(--rc-size);gap:.09em}
+.rc .rc-line.compact{justify-content:center;gap:.19em}
+.rc .rc-line button{flex:none;min-height:0;min-width:0;line-height:1.9;font-weight:400;font-size:inherit;color:#152c27;padding:0;white-space:nowrap;transition:color .16s,background .16s;border-radius:6px}
+.rc-line span{transition:opacity .18s}
+.rc .rc-line .end{color:#167263}
+.rc .rc-line .covered span{opacity:0}
+.rc .rc-line:has(.covered){border-bottom-color:#e6efeb}
+.rc .rc-line:has(.current){background:#f2f8f5}
+.rc .rc-line .current{box-shadow:inset 0 -2px #0a6b58;color:#097265}
+.rc .rc-line .hinted{background:#e2f2ea}
+.rc .rc-line .similar:not(.covered){box-shadow:inset 0 -3px #9672b0;color:#68457c}
+.rc .rc-line .marked:not(.covered){background:#fff1e4;box-shadow:inset 0 -3px #b15837}
+.rc .rc-line .tentative{opacity:.58}
+.rc-pager{justify-content:center;margin:14px 0 24px}
+.rc-dock{position:sticky;z-index:5;bottom:var(--foot);max-width:590px;margin:0 auto;background:#fffefa;border-top:1px solid #d6e4dd;padding:10px 3px 8px}
+.rc-summary{font-size:13px;color:#52675f;font-variant-numeric:tabular-nums;gap:10px}
+.rc-summary .rc-stat,.rc-summary .rc-reset{font-size:13px;min-height:30px;padding:0 9px;background:var(--mint);font-weight:600}
+.rc-summary .rc-reset{margin-left:auto;background:none}
+.rc-tools{margin:5px 0;gap:9px}
+.rc-tools .rc-mic{width:54px;height:54px;margin-left:auto;background:#075348;border-radius:50%;color:white;box-shadow:0 3px 12px #07534820}
+.rc-mic svg{width:24px;height:24px}
+.rc-dock>small{display:block;line-height:1.35;color:#455d57;font-size:13px;min-height:18px}
+.rc-sheet{position:fixed;inset:auto 0 0;margin:auto;width:min(100%,620px);padding:0;border:0;background:#fffefa;color:#17352e;border-radius:22px 22px 0 0;max-height:86dvh;overscroll-behavior:contain;animation:rc-sheet-in .22s ease-out}
+.rc-sheet::backdrop{background:#0b201e66}
+.rc-sheet>div{padding:0 22px calc(26px + env(safe-area-inset-bottom))}
+.rc-sheet header{position:sticky;top:0;justify-content:space-between;background:#fffefa;border-bottom:1px solid #d6e4dd;padding:13px 0;z-index:1;margin-bottom:16px}
+.rc-sheet h2{font-size:20px;font-weight:650}
+.rc-sheet p{font-size:15px;line-height:1.6;margin:12px 0}
+.rc-sheet label,.rc-sheet h3{display:block;font-size:15px;font-weight:600;margin:14px 0}
+.rc-sheet select,.rc-sheet input[type=search]{display:block;min-width:0;width:100%;font-size:16px;padding:11px;background:#f0f6f3;border:1px solid #d7e7df;border-radius:10px;font-weight:400;margin-top:5px}
+.rc-sheet .rc-check,.rc-review div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rc-check input{height:19px;width:19px;accent-color:#075348}
+.rc-sheet .rc-primary,.rc-go button,.rc-sheet button.bg-primary{color:white;background:#075348;padding:10px 20px;font-weight:600}
+.rc-sheet .rc-primary{width:100%;margin-top:8px}
+.rc-go select:first-child{flex:2.4}
+.rc-go select:nth-child(2){flex:1}
+.rc-options{flex-wrap:wrap;margin:12px 0;font-size:14px}
+.rc-options button,.rc-options a{padding:6px 11px;background:#f1f6f3;font-size:14px}
+.rc .rc-options button[aria-pressed=true]{background:#075348;color:white}
+.rc-sheet .rc-row,.rc-sheet .rc-match{width:100%;padding:12px 0;border-bottom:1px solid #dceae3;justify-content:space-between;text-align:left;border-radius:0}
+.rc-row small{margin-left:auto}
+.rc-sheet .rc-match{flex-direction:column;align-items:stretch}
+.rc-sheet .rc-ar{font:26px/2 QpcHafs,SafwStudy,serif;text-align:right}
+.rc-review{padding:14px 0;border-bottom:1px solid #dceae3}
+.rc-review small{display:block}
+.rc-review .rc-options{justify-content:flex-start}
+@keyframes rc-sheet-in{from{opacity:0;transform:translateY(40px)}}
+@media(max-width:767px){
+ .rc{--foot:calc(64px + env(safe-area-inset-bottom))}
+ .rc-stage{padding:12px 0 0;min-height:calc(100dvh - 320px)}
+ .rc-head,.rc-tools,.rc-summary{gap:3px}
+ .rc-head{top:var(--site-header-height,40px)}
+ .rc-sheet>div{padding-inline:15px}
+ .rc-title small{font-size:11px}
+ .rc-summary .rc-stat,.rc-summary .rc-reset{padding:0 6px;font-size:12px}
+ .rc-tools .rc-mic{width:48px;height:48px}
+ .rc-tools{justify-content:space-between}
+ .rc-dock{padding-top:6px}
+ .rc .rc-line{min-height:2.05em}
+}
+@media(max-width:360px){.rc-head button,.rc-tools button,.rc-head a{min-width:34px}.rc .rc-title{padding:0;font-size:14px}.rc .rc-title small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.rc *{animation:none!important;transition:none!important}}
+
+.rc .rc-line .marked[data-frequency="2"]:not(.covered){background:#ffe6cb}
+.rc .rc-line .marked[data-frequency="3"]:not(.covered){background:#fbd4ca}
+.rc-review .rc-ar{color:#006855}
+.rc-review .rc-recognized .rc-ar{color:#9a4426}
+.rc-sheet .rc-review audio{width:100%;height:40px;margin-block:10px}
+.rc-sheet .rc-review .rc-options{gap:5px}
+.rc-sheet .rc-review .rc-options button{font-size:13px;padding-inline:8px}
+.rc .rc-stat[aria-label]{font-variant-numeric:tabular-nums}
+.rc-sheet .rc-check{cursor:pointer}
+.rc-sheet .rc-match{overflow-wrap:anywhere}
+.rc .rc-line.compact{gap:.11em}
+@media(max-width:360px){.rc .rc-tools{gap:2px}.rc-summary{gap:1px}}

@@ -1,7 +1,7 @@
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {plain} from "./reader";
-import {editions,checkIndex,ruleSegments,traceWords} from "./digital";
+import {editions,checkIndex,ruleSegments} from "./digital";
 import {rules,sciences,stories} from "./guideIndex";
 import {counts,validKey} from "./studyData";
 import words from "./frequent.json";
@@ -24,14 +24,14 @@ it("accepts only a complete keyed edition, regardless of response order",()=>{
 });
 it("all 19 stories and six chapters point to real ranges",()=>{
   expect(stories.length).toEqual(19);
+  for(const [,,,start,end,,summary,focus] of stories){
+    expect(focus>=start && focus<=end && !!summary).toBe(true);
+  }
   expect(sciences.length).toEqual(6);
   expect(new Set(rules.map(row=>row[0])).size).toBe(rules.length);
   for(const [,page,s,a,b] of [...stories,...sciences]){
     expect(page>0 && b>=a && validKey(s+":"+a) && validKey(s+":"+b)).toBe(true);
   }
-});
-it("keeps pause marks with words on the tracing sheet",()=>{
-  expect(traceWords("۞ ا ۖ ب ۚ")).toEqual(["۞ ا ۖ","ب ۚ"]);
 });
 it("handles nested annotations and drops malformed examples",()=>{
   const input="<tajweed class=outer>a<tajweed class=inner>b</tajweed>c</tajweed>d";
@@ -60,10 +60,4 @@ if(snapshot)it("checks the study and download source snapshots across all 114 su
   }
   expect(available.size).toBe(rules.length);
   expect(unavailable.filter(ref=>ref!=="32:3")).toEqual([]);
-  const verses=read("tracing");
-  expect(verses.length).toBe(6236);
-  for(const [s,n,body] of verses){
-    const words=traceWords(body);
-    if(!words.length || words.join(" ")!==body.trim().replace(/\s+/g," "))throw Error(s+":"+n);
-  }
 },30000);

@@ -1,0 +1,175 @@
+// Treat a recognizer's output as a search query. Never use it to render a verse.
+export function speechTokens(text){
+  return text.normalize("NFKD").replace(/[\p{M}ـ\u06de\u06e9\u200c-\u200f]/gu,"").replace(/ٱ/g,"ا")
+    .replace(/ى/g,"ي").replace(/[\p{P}\s]+/gu," ").trim().split(" ").filter(Boolean);
+}
+export const tokenOf=word=>speechTokens(word.form).join("");
+// Some single Mushaf words contain two spoken units (e.g. a vocative).
+// Join only an exact pair attested by this passage's Imla’i word record.
+const letters={ا:"الف",ل:"لام",م:"ميم",ص:"صاد",ر:"را",ك:"كاف",ه:"ها",ي:"يا",ع:"عين",ط:"طا",س:"سين",ح:"حا",ق:"قاف",ن:"نون"};
+const openings=new Set([2,3,7,10,11,12,13,14,15,19,20,26,27,28,29,30,31,32,36,38,40,41,42,43,44,45,46,50,68]);
+function namedLetters(word){
+  const [s,n]=word.key.split(":").map(Number);
+  return word.pos===1 && ((n===1 && openings.has(s)) || word.key==="42:2");
+}
+function heardWords(words,text){
+  const tokens=speechTokens(text);
+  const multi=new Set(words.filter(w=>w.form.includes(" ") && speechTokens(w.form).length===2).map(tokenOf));
+  const result=[];
+  for(let i=0;i<tokens.length;i++){
+    const here=words[result.length];
+    if(here && namedLetters(here)){
+      const names=Array.from(tokenOf(here),c=>letters[c]);
+      if(names.length && names.every((name,j)=>name && [name,name+"ء"].includes(tokens[i+j]))){
+        result.push(tokenOf(here));i+=names.length-1;continue;
+      }
+    }
+    if(i+1<tokens.length && multi.has(tokens[i]+tokens[i+1]))result.push(tokens[i]+tokens[++i]);
+    else result.push(tokens[i]);
+  }
+  return result;
+}
+export function prefixLength(words,text){
+  const heard=heardWords(words,text);
+  let count=0;
+  while(count<heard.length && words[count] && heard[count]===tokenOf(words[count]))count++;
+  return count;
+}
+// A recognizer can end a segment before a confirming word arrives.
+// Surface a comparison for the last word but never advance or score it.
+export function unconfirmedEnding(words,text){
+  const heard=heardWords(words,text);
+  const i=heard.length-1;
+  if(i<1 || !words[i] || words[i+1]?.key===words[i].key ||
+     !/^[ء-ي]+$/u.test(heard[i]) || prefixLength(words,text)!==i)return null;
+  const {key,pos,arabic}=words[i];
+  return {key,pos,expected:arabic,heard:heard[i],kind:"Unconfirmed ending",pending:true};
+}
+// Align only at the selected position. A substitution or omission must be
+// followed by an anchor. Keep uncertain trailing speech pending for the next result.
+export function alignSpeech(words,text){
+  const said=heardWords(words,text);
+  if(!said.length || said.length>220 || !words.length || said.some(t=>!/^[ء-ي]+$/u.test(t)))return null;
+  const target=words.slice(0,said.length+4).map(tokenOf);
+  const n=said.length,m=target.length;
+  const costs=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let j=0;j<=m;j++)costs[0][j]=j;
+  for(let i=1;i<=n;i++){
+    costs[i][0]=i;
+    for(let j=1;j<=m;j++)costs[i][j]=Math.min(
+      costs[i-1][j-1]+Number(said[i-1]!==target[j-1]),costs[i-1][j]+1,costs[i][j-1]+1);
+  }
+  const best=Math.min(...costs[n]);
+  const possible=target.map((_,i)=>i+1).filter(j=>costs[n][j]===best && said[n-1]===target[j-1]);
+  // Closely spaced differences often come from a poor transcript. Ask
+  // for a shorter phrase instead of advancing or assigning several errors.
+  if(best>Math.min(4,Math.floor(n/3)) || (best>=2 && best*5>=n) || possible.length!==1)return null;
+  const end=possible[0];
+  if(!best && n===1 && words.length>1 && !namedLetters(words[0]))return null;
+  if(best && end<3)return null;
+  const notes=[];
+  let i=n,j=end,matches=0;
+  while(i||j){
+    if(i && j && said[i-1]===target[j-1]){i--;j--;matches++;continue;}
+    const at=Math.max(0,j-1);
+    const {key,pos,arabic}=words[at];
+    if(i && j && costs[i][j]===costs[i-1][j-1]+1){
+      notes.unshift({key,pos,kind:"Different word",expected:arabic,heard:said[i-1]});
+      i--;j--;
+    }else if(i && costs[i][j]===costs[i-1][j]+1){
+      notes.unshift({key,pos,kind:"Extra word",expected:"",heard:said[i-1]});i--;
+    }else{
+      notes.unshift({key,pos,kind:"Missed word",expected:arabic,heard:""});j--;
+    }
+  }
+  if(best && matches<2)return null;
+  return {end,matches,notes};
+}
+
+export function listenToPage({Recognition,local,onFinal,onInterim,onStop}){
+  const mic=new Recognition();
+  mic.lang="ar-SA";mic.interimResults=true;mic.continuous=true;mic.maxAlternatives=1;
+  if(local){
+    if(!("processLocally" in mic))throw Error();
+    mic.processLocally=true;
+    if(!mic.processLocally)throw Error();
+  }
+  let closed=false,processed=0;
+  const leave=()=>stop("Listening stopped when you left the reader.");
+  const hide=()=>{if(document.hidden)leave();};
+  const timer=setTimeout(()=>stop("Two minutes complete. Tap the microphone to continue."),120000);
+  function stop(reason="Listening paused."){
+    if(closed)return;
+    closed=true;clearTimeout(timer);
+    window.removeEventListener("pagehide",leave);
+    document.removeEventListener("visibilitychange",hide);
+    mic.onresult=mic.onend=mic.onerror=null;
+    try{mic.abort();}catch{/* already closed */}
+    onStop(reason);
+  }
+  window.addEventListener("pagehide",leave);
+  document.addEventListener("visibilitychange",hide);
+  mic.onresult=e=>{
+    if(closed)return;
+    const interim=[];
+    for(let i=processed;i<e.results.length;i++){
+      const r=e.results[i],alt=r[0];
+      if(!r.isFinal){interim.push(alt?.transcript||"");continue;}
+      if(i!==processed || typeof alt?.transcript!=="string" || !Number.isFinite(alt.confidence) ||
+        alt.confidence<0.85 || alt.confidence>1)return stop("Unclear speech. Repeat the phrase or try a recording.");
+      processed++;
+      const reason=onFinal(alt.transcript);
+      if(reason)return stop(reason);
+    }
+    if(!closed)onInterim(interim.join(" "));
+  };
+  mic.onend=()=>stop("Listening ended. Tap the microphone to continue.");
+  mic.onerror=e=>stop(({"not-allowed":"Microphone access denied. Check browser permissions.",
+    "no-speech":"No speech detected. Your place is unchanged.",
+    "language-not-supported":"Arabic speech recognition is unavailable in this mode.",
+    network:"Speech service unavailable. Try a recording or manual practice."})[e.error]||"Recognition unavailable. Check your speech settings.");
+  try{mic.start();}catch{stop("Couldn’t start the microphone.");}
+  return stop;
+}
+
+// Optional replay is scoped to one explicit listening session. Keep the
+// complete clip because recognition events do not supply word timestamps.
+export function listenWithReplay(options,ready){
+  let closed=false,stream,recorder,cancel;
+  const chunks=[];
+  const hide=()=>{if(document.hidden)leave();};
+  const leave=()=>stop("Listening stopped when you left the reader.");
+  const timer=setTimeout(()=>stop("Microphone permission timed out."),15000);
+  function release(){stream?.getTracks().forEach(track=>track.stop());}
+  function stop(reason="Listening paused."){
+    if(closed)return;
+    closed=true;clearTimeout(timer);
+    window.removeEventListener("pagehide",leave);
+    document.removeEventListener("visibilitychange",hide);
+    cancel?.();
+    try{if(recorder?.state==="recording")recorder.stop();}catch{/* interrupted */}
+    release();
+    options.onStop(reason);
+  }
+  window.addEventListener("pagehide",leave);
+  document.addEventListener("visibilitychange",hide);
+  async function start(){
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      clearTimeout(timer);
+      if(closed){release();return;}
+      if(document.hidden){leave();return;}
+      recorder=new MediaRecorder(stream);
+      recorder.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data);};
+      recorder.onstop=()=>{
+        if(!closed)stop("Recording ended.");
+        if(chunks.length)ready(new Blob(chunks,{type:recorder.mimeType||chunks[0].type}));
+      };
+      recorder.onerror=()=>stop("Recording interrupted. Try without replay.");
+      recorder.start();
+      cancel=listenToPage({...options,onStop:stop});
+    }catch{stop("Couldn’t record a replay. Check microphone access or try without replay.");}
+  }
+  start();
+  return stop;
+}

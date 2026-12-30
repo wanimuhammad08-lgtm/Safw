@@ -1,0 +1,132 @@
+import {readFileSync} from "node:fs";
+import {join} from "node:path";
+import {alignSpeech,unconfirmedEnding,listenWithReplay,listenToPage,prefixLength,speechTokens} from "./recite";
+import {firstKey,pageFor,pageRows} from "./practicePages";
+import {counts} from "./studyData";
+import glossary from "./frequent.json";
+
+const words=["واحد","اثنان","ثلاثة","أربعة","خمسة"].map((form,i)=>({form,key:"1:1",pos:i+1,arabic:form}));
+test("separates partial previews, exact phrases and word differences",()=>{
+  expect(prefixLength(words,"واحد اثنان أربعة")).toBe(2);
+  expect(alignSpeech(words,"واحد اثنان")).toEqual({matches:2,end:2,notes:[]});
+  for(const phrase of ["","واحد","سبعة ثمانية","اثنان ثلاثة","واحد اثنان شي","noise","111"])expect(alignSpeech(words,phrase)).toBeNull();
+  for(const [text,kind] of [["واحد اثنان أربعة خمسة","Missed word"],["واحد اثنان ستة ثلاثة أربعة خمسة","Extra word"],["واحد اثنان ستة أربعة خمسة","Different word"]]){
+    const alignment=alignSpeech(words,text);
+    expect(alignment.end).toBe(5);
+    expect(alignment.notes.map(x=>x.kind)).toEqual([kind]);
+  }
+});
+test("handles names of opening letters only at their source position",()=>{
+  const opening={key:"2:1",pos:1,form:"الم"};
+  const rest={key:"2:2",pos:1,form:"ذلك"};
+  expect(alignSpeech([opening,rest],"ألف لام ميم").end).toBe(1);
+  expect(alignSpeech([{...opening,key:"1:1"},rest],"ألف لام ميم")).toBeNull();
+});
+test("browser previews are reversible and stopping prevents late recognition",()=>{
+  let recorder;
+  class Fake{constructor(){recorder=this;}start(){}abort=vi.fn();}
+  const onFinal=vi.fn(),onInterim=vi.fn(),onStop=vi.fn();
+  const cancel=listenToPage({Recognition:Fake,onFinal,onInterim,onStop});
+  const receive=recorder.onresult;
+  const result={isFinal:false,0:{transcript:"واحد اثنان",confidence:.96}};
+  receive({results:[result]});
+  expect(onInterim).toHaveBeenCalledWith("واحد اثنان");
+  expect(onFinal).not.toHaveBeenCalled();
+  result.isFinal=true;
+  receive({results:[result]});receive({results:[result]});
+  expect(onFinal).toHaveBeenCalledOnce();
+  cancel();receive({results:[result,result]});
+  expect(recorder.abort).toHaveBeenCalledOnce();expect(onFinal).toHaveBeenCalledOnce();
+});
+test("navigation covers all verses and 604 pages",()=>{
+  const pages=counts.flatMap((count,i)=>Array.from({length:count},(_,n)=>pageFor((i+1)+":"+(n+1))));
+  expect(new Set(pages).size).toBe(604);
+  expect(firstKey(1)).toBe("1:1");
+  expect(firstKey(2)).toBe("2:1");
+  expect(firstKey(604)).toBe("112:1");
+});
+const dir=process.env.SAFW_PRACTICE_PAGES;
+if(dir)test("map every chapter to practice lines and verify every workbook example",()=>{
+  const all=counts.flatMap((_,i)=>JSON.parse(readFileSync(join(dir,(i+1)+".json"),"utf8")));
+  const pages=new Map(),verses=new Map();
+  for(const row of all){
+    const number=row.page_number;
+    if(!pages.has(number))pages.set(number,[]);
+    pages.get(number).push(row);
+    verses.set(row.verse_key,row);
+  }
+  expect(verses.size).toBe(6236);
+  let count=0,failed=[];
+  for(let page=1;page<=604;page++){
+    const data=pageRows(page,pages.get(page));
+    count+=data.words.length;
+    for(const row of pages.get(page)){
+      const list=data.words.filter(w=>w.key===row.verse_key);
+      const text=list.map(w=>w.form).join(" ");
+      if(!alignSpeech(list,text))failed.push([row.verse_key,speechTokens(text).filter(t=>!/^[ء-ي]+$/u.test(t))]);
+    }
+  }
+  expect(count).toBe(77429);
+  expect(failed.slice(0,10)).toEqual([]);
+  for(const [form,,key,i,,latin,tags] of glossary){
+    const word=verses.get(key).words[i-1];
+    if(!tags?.length || !latin || word.position!==i || speechTokens(form).join("")!==speechTokens(word.text_imlaei).join(""))throw Error(key);
+  }
+},30000);
+
+test("an uncertain ending cannot change the rendered verse or advance without an anchor",()=>{
+  const ending=words.slice(0,2).concat(words.slice(2).map(w=>({...w,key:"1:2"})));
+  expect(alignSpeech(ending,"واحد ستة")).toBeNull();
+  expect(unconfirmedEnding(ending,"واحد ستة")).toMatchObject({pos:2,heard:"ستة",pending:true});
+  expect(unconfirmedEnding(ending,"واحد اثنان")).toBeNull();
+  expect(unconfirmedEnding(words,"واحد ستة")).toBeNull();
+  expect(alignSpeech(ending,"واحد ستة ثلاثة أربعة")).toMatchObject({matches:3,end:4});
+});
+test("replay releases a microphone granted after cancellation",async()=>{
+  let allow;
+  const track={stop:vi.fn()};
+  const media=Object.getOwnPropertyDescriptor(navigator,"mediaDevices");
+  Object.defineProperty(navigator,"mediaDevices",{configurable:true,value:{getUserMedia:()=>new Promise(resolve=>{allow=resolve;})}});
+  try{
+    const onStop=vi.fn(),ready=vi.fn();
+    const pause=listenWithReplay({onStop},ready);
+    pause();
+    allow({getTracks:()=>[track]});
+    await Promise.resolve();
+    expect(track.stop).toHaveBeenCalledOnce();
+    expect(ready).not.toHaveBeenCalled();
+    expect(onStop).toHaveBeenCalledOnce();
+  }finally{
+    if(media)Object.defineProperty(navigator,"mediaDevices",media);
+    else delete navigator.mediaDevices;
+  }
+});
+
+test("replay finalizes only once, releases the device and hands back local audio",async()=>{
+  const track={stop:vi.fn()},ready=vi.fn(),onStop=vi.fn();
+  const media=Object.getOwnPropertyDescriptor(navigator,"mediaDevices");
+  Object.defineProperty(navigator,"mediaDevices",{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[track]})}});
+  class Recognition{start(){}abort(){}}
+  vi.stubGlobal("MediaRecorder",class{
+    start(){this.state="recording";}
+    stop(){this.state="inactive";this.ondataavailable({data:new Blob(["sample"],{type:"audio/webm"})});this.onstop();}
+  });
+  try{
+    const pause=listenWithReplay({Recognition,onStop},ready);
+    await Promise.resolve();pause();pause();
+    expect(track.stop).toHaveBeenCalledOnce();
+    expect(ready).toHaveBeenCalledOnce();
+    expect(ready.mock.calls[0][0].size).toBe(6);
+    expect(onStop).toHaveBeenCalledOnce();
+  }finally{
+    vi.unstubAllGlobals();
+    if(media)Object.defineProperty(navigator,"mediaDevices",media);
+    else delete navigator.mediaDevices;
+  }
+});
+
+test("several disagreements in a short speech result never turn into a row of false flags",()=>{
+  const list=[...words,...words];
+  expect(alignSpeech(list,"ستة اثنان ثلاثة أربعة خمسة واحد اثنان ستة أربعة")).toBeNull();
+  expect(alignSpeech(list,"ستة اثنان ثلاثة أربعة خمسة واحد اثنان ستة أربعة خمسة")).toBeNull();
+});

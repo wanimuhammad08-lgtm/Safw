@@ -6,33 +6,14 @@ import {useResource,downloadBatch} from "./library";
 import {editions,scripts} from "./digital";
 import {stylePack,withFontLock,cleanFonts} from "./downloadStyle";
 
-const storePath="/offline/store.js";
+import {prepare} from "./offlineReady";
+const storePath="/offline/store.js?v=6";
 const storage=()=>import(/* @vite-ignore */storePath);
 const size=b=>(b<1024*1024?Math.ceil(b/1024)+" KB":(b/1024/1024).toFixed(1)+" MB");
 const key=(s,script,id)=>[s,script,id].join("-");
 function describe(row){
   if(!row.script)return row.english?"Naskh · Saheeh International":"Naskh · Arabic";
   return [scripts[row.script],row.titleEdition].filter(Boolean).join(" · ");
-}
-
-async function prepare(){
-  if(!navigator.serviceWorker || !window.isSecureContext || !window.indexedDB || !crypto.subtle)throw Error();
-  const worker=await navigator.serviceWorker.register("/quran-worker.js",{scope:"/offline/"});
-  const next=worker.installing || worker.waiting || worker.active;
-  if(!next)throw Error();
-  if(next.state!=="activated")await new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>reject(Error()),45000);
-    next.addEventListener("statechange",()=>{
-      if(["activated","redundant"].includes(next.state)){
-        clearTimeout(timer);
-        if(next.state==="activated")resolve();else reject(Error());
-      }
-    });
-  });
-  for(const path of ["/offline/naskh.woff2","/offline/reader.js",storePath,"/offline/index.html","/offline/reader.css"]){
-    const file=await caches.match(path);
-    if(!file || !file.ok) throw Error();
-  }
 }
 
 export default function Downloads(){
@@ -45,6 +26,20 @@ export default function Downloads(){
   const [message,report]=useState("");
   const [busy,busySet]=useState(false);
   const pending=useRef(null);
+  const [ready,setReady]=useState("checking");
+  useEffect(()=>{
+    let live=true;
+    prepare().then(()=>{if(live)setReady("ready");},()=>{if(live)setReady("error");});
+    return ()=>{live=false;};
+  },[]);
+  async function openReader(event){
+    if(ready==="ready")return;
+    event.preventDefault();
+    const target=event.currentTarget.href;
+    setReady("checking");
+    try{await prepare();window.location.assign(target);}
+    catch{setReady("error");}
+  }
   const {data,error,retry}=useResource("packs?english="+english);
   const chapters=data?.chapters || [];
   const queue=chapters.filter(row=>selected.includes(row.s));
@@ -88,7 +83,7 @@ export default function Downloads(){
       report("Preparing the offline reader…");
       const estimate=await navigator.storage?.estimate?.();
       if(estimate?.quota && estimate.quota-estimate.usage<bytes+200000)throw new DOMException("Storage full","QuotaExceededError");
-      await prepare();
+      await prepare();setReady("ready");
       const store=await storage();
       for(let i=0;i<queue.length;i+=10){
         const group=queue.slice(i,i+10);
@@ -127,7 +122,9 @@ export default function Downloads(){
   return <>
     <div className="qp-banner">
       <p>Choose a script and translation for each download. Save another edition to switch translations offline. Audio and footnotes require an internet connection.</p>
-      <a className="qp-primary" href="/offline/index.html">Open offline reader →</a>
+      <a className="qp-primary" onClick={openReader} href="/offline/index.html">Open offline reader →</a>
+      {ready==="checking" && <small role="status">Checking the offline reader…</small>}
+      {ready==="error" && <p role="alert">The offline reader couldn’t update. Reconnect and try opening it again. Your saved surahs are unchanged.</p>}
       <p>Save that page as a bookmark before disconnecting. Clearing site data removes downloads.</p>
     </div>
     <h3>On this device · {saved.length} {saved.length===1?"download":"downloads"} · about {size(total)}</h3>
@@ -137,7 +134,7 @@ export default function Downloads(){
     {visible.map(row=>{
       const changed=row.english===english && data && chapters.find(c=>c.s===row.s)?.sha256!==row.sha256;
       return <div className="qp-row" key={row.id}>
-        <div>{row.broken?<strong>Verification failed · {row.title}</strong>:<a className="qp-link" href={"/offline/index.html?id="+row.id}>{row.s}. {row.title} →</a>}
+        <div>{row.broken?<strong>Verification failed · {row.title}</strong>:<a className="qp-link" onClick={openReader} aria-label={row.s+". "+row.title+" · "+describe(row)} href={"/offline/index.html?id="+encodeURIComponent(row.id)}>{row.s}. {row.title} →</a>}
         <small>{describe(row)} · {size(row.bytes+(row.displayBytes||0))} text{row.verifiedAt?" · Saved "+new Date(row.verifiedAt).toLocaleDateString():""}{changed?" · Update available":""}</small></div>
         <button disabled={busy} aria-label={"Remove "+row.title+(" "+describe(row))} onClick={async()=>{
           try{
