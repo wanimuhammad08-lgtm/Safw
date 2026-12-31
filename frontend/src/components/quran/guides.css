@@ -13,10 +13,21 @@
 .wb button svg{width:20px;height:20px}
 .wb-lesson{margin:16px 0 12px;overflow-wrap:anywhere;color:#14332d;text-align:center;user-select:text}
 .wb-head{background:#e7f3ed;color:#074940;padding:14px 16px 21px;border-radius:16px}
-.sg .wb-head h2{font-size:1.12em;font-weight:550;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
+.wb-term{display:flex;justify-content:center;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.wb-term [role=alert]{width:100%;margin:0 0 6px}
+.wb-speak{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#fffefa;color:#075549;box-shadow:0 1px 3px #07372f1a}
+.wb-speak:hover{background:#d3ebe1}
+.wb-speak[data-state=loading],.wb-speak[data-state=playing]{background:#075549;color:#fffefa}
+.wb-speak[data-state=playing]{box-shadow:0 0 0 5px #c7e6d8}
+.wb .wb-speak[data-state=playing] svg,.wb .wb-speak[data-state=loading] svg{width:15px;height:15px}
+@media(prefers-reduced-motion:no-preference){
+ .wb-speak{transition:background .15s,color .15s,box-shadow .15s}
+}
+.wb-lesson footer small{margin-top:8px;font-size:12px}
+.sg .wb-head h2{min-width:0;font-size:1.12em;font-weight:550;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
 .sg .wb-head h2 .ql-ar{font-size:2em;line-height:1.55;vertical-align:middle;margin-right:.22em}
 .wb-head strong{display:block;font-size:1.08em;font-weight:650}
-.wb-head>div{font-size:.83em;color:#365d54;margin-top:6px}
+.wb-head>div:not(.wb-term){font-size:.83em;color:#365d54;margin-top:6px}
 .sg .wb-example .ql-ar{font:1.65em/2.1 QpcHafs,SafwStudy,serif;margin:17px auto 0;max-width:34em}
 .wb-example mark{color:#007560;background:#def4e8;border-radius:6px}
 .wb-example a{font-size:.85em;font-weight:600;color:#06594b;display:inline-flex;align-items:center;min-height:42px}

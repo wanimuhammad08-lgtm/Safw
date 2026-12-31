@@ -1,7 +1,8 @@
-import {useRef,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {Link,useSearchParams} from "react-router-dom";
-import {ChevronLeft,ChevronRight,Minus,Plus} from "lucide-react";
+import {ChevronLeft,ChevronRight,Minus,Plus,Square,Volume2} from "lucide-react";
 import lessons from "./books/words.json";
+import pronunciations from "./books/pronunciations.json";
 
 const storageKey="safw:books:al-hidaya:2025";
 const valid=n=>Number.isInteger(n) && n>=1 && n<=lessons.length;
@@ -13,12 +14,63 @@ function savedWord(){
   return 1;
 }
 
-const base=text=>text.normalize("NFKD").replace(/[\p{M}ـ\s]/gu,"").replace(/ٱ/g,"ا").replace(/ى/g,"ي");
+// Use the isolated headword. A verse may contain a different inflection or a prefix.
+function Pronunciation({word,latin}){
+  const current=useRef(null);
+  const [status,setStatus]=useState("idle");
+  function release(){
+    const clip=current.current;
+    if(!clip)return;
+    current.current=null;
+    clip.onended=clip.onerror=clip.onplaying=null;
+    clip.pause();
+    clip.removeAttribute("src");
+    clip.load();
+  }
+  useEffect(()=>release,[]);
+
+  function toggle(){
+    if(current.current){
+      release();
+      setStatus("idle");
+      return;
+    }
+    const file=pronunciations[word];
+    if(!file || typeof Audio==="undefined"){
+      setStatus("error");
+      return;
+    }
+    const clip=new Audio();
+    current.current=clip;
+    function finish(next){
+      if(current.current!==clip)return;
+      release();
+      setStatus(next);
+    }
+    clip.onended=()=>finish("idle");
+    clip.onerror=()=>finish("error");
+    clip.onplaying=()=>{if(current.current===clip)setStatus("playing");};
+    setStatus("loading");
+    clip.src="/word-audio/v1/"+file+".mp3";
+    try{clip.play()?.catch(clip.onerror);}
+    catch{finish("error");}
+  }
+  const active=status==="loading" || status==="playing";
+  return <>
+    <button type="button" className="wb-speak" data-state={status} onClick={toggle}
+      aria-label={(active?"Stop":"Play")+" pronunciation of "+latin}
+      title={active?"Stop pronunciation":"Hear this word · Synthesized Arabic"}>
+      {active?<Square aria-hidden="true" fill="currentColor"/>:<Volume2 aria-hidden="true"/>}
+    </button>
+    {status==="error" && <small role="alert">Couldn’t play this word. Tap the speaker to retry.</small>}
+  </>;
+}
+
 function Example({lesson,example}){
   const {ref,arabic,english,roman}=example;
   return <section className="wb-example" aria-label={"Quran "+ref}>
     <div className="ql-ar" lang="ar" dir="rtl">{arabic.map((word,i)=>
-      <span key={i}>{base(word)===base(lesson.word)?<mark>{word}</mark>:word}{" "}</span>)}</div>
+      <span key={i}>{example.focus.includes(i+1)?<mark>{word}</mark>:word}{" "}</span>)}</div>
     <Link to={"/quran/"+ref.replace(":","#ayah=")}>Quran {ref}{[1,2,107].includes(lesson.n)?" · excerpt":""} →</Link>
     <div className="wb-translation">
       <small>English{lesson.n===90?" · Saheeh International":""}</small>
@@ -68,7 +120,10 @@ export default function WordBook(){
         if(Math.abs(dx)>65 && Math.abs(dx)>2*Math.abs(dy))go(number+(dx<0?1:-1));
       }}>
       <div className="wb-head" aria-live="polite">
-        <h2><span className="ql-ar" lang="ar" dir="rtl">{item.word}</span> {item.latin}</h2>
+        <div className="wb-term">
+          <h2><span className="ql-ar" lang="ar" dir="rtl">{item.word}</span> {item.latin}</h2>
+          <Pronunciation key={number} word={item.word} latin={item.latin}/>
+        </div>
         <strong>{item.meaning}</strong>
         <div>{item.grammar} · Workbook count {item.count.toLocaleString("en")}</div>
       </div>
@@ -76,6 +131,7 @@ export default function WordBook(){
       <footer>
         <div><span>Word {number} of {lessons.length}</span><strong>{item.coverage.toFixed(2)}% in workbook</strong></div>
         <progress aria-label="Word position" value={number} max={lessons.length}/>
+        <small>Pronunciation uses synthesized Arabic.</small>
       </footer>
     </article>
   </div>;

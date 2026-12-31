@@ -1,6 +1,6 @@
 # Safw Quran tools
 
-The Quran home page keeps Recitation practice, Planner and Offline Quran. The two study guides open from Learn the Quran. Old study links return to the Quran home page. Historical account data remains untouched. Planner uses the existing practice sync service. No new schema or credentials are required.
+The Quran home page keeps Recitation practice, Planner and Offline Quran. The digital workbook and Stories open directly from the Quran shortcuts or from All guides. Old study links return to the Quran home page. Historical account data remains untouched. Planner uses the existing practice sync service. No new schema or credentials are required.
 
 ## Reader and sources
 
@@ -14,6 +14,12 @@ The registered Quran Foundation source supplies chapter boundaries, verses and o
 | --- | --- |
 | [Top 600 words](https://drive.google.com/file/d/1KwUdOMROCSd4l91aQ7mcI18KoRXwXmUg/view) | Al Hidaya, 2025. The project owner confirmed permission for public redistribution. Pages 7–30 carry entries 1–24. Pages 31–318 carry two entries each. Selectable text covers 600 entries and 601 linked examples. Arabic examples use Quran Foundation words. The figures are those printed in this edition, including decreases at 29 and 174 and a repeated percentage at 545. Position in Safw uses the entry number. |
 | [Stories of the Quran](https://drive.google.com/file/d/1V7JP8RzWwlopt6aSxUM7d0Rx7-afexNF/view) | Ibn Katheer, 19 continuous stories from printed pages 7–110. The title pages, translator and publisher notes, biography and repeated website footer are omitted. Eleven footnotes are grouped by story. Original page offsets support returning readers. Book references are reproduced as printed without separate report grading. |
+
+### Word pronunciation
+
+The speaker plays a single synthesized Arabic vocabulary word. It never requests the example verse, starts a reciter or opens a microphone. The exact Arabic headword keys the [clip index](../../frontend/src/components/quran/books/pronunciations.json). The 600 entries use 562 different pronunciations. The [pronunciation list](word-pronunciations.csv) maps each entry to its isolated clip, including repeated words. Audio was rendered locally with [FastPitch and HiFi-GAN](https://huggingface.co/nipponjo/tts-arabic-onnx) using explicit vowel and consonant inputs. This is a vocabulary aid, separate from Quran recitation and tajweed instruction.
+
+In the pronunciation list, A, I and U denote long vowels, a colon doubles the preceding consonant, and < indicates a glottal stop. The remaining consonant symbols follow the [Arabic speech model inventory](https://github.com/nipponjo/tts_arabic/blob/main/tts_arabic/text/symbols.py). Example highlights use one-based word positions in the Quran Foundation text. A related form in the ayah can differ from the headword (for instance, lesson 3). The audio always follows the headword. No Quran reader setting is affected.
 
 The workbook is a teaching aid. It is separate from the canonical Quran reader. The source PDF SHA-256 is 971dfb18ce5ef68515c9c1934f818df7530725e631df28e0ec1bf0966ff591f5. Each entry was compared with the scanned edition. See the [lesson audit](word-audit.csv) for the source pages and comparison results. The audit checks transcription and references. It is not a scholarly certification of translations. Entries 1, 2 and 107 quote the opening 12, 7 and 11 words of their examples. Entry 484 contains two examples.
 
