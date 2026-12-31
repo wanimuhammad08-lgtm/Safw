@@ -3,7 +3,6 @@ import {join} from "node:path";
 import {it,expect} from "vitest";
 import {inspectPhrase} from "./recite";
 import {validKey} from "./studyData";
-import {stories} from "./guideIndex";
 import book from "./books/stories.json";
 import words from "./books/words.json";
 
@@ -21,13 +20,54 @@ it("contains 600 selectable word lessons and all 601 linked examples",()=>{
     }
   }
 });
-it("covers the complete 110-page edition and all 19 stories",()=>{
-  expect(book.length).toBe(110);expect(stories.length).toBe(19);
-  expect(book.every(ps=>ps.length && ps.every(p=>!!p.trim()&&!/islambasics\.com/i.test(p)&&!p.includes("\ufffd")))).toBe(true);
-  stories.forEach(([title,page],i)=>{
-    expect(book[1].join(" ")).toContain((i+1)+". "+title);
-    expect(book[page-1].join(" ")).toMatch(/In the Name/i);
-  });
+it("opens directly to 19 stories with intact printed page anchors and balanced punctuation",()=>{
+  expect(book).toHaveLength(19);
+  expect(book[0].title).toContain("Habil and Qabil");
+  expect(book[18].title).toBe("Owners of the Elephant");
+  let page=7;
+  for(const {start,paragraphs,notes,anchors} of book){
+    expect(start).toBe(page);
+    page+=anchors.length;
+    expect(anchors.every(anchor=>paragraphs[anchor])).toBe(true);
+    const contents=paragraphs.join(" ");
+    expect(contents).not.toMatch(/islambasics\.com|[{}»]|[,][,.;]|\s[.,]|\ufffd/i);
+    expect(contents.match(/[¹²]/g)?.length || 0).toBe(notes.length);
+    for(const [left,right] of ["()","[]"]){
+      let depth=0;
+      for(const ch of contents){
+        if(ch===left)depth++;
+        if(ch===right && --depth<0)throw Error("Extra bracket on story starting at "+start);
+      }
+      expect(depth).toBe(0);
+    }
+  }
+  expect(page).toBe(111);
+  expect(book.flatMap(story=>story.notes)).toHaveLength(11);
+});
+it("keeps corrected references, headwords and translations in the digital edition",()=>{
+  for(const [n,ref] of [[78,"30:29"],[90,"109:4"],[219,"2:28"],[290,"4:64"],[336,"2:245"],
+    [409,"12:30"],[418,"8:48"],[439,"32:18"],[489,"53:28"],[541,"21:91"]]){
+    expect(words[n-1].examples[0].ref).toBe(ref);
+  }
+  for(const n of [93,177,523,551,564]){
+    const lesson=words[n-1];
+    expect(lesson.examples[0].arabic).toContain(lesson.word);
+  }
+  for(const {examples} of words)for(const e of examples){
+    expect(e.roman).not.toMatch(/\[aga|\[o |\.iron |mittl |ghamdeen/);
+    expect(e.english).not.toMatch(/\b(?:Hez|oron|Itis|aood|upi|iti|Thamad)\b|\.z\b|,[;:]/);
+  }
+});
+const snapshot=process.env.SAFW_GUIDE_SNAPSHOTS;
+if(snapshot)it("uses the credited Quran Foundation text where the print edition conflicts",()=>{
+  for(const [id,field,numbers] of [[831,"roman",[188,412,439]],[20,"english",[90]]]){
+    const {translations}=JSON.parse(readFileSync(join(snapshot,"translations-"+id+".json"),"utf8"));
+    for(const n of numbers){
+      const item=words[n-1].examples[0];
+      const source=translations.find(t=>t.verse_key===item.ref);
+      expect(item[field]).toBe(source.text.replace(/<sup.*?<\/sup>/g,""));
+    }
+  }
 });
 const dir=process.env.SAFW_AUDIT_DIR;
 if(dir)it("checks every word, its audio availability and the first error stop across 114 chapters",()=>{

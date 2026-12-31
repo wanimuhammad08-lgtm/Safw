@@ -116,3 +116,15 @@
 .rc-correct button{font-size:12px;flex-direction:column;gap:2px}
 .rc-correct>div:first-child span{overflow:hidden;max-width:130px;text-overflow:ellipsis;white-space:nowrap}
 .rc-correct>div:first-child b{font-size:18px}
+
+.rc .rc-dock{border:1px solid #d7e6de;border-radius:20px 20px 0 0;box-shadow:0 -5px 20px #114d4010;padding:10px 14px}
+.rc .rc-tools .rc-mic{box-shadow:0 0 0 4px #e2f1e9}
+.rc .rc-tools{padding:6px 3px}
+.rc .rc-dock>small{margin-top:3px}
+.rc .rc-summary .rc-stat{border-radius:20px}
+.rc .rc-stat:first-child{color:#075247}
+@media(max-width:480px){
+ .rc .rc-dock{padding:8px 7px 6px}
+ .rc .rc-summary .rc-stat,.rc .rc-summary .rc-reset{padding:0 6px;font-size:12px}
+ .rc .rc-tools{padding:4px 3px}
+}

@@ -39,3 +39,20 @@
  .qp header small{max-width:65%;text-align:right}
  .qp select,.qp input:not([type=checkbox]){font-size:16px}
 }
+
+.qp .guide-heading{display:flex;gap:12px;align-items:center;margin:12px 0 18px;font-size:clamp(23px,3vw,30px);line-height:1.22}
+.qp .guide-heading .sf-tool-art{width:1.45em;height:1.45em;flex:none}
+.sf-planner .qp-grid{grid-template-columns:minmax(305px,36%) minmax(0,1fr)}
+.sf-planner .qp-grid aside{padding:20px}
+.sf-planner .qp-grid aside h2{font-size:20px}
+.sf-planner .qp-day summary{padding:15px 8px}
+.sf-planner .qp-day summary:after{content:"";width:7px;height:7px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin-right:5px}
+.sf-planner .qp-day[open] summary:after{transform:rotate(225deg)}
+.sf-planner .qp-day summary span{margin-left:auto}
+.sf-planner fieldset .qp-actions{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:6px}
+.sf-planner fieldset button{padding:0;font-size:12px;border-radius:8px}
+@media(max-width:700px){
+ .sf-planner .qp-grid{grid-template-columns:minmax(0,1fr)}
+ .sf-planner .qp-grid aside{padding:14px}
+ .qp .guide-heading{gap:9px;margin:9px 0 12px}
+}

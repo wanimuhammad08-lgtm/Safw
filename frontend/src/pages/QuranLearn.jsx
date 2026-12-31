@@ -1,7 +1,7 @@
 import {lazy,Suspense} from "react";
 import {Link,Navigate,useSearchParams} from "react-router-dom";
-import {ArrowLeft} from "lucide-react";
-import {guides} from "../components/quran/PracticeLinks";
+import {ArrowLeft,ChevronRight} from "lucide-react";
+import {guides,ToolArt} from "../components/quran/PracticeLinks";
 import "../components/quran/practice.css";
 import "../components/quran/learn.css";
 import "../components/quran/guides.css";
@@ -18,10 +18,10 @@ export default function QuranLearn(){
     <header><Link to="/quran"><ArrowLeft/>Quran</Link>
       <Link to={guide || tab==="offline"?"/quran/learn":"/quran/learn?tab=offline"}>{guide || tab==="offline"?"All guides":"Offline Quran"}</Link>
     </header>
-    <h1>{guide?.[0] || (tab==="offline"?"Offline Quran":"Learn the Quran")}</h1>
+    <h1 className="guide-heading">{(guide || tab==="offline") && <ToolArt name={tab}/>}{guide?.[0] || (tab==="offline"?"Offline Quran":"Learn the Quran")}</h1>
     <Suspense fallback={<p role="status">Opening…</p>}>
       {tab==="offline"?<Downloads/>:tab==="words"?<WordBook/>:guide?<BookText/>:
-      guides.map(([name,key,Icon])=><Link className="qp-row" key={key} to={"?tab="+key}><Icon/><strong className="flex-1">{name}</strong> →</Link>)}
+      guides.map(([name,key,,details])=><Link className="guide-link" key={key} to={"?tab="+key}><ToolArt name={key}/><div><strong>{name}</strong><small>{details}</small></div><ChevronRight/></Link>)}
     </Suspense>
   </section>;
 }

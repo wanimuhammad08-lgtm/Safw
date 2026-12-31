@@ -12,12 +12,12 @@
 .wb-turn button:hover:enabled,.bk button:hover:enabled{background:#dcefe7}
 .wb button svg{width:20px;height:20px}
 .wb-lesson{margin:16px 0 12px;overflow-wrap:anywhere;color:#14332d;text-align:center;user-select:text}
-.wb-head{background:#e7f3ed;color:#074940;padding:10px 16px 16px;border-radius:16px}
-.sg .wb-head h2{font-size:1.12em;font-weight:550}
-.sg .wb-head h2 .ql-ar{font-size:2em;line-height:1.55;vertical-align:middle;margin-inline-end:.35em}
+.wb-head{background:#e7f3ed;color:#074940;padding:14px 16px 21px;border-radius:16px}
+.sg .wb-head h2{font-size:1.12em;font-weight:550;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
+.sg .wb-head h2 .ql-ar{font-size:2em;line-height:1.55;vertical-align:middle;margin-right:.22em}
 .wb-head strong{display:block;font-size:1.08em;font-weight:650}
 .wb-head>div{font-size:.83em;color:#365d54;margin-top:6px}
-.sg .wb-example .ql-ar{font:1.65em/2.1 QpcHafs,SafwStudy,serif;margin:16px auto 0;max-width:34em}
+.sg .wb-example .ql-ar{font:1.65em/2.1 QpcHafs,SafwStudy,serif;margin:17px auto 0;max-width:34em}
 .wb-example mark{color:#007560;background:#def4e8;border-radius:6px}
 .wb-example a{font-size:.85em;font-weight:600;color:#06594b;display:inline-flex;align-items:center;min-height:42px}
 .wb-translation{margin:0 auto;border-top:1px solid #d7e6e0;padding:16px 4px}
@@ -26,17 +26,51 @@
 .wb-lesson footer{background:#eff6f2;border-radius:12px;padding:13px 15px;color:#21574d;font-size:.79em}
 .wb-lesson footer>div{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
 .wb-lesson progress{display:block;width:100%;accent-color:#075247;height:7px;margin-top:8px}
-.bk-chooser{align-items:end;gap:14px}
-.sg .bk-chooser label{flex:1;min-width:0}
-.bk-size{gap:2px;background:#eaf4ef;border-radius:14px}
-.bk-step{justify-content:space-between;margin:14px 0;font-size:14px}
-.sg .bk-step label{display:flex;align-items:center;gap:7px;margin:0;white-space:nowrap}
-.sg .bk-step select{min-width:70px;padding:9px;width:auto}
-.bk-body{max-width:66ch;margin:18px auto;padding:6px 0;border-block:1px solid #d6e5df;color:#19332a;overflow-wrap:anywhere}
-.sg .bk-body p{line-height:1.85;margin:1em 0;font-size:inherit;color:inherit}
-.sg .bk-body h2{font-size:1.15em;font-weight:650;color:#064b43;margin:1em 0}
+
+.sg .bk-chooser{position:sticky;top:var(--site-header-height,53px);z-index:3;padding:9px 0;background:#fffefa;border-bottom:1px solid #dde8e2}
+.sg .bk-chooser select{flex:1;min-width:0;margin:0;cursor:pointer}
+.bk-size{gap:0;background:#eaf4ef;border-radius:14px}
+.bk-size button:first-child{border-radius:14px 0 0 14px}
+.bk-size button:last-child{border-radius:0 14px 14px 0}
+.bk-step{justify-content:space-between;margin:18px 0;font-size:14px}
+.bk-step button{gap:4px}
+.bk-step button:last-child:enabled{color:white;background:#075247}
+.bk-body{max-width:66ch;margin:0 auto;padding-bottom:18px;border-bottom:1px solid #d6e5df;color:#19332a;overflow-wrap:anywhere}
+.bk-body :is(p,h3){scroll-margin-top:145px}
+.bk-title{margin:24px 0 0;text-align:center}
+.bk-title small,.sg .wb-translation small{color:#116355;letter-spacing:.085em;font-size:12px;text-transform:uppercase;font-weight:650;margin-bottom:7px}
+.sg .bk-title h2{font-weight:700;line-height:1.28;font-size:1.52em;color:#073f37;text-wrap:balance}
+.sg .bk-body p{line-height:1.83;margin:1em 0;font-size:inherit;color:inherit}
+.sg .bk-body h3{font-size:1.14em;font-weight:650;color:#064b43;margin:1.65em 0 .6em;text-wrap:balance}
+.sg .bk-body .bk-opening{text-align:center;color:#487469;font-size:.91em;line-height:1.65;text-wrap:balance}
+.bk-opening:after{content:"";display:block;width:80px;height:1px;margin:21px auto;background:#abcbbf}
+.bk-notes{border-top:1px solid #dce7e0;font-size:.88em;color:#45665d;margin-top:2em}
+.bk-notes p:target{background:#ecf5ef;border-radius:8px;padding:10px}
+.bk-note{font-weight:700;color:#08775f;padding:0 3px}
+.sg .wb-turn select{flex:1;min-width:0}
+.sg .wb-example>a{display:inline-flex;align-items:center;gap:5px;font-weight:650;font-size:.81em;color:#096653;margin:5px auto}
+.sg .wb-example mark{background:#d8f1e4;color:#045848}
+.sg .wb-translation p{text-wrap:pretty;line-height:1.7}
+.sg .wb-lesson footer{font-variant-numeric:tabular-nums}
+.sg .wb-lesson progress{display:block;border:0;border-radius:5px;overflow:hidden;margin-top:10px}
+.sg .wb-lesson progress::-webkit-progress-bar{background:#d5e8dd}
+.sg .wb-lesson progress::-webkit-progress-value{background:#14705c;min-width:3px}
+.sg .guide-link{display:flex;align-items:center;gap:18px;padding:20px 4px;border-bottom:1px solid #deebe4}
+.sg .guide-link .sf-tool-art{width:48px;height:48px;flex:none}
+.sg .guide-link strong{font-size:17px;color:#073f36}
+.sg .guide-link>svg:last-child{margin-left:auto}
+.sg .guide-link:hover{background:#f2f8f4}
+.sg .qp-banner{padding:18px 21px;margin-bottom:24px}
+.sg .qp-banner p{font-size:14px;color:#34564f;margin:0 0 12px}
+.sg .qp-banner p:last-child{font-size:12px;margin:12px 0 0}
+.sg .ql-downloads{margin-top:10px;scrollbar-gutter:stable}
+.sg .ql-downloads label{font-size:14px;font-weight:500}
 @media(max-width:480px){
  .sg .qp-actions button{font-size:13px;padding:10px 11px}
  .bk-chooser,.wb-turn,.bk-step{gap:5px}
- .sg .wb-turn select{font-size:16px}
+ .sg .wb-turn select{font-size:16px;padding-inline:6px}
+ .bk-step button{font-size:13px;padding-inline:8px}
+ .sg .bk-title h2{font-size:1.32em}
+ .sg .wb-example .ql-ar{font-size:1.51em;line-height:2.05}
+ .bk-size button,.wb-turn button{min-width:40px}
 }

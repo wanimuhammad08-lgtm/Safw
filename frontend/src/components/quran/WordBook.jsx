@@ -19,13 +19,13 @@ function Example({lesson,example}){
   return <section className="wb-example" aria-label={"Quran "+ref}>
     <div className="ql-ar" lang="ar" dir="rtl">{arabic.map((word,i)=>
       <span key={i}>{base(word)===base(lesson.word)?<mark>{word}</mark>:word}{" "}</span>)}</div>
-    <Link to={"/quran/"+ref.replace(":","#ayah=")}>Quran {ref} →</Link>
+    <Link to={"/quran/"+ref.replace(":","#ayah=")}>Quran {ref}{[1,2,107].includes(lesson.n)?" · excerpt":""} →</Link>
     <div className="wb-translation">
       <small>English{lesson.n===90?" · Saheeh International":""}</small>
       <p lang="en">{english}</p>
     </div>
     <div className="wb-translation">
-      <small>Roman Urdu{lesson.n===439?" · Abul Ala Maududi":""}</small>
+      <small>Roman Urdu{[188,412,439].includes(lesson.n)?" · Abul Ala Maududi":""}</small>
       <p lang="ur-Latn">{roman}</p>
     </div>
   </section>;
@@ -70,11 +70,11 @@ export default function WordBook(){
       <div className="wb-head" aria-live="polite">
         <h2><span className="ql-ar" lang="ar" dir="rtl">{item.word}</span> {item.latin}</h2>
         <strong>{item.meaning}</strong>
-        <div>{item.grammar} · Repeats {item.count.toLocaleString("en")} times</div>
+        <div>{item.grammar} · Workbook count {item.count.toLocaleString("en")}</div>
       </div>
       {item.examples.map(example=><Example key={example.ref} example={example} lesson={item}/>)}
       <footer>
-        <div><span>Word {number} of {lessons.length}</span><strong>{item.coverage.toFixed(2)}% coverage</strong></div>
+        <div><span>Word {number} of {lessons.length}</span><strong>{item.coverage.toFixed(2)}% in workbook</strong></div>
         <progress aria-label="Word position" value={number} max={lessons.length}/>
       </footer>
     </article>
