@@ -8,6 +8,11 @@ vi.mock("../../context/AuthContext",()=>({useAuth:()=>null}));
 vi.mock("./Words",()=>({usePageFont:()=>""}));
 vi.mock("../../lib/qurancom",()=>({qurancom:{
   chapters:async()=>[],recitationPage:async page=>{
+    if(page===2)return ["الم","ذلك الكتاب لا ريب فيه هدى للمتقين","الذين","والذين","أولئك"].map((line,i)=>({
+      verse_key:"2:"+(i+1),page_number:2,words:[...line.split(" "),""].map((v,j)=>({
+        text_uthmani:v||String(i+1),position:j+1,id:2000+i*10+j,line_number:i+1,char_type_name:v?"word":"end"
+      }))
+    }));
     const count=page===1?7:page===2?5:0;
     return Array.from({length:count},(_,i)=>({
       verse_key:page+":"+(i+1),page_number:page,
@@ -30,15 +35,6 @@ const send=async (phrase,final=true,confidence=.97)=>{
   await act(async()=>mic.active.onresult({results:[...mic.results,part]}));
   if(final)mic.results.push(part);
 };
-async function hold(){
-  vi.useFakeTimers();
-  try{
-    const micButton=host.querySelector(".rc-mic");
-    await act(async()=>micButton.dispatchEvent(new MouseEvent("pointerdown",{bubbles:true,button:0})));
-    await act(async()=>vi.advanceTimersByTime(570));
-    await act(async()=>{micButton.dispatchEvent(new MouseEvent("pointerup",{bubbles:true}));micButton.click();});
-  }finally{vi.useRealTimers();}
-}
 beforeEach(async()=>{
   mic.active=undefined;
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
@@ -66,11 +62,10 @@ afterEach(()=>{
 test("keeps markers, previews interim text, reviews and restores a mismatch without saving the transcript",async()=>{
   expect(host.querySelectorAll(".covered")).toHaveLength(35);
   expect(host.querySelectorAll(".end")).toHaveLength(7);
-  await click("Hold to recite");
-  expect(mic.active).toBeUndefined();
-  await hold();
+  await click("Start listening");
   await send("واحد اثنان",false);
   expect(host.querySelectorAll(".tentative")).toHaveLength(2);
+  expect(host.querySelector(".rc-heard").textContent).toContain("واحد اثنان");
   await send("واحد اثنان ستة أربعة خمسة");
   expect(host.querySelectorAll(".covered")).toHaveLength(32);
   expect(host.querySelector(".correction").textContent).toBe("ثلاثة");
@@ -85,30 +80,30 @@ test("keeps markers, previews interim text, reviews and restores a mismatch with
   expect(JSON.stringify(localStorage)).not.toContain("ستة");
 });
 test("hands off at the next page without running a second microphone",async()=>{
-  await hold();
+  await click("Start listening");
   const same=mic.active;
   for(let i=0;i<7;i++)await send("واحد اثنان ثلاثة أربعة خمسة");
   expect(host.textContent).toContain("Page 2");
   expect(mic.active).toBe(same);
-  await send("واحد اثنان");
-  expect(host.querySelectorAll(".covered")).toHaveLength(23);
-  await send("ثلاثة أربعة",true,.1);
-  expect(host.querySelectorAll(".covered")).toHaveLength(23);
+  await send("ألف لام ميم ذلك");
+  expect(host.querySelectorAll(".covered")).toHaveLength(9);
+  await send("الكتاب لا",true,.1);
+  expect(host.querySelectorAll(".covered")).toHaveLength(9);
   expect(host.textContent).toContain("Unclear speech");
 });
 
 test("pauses at an uncertain ending, then retries only the remaining word",async()=>{
-  await hold();
+  await click("Start listening");
   await send("واحد اثنان ثلاثة أربعة ستة");
   expect(host.querySelector(".correction").textContent).toBe("خمسة");
   expect(host.textContent).toContain("Review · 0 + ?");
   expect(mic.active.abort).toHaveBeenCalledOnce();
-  await hold();
+  await click("Start listening");
   await send("خمسة");
   expect(host.querySelectorAll(".covered")).toHaveLength(30);
   expect(host.querySelector(".rc-correct")).toBeNull();
 });
-test("cancelling the hold does not start the microphone",async()=>{
+test("a cancelled pointer gesture does not start the microphone",async()=>{
   vi.useFakeTimers();
   try{
     const btn=host.querySelector(".rc-mic");
@@ -129,4 +124,26 @@ test("a hint remains in view without moving the recitation cursor",async()=>{
   await click("Reveal next ayah");
   expect(scroll.mock.contexts.at(-1)).toBe(host.querySelectorAll(".hinted")[4]);
   expect(host.querySelector('[aria-current="step"]')).toBe(hint);
+});
+
+test("Baqarah waits through split speech results, fills above and echoes below on one tap",async()=>{
+  await click("Next page");
+  await click("Start listening");
+  const active=mic.active;
+  await send("ألف",true,.73);
+  expect(host.querySelector(".rc-heard").textContent).toContain("ألف");
+  expect(host.querySelector(".rc-correct")).toBeNull();
+  await send("لام",true,.72);
+  expect(host.querySelector(".rc-text .current").textContent).toBe("الم");
+  await send("ميم ذلك",false);
+  expect(host.querySelectorAll(".tentative")).toHaveLength(2);
+  expect(host.querySelector(".rc-heard").textContent).toContain("ألف لام ميم ذلك");
+  await send("ميم ذلك الكتاب");
+  expect(host.querySelector(".rc-text .current").textContent).toBe("لا");
+  expect(host.querySelector(".rc-heard").textContent).toContain("ألف لام ميم ذلك الكتاب");
+  expect(active.abort).not.toHaveBeenCalled();
+  await click("Stop listening");
+  expect(active.abort).toHaveBeenCalledOnce();
+  await click("Start listening");
+  expect(host.querySelector(".rc-heard").textContent).not.toContain("الكتاب");
 });

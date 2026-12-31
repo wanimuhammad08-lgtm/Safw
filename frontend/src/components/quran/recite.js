@@ -4,37 +4,85 @@ export function speechTokens(text){
     .replace(/ى/g,"ي").replace(/[\p{P}\s]+/gu," ").trim().split(" ").filter(Boolean);
 }
 export const tokenOf=word=>speechTokens(word.form).join("");
-// A single source word may contain several spoken units, including three in 20:94.
-// Join only the exact sequence at the current Imla’i word position.
-const letters={ا:"الف",ل:"لام",م:"ميم",ص:"صاد",ر:"را",ك:"كاف",ه:"ها",ي:"يا",ع:"عين",ط:"طا",س:"سين",ح:"حا",ق:"قاف",ن:"نون"};
+// Opening letters are a single printed word. Recognition can split their
+// names across multiple final events, or return the written letters instead.
+const letters={
+  ا:["الف","alif"],ل:["لام","lam","laam"],م:["ميم","mim","meem"],
+  ص:["صاد"],ر:["را","راء"],ك:["كاف"],ه:["ها","هاء"],ي:["يا","ياء"],
+  ع:["عين"],ط:["طا","طاء"],س:["سين"],ح:["حا","حاء"],ق:["قاف"],ن:["نون"]
+};
 const openings=new Set([2,3,7,10,11,12,13,14,15,19,20,26,27,28,29,30,31,32,36,38,40,41,42,43,44,45,46,50,68]);
 function namedLetters(word){
   const [s,n]=word.key.split(":").map(Number);
   return word.pos===1 && ((n===1 && openings.has(s)) || word.key==="42:2");
 }
-function heardWords(words,text){
+const sequences=new Map();
+function spellings(word){
+  const token=tokenOf(word);
+  if(!sequences.has(token)){
+    const forms=Array.from(token).reduce((parts,ch)=>parts.flatMap(part=>
+      [ch,...(letters[ch]||[])].map(name=>part+name)),[""]);
+    // A speech engine sometimes merges the final meem in لام with ميم.
+    if(token.startsWith("الم"))for(const form of [...forms]){
+      if(form.includes("لامميم"))forms.push(form.replace("لامميم","لاميم"));
+    }
+    sequences.set(token,new Set(forms));
+  }
+  return sequences.get(token);
+}
+function parseSpeech(words,text,intro){
   const tokens=speechTokens(text);
-  const result=[];
+  const said=[];
+  const pending=i=>({said,carry:tokens.slice(i).join(" ")});
+  let prelude=false;
   for(let i=0;i<tokens.length;i++){
-    const here=words[result.length];
-    if(here && namedLetters(here)){
-      const names=Array.from(tokenOf(here),c=>letters[c]);
-      if(names.length && names.every((name,j)=>name && [name,name+"ء"].includes(tokens[i+j]))){
-        result.push(tokenOf(here));i+=names.length-1;continue;
+    const here=words[said.length];
+    // Only the unnumbered preface may be omitted. 1:1 is a scored ayah.
+    if(here?.pos===1 && here.key.endsWith(":1") && !["1:1","9:1"].includes(here.key) && intro){
+      const prefix=speechTokens(intro);
+      if(prefix.length && tokens[i]===prefix[0]){
+        const length=Math.min(prefix.length,tokens.length-i);
+        if(prefix.slice(0,length).every((v,j)=>tokens[i+j]===v)){
+          if(length<prefix.length)return pending(i);
+          prelude=true;
+          i+=prefix.length-1;
+          continue;
+        }
       }
     }
+    if(here && namedLetters(here)){
+      const valid=spellings(here);
+      let candidate="",matched=false;
+      for(let j=i;j<tokens.length && j<i+6;j++){
+        candidate+=tokens[j].toLowerCase();
+        if(valid.has(candidate)){
+          said.push(tokenOf(here));i=j;matched=true;break;
+        }
+        if(!Array.from(valid).some(v=>v.startsWith(candidate)))break;
+        if(j===tokens.length-1)return pending(i);
+      }
+      if(matched)continue;
+    }
     const units=here?.form.includes(" ")?speechTokens(here.form):[];
-    if(units.length>1 && units.every((unit,j)=>unit===tokens[i+j])){
-      result.push(units.join(""));i+=units.length-1;
-    }else result.push(tokens[i]);
+    if(units.length>1 && units[0]===tokens[i]){
+      const length=Math.min(units.length,tokens.length-i);
+      if(units.slice(0,length).every((unit,j)=>unit===tokens[i+j])){
+        if(length<units.length)return pending(i);
+        said.push(units.join(""));i+=units.length-1;continue;
+      }
+    }
+    said.push(tokens[i]);
   }
-  return result;
+  return {said,prelude};
 }
-export function prefixLength(words,text){
-  const heard=heardWords(words,text);
+const heardWords=(words,text)=>parseSpeech(words,text).said;
+function matchedCount(words,heard){
   let count=0;
   while(count<heard.length && words[count] && heard[count]===tokenOf(words[count]))count++;
   return count;
+}
+export function prefixLength(words,text,intro){
+  return matchedCount(words,parseSpeech(words,text,intro).said);
 }
 // A recognizer can end a segment before a confirming word arrives.
 // Surface a comparison for the last word but never advance or score it.
@@ -49,7 +97,9 @@ export function unconfirmedEnding(words,text){
 // Align only at the selected position. A substitution or omission must be
 // followed by an anchor. Keep uncertain trailing speech pending for the next result.
 export function alignSpeech(words,text){
-  const said=heardWords(words,text);
+  return alignTokens(words,heardWords(words,text));
+}
+function alignTokens(words,said){
   if(!said.length || said.length>220 || !words.length || said.some(t=>!/^[ء-ي]+$/u.test(t)))return null;
   const target=words.slice(0,said.length+4).map(tokenOf);
   const n=said.length,m=target.length;
@@ -89,20 +139,28 @@ export function alignSpeech(words,text){
 
 // Only the uninterrupted, exact prefix may be revealed. An alignment
 // can describe what was heard, but it never chooses how far to advance.
-export function inspectPhrase(words,text){
-  const heard=heardWords(words,text);
-  if(!words.length || !heard.length || heard.length>220 || heard.some(t=>!/^[ء-ي]+$/u.test(t)))return null;
-  const count=prefixLength(words,text);
-  if(count===heard.length || count===words.length)return {count};
+export function inspectPhrase(words,text,intro){
+  const {said:heard,carry,prelude}=parseSpeech(words,text,intro);
+  if(!words.length || (!heard.length && !carry && !prelude) || heard.length>220 || heard.some(t=>!/^[ء-ي]+$/u.test(t)))return null;
+  const count=matchedCount(words,heard);
+  if(count===heard.length || count===words.length)return carry?{count,carry}:{count};
   const w=words[count],spoken=heard[count];
-  const aligned=alignSpeech(words,text);
+  const aligned=alignTokens(words,heard);
   const extra=heard[count+1]===tokenOf(w);
   const skipped=words[count+1] && spoken===tokenOf(words[count+1]);
   const anchored=!!aligned?.notes?.length || extra || skipped;
   const kind=extra?"Extra word":skipped?"Missed word":anchored?"Different word":"Check this word";
   return {count,problem:{key:w.key,pos:w.pos,expected:w.arabic,heard:spoken,kind,pending:!anchored,source:w.audio}};
 }
-export function listenToPage({Recognition,local,onFinal,onInterim,onStop}){
+// Short letter names often have low recognizer confidence. Only permit a
+// precisely matching opening here. Ordinary speech still needs the full check.
+export function matchesOpening(words,text,intro){
+  if(!words.length || !namedLetters(words[0]))return false;
+  const parsed=parseSpeech(words,text,intro);
+  if(parsed.said.length>1)return false;
+  return parsed.said.length===1?parsed.said[0]===tokenOf(words[0]):!!(parsed.prelude || parsed.carry);
+}
+export function listenToPage({Recognition,local,onFinal,onInterim,onStop,acceptOpening}){
   const mic=new Recognition();
   mic.lang="ar-SA";mic.interimResults=true;mic.continuous=true;mic.maxAlternatives=1;
   if(local){
@@ -132,7 +190,10 @@ export function listenToPage({Recognition,local,onFinal,onInterim,onStop}){
       const r=e.results[i],alt=r[0];
       if(!r.isFinal){interim.push(alt?.transcript||"");continue;}
       if(i!==processed || typeof alt?.transcript!=="string" || !Number.isFinite(alt.confidence) ||
-        alt.confidence<0.85 || alt.confidence>1)return stop("Unclear speech. Repeat the phrase or try a recording.");
+        alt.confidence<0 || alt.confidence>1 || (alt.confidence<0.85 && !acceptOpening?.(alt.transcript))){
+        if(typeof alt?.transcript==="string")onInterim(alt.transcript);
+        return stop("Unclear speech. Repeat the phrase or try a recording.");
+      }
       processed++;
       const reason=onFinal(alt.transcript);
       if(reason)return stop(reason);

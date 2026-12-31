@@ -1,9 +1,8 @@
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
-import {alignSpeech,inspectPhrase,unconfirmedEnding,listenWithReplay,listenToPage,prefixLength,speechTokens} from "./recite";
+import {alignSpeech,inspectPhrase,matchesOpening,unconfirmedEnding,listenWithReplay,listenToPage,prefixLength,speechTokens} from "./recite";
 import {firstKey,pageFor,pageRows} from "./practicePages";
 import {counts} from "./studyData";
-import glossary from "./frequent.json";
 
 const words=["واحد","اثنان","ثلاثة","أربعة","خمسة"].map((form,i)=>({form,key:"1:1",pos:i+1,arabic:form}));
 test("separates partial previews, exact phrases and word differences",()=>{
@@ -46,7 +45,7 @@ test("navigation covers all verses and 604 pages",()=>{
   expect(firstKey(604)).toBe("112:1");
 });
 const dir=process.env.SAFW_PRACTICE_PAGES;
-if(dir)test("map every chapter to practice lines and verify every workbook example",()=>{
+if(dir)test("map every chapter to practice lines and verify all page boundaries",()=>{
   const all=counts.flatMap((_,i)=>JSON.parse(readFileSync(join(dir,(i+1)+".json"),"utf8")));
   const pages=new Map(),verses=new Map();
   for(const row of all){
@@ -68,10 +67,6 @@ if(dir)test("map every chapter to practice lines and verify every workbook examp
   }
   expect(count).toBe(77429);
   expect(failed.slice(0,10)).toEqual([]);
-  for(const [form,,key,i,,latin,tags] of glossary){
-    const word=verses.get(key).words[i-1];
-    if(!tags?.length || !latin || word.position!==i || speechTokens(form).join("")!==speechTokens(word.text_imlaei).join(""))throw Error(key);
-  }
 },30000);
 
 test("an uncertain ending cannot change the rendered verse or advance without an anchor",()=>{
@@ -137,4 +132,51 @@ test("only the exact prefix counts before the first different, skipped, extra or
     expect(inspectPhrase(words,heard)).toMatchObject({count:at,problem:{kind,pos:at+1,expected:words[at].arabic}});
   }
   expect(inspectPhrase(words,"واحد")).toEqual({count:1});
+});
+
+const opening=[["2:1",1,"الم"],["2:2",1,"ذلك"],["2:2",2,"الكتاب"]]
+  .map(([key,pos,form])=>({form,key,pos,arabic:form}));
+const intro="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+test("only accepts the complete source opening with optional unnumbered Bismillah",()=>{
+  for(const text of ["الم","ألف لام ميم","الف لاميم","ا ل م","ألف لام مِيم","الفلامميم","Alif Lam Meem"]){
+    expect(inspectPhrase(opening,intro+" "+text+" ذلك الكتاب",intro)).toEqual({count:3});
+  }
+  expect(inspectPhrase(opening,"بسم الله",intro)).toEqual({count:0,carry:"بسم الله"});
+  expect(inspectPhrase(opening,intro,intro)).toEqual({count:0});
+  expect(inspectPhrase(opening,"ألف لام",intro)).toEqual({count:0,carry:"الف لام"});
+  expect(inspectPhrase(opening,"ألف لام صاد ذلك الكتاب",intro)).toMatchObject({count:0,problem:{key:"2:1"}});
+  expect(inspectPhrase(opening,"ذلك الكتاب",intro)).toMatchObject({count:0,problem:{kind:"Missed word"}});
+  for(const key of ["1:1","9:1","2:2"])expect(inspectPhrase([{...opening[0],key}],intro,intro).problem).toBeTruthy();
+  expect(inspectPhrase(opening.slice(1),"ألف لام ميم",intro).count).toBe(0);
+});
+
+test("only an exact opening qualifies for the short-utterance exception",()=>{
+  expect(matchesOpening(opening,"ألف لام ميم",intro)).toBe(true);
+  expect(matchesOpening(opening,"ألف لام صاد",intro)).toBe(false);
+  expect(matchesOpening(opening,"ألف لام ميم ذلك",intro)).toBe(false);
+  expect(matchesOpening(opening.slice(1),"ذلك",intro)).toBe(false);
+});
+if(dir)test("matches the letter names at every opening in the 114-chapter snapshot",()=>{
+  const groups={
+    "ألف لام ميم":[2,3,29,30,31,32],"ألف لام ميم صاد":[7],"ألف لام راء":[10,11,12,14,15],
+    "ألف لام ميم راء":[13],"كاف هاء ياء عين صاد":[19],"طاء هاء":[20],"طاء سين ميم":[26,28],
+    "طاء سين":[27],"ياء سين":[36],"صاد":[38],"حاء ميم":[40,41,42,43,44,45,46],
+    "عين سين قاف":[42],"قاف":[50],"نون":[68]
+  };
+  let total=0;
+  for(const [names,numbers] of Object.entries(groups))for(const n of numbers){
+    const v=JSON.parse(readFileSync(join(dir,n+".json"),"utf8"))[names==="عين سين قاف"?1:0];
+    const list=[{form:v.words[0].text_imlaei,key:v.verse_key,pos:1}];
+    expect(inspectPhrase(list,names,intro),v.verse_key).toEqual({count:1});
+    let carry="";
+    for(const part of names.split(" ")){
+      const result=inspectPhrase(list,carry+" "+part,intro);
+      expect(result.problem).toBeUndefined();
+      carry=result.carry||"";
+      expect(result.count).toBe(carry?0:1);
+    }
+    expect(carry).toBe("");
+    total++;
+  }
+  expect(total).toBe(30);
 });

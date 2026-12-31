@@ -2,13 +2,13 @@ import {lazy,Suspense,useEffect,useRef,useState} from "react";
 import {Link} from "react-router-dom";
 import {Bookmark,BookmarkCheck,ChevronDown,ChevronLeft,ChevronRight,ChevronsLeft,SlidersHorizontal,ArrowLeft,Volume2,RotateCcw} from "lucide-react";
 import PlayAyah from "./PlayAyah";
-import HoldToRecite from "./HoldToRecite";
+import ReciteButton from "./ReciteButton";
 import {qurancom} from "../../lib/qurancom";
 import {useAuth} from "../../context/AuthContext";
 import {preferences,audioUrl} from "./reader";
 import {validKey} from "./studyData";
 import {pageFor,pageRows,firstKey,juzFor} from "./practicePages";
-import {listenToPage,listenWithReplay,inspectPhrase,prefixLength} from "./recite";
+import {listenToPage,listenWithReplay,inspectPhrase,matchesOpening,prefixLength} from "./recite";
 import RecitationPage from "./RecitationPage";
 import {Sheet,Chapters,Review,Similar,WordActions} from "./RecitationPanels";
 import "./recitation.css";
@@ -63,6 +63,17 @@ export default function Recitation({reference}){
   const recordings=useRef(new Set()),mounted=useRef(false),session=useRef(0);
   const [latest,saveReplay]=useState(""),[replay,record]=useState(false),[uncertain,compare]=useState(null);
   const hasReplay=!!(window.MediaRecorder && navigator.mediaDevices?.getUserMedia);
+  const carry=useRef(""),speech=useRef("");
+  const [heard,showHeard]=useState("");
+  // Keep just the latest phrase in memory, separate from the Mushaf and review history.
+  function displaySpeech(text,final=false){
+    const tail=(speech.current+" "+text).trim().split(/\s+/u).slice(-10).join(" ").slice(-160);
+    if(final)speech.current=tail;
+    showHeard(tail);
+  }
+  function clearSpeech(){
+    carry.current="";speech.current="";showHeard("");
+  }
   const mic=useRef(null),timer=useRef(0),cursor=useRef({}),target=useRef(validKey(reference)?[reference,1]:null);
   const bookmarks=(stored.bookmarks||[]).filter(validKey),recent=(stored.recent||[]).filter(validKey);
   const history=(stored.history||[]).filter(x=>validKey(x.key));
@@ -108,13 +119,13 @@ export default function Recitation({reference}){
   }
   function jump(key,pos=1){
     if(!validKey(key))return;
-    stop();panel("");hint(0);tell("");compare(null);flag(null);
+    stop();clearSpeech();panel("");hint(0);tell("");compare(null);flag(null);
     target.current=[key,pos];load(null);changePage(pageFor(key));reload(x=>x+1);
     window.scrollTo(0,0);
   }
   function turn(dir){if(page+dir>=1 && page+dir<=604)jump(firstKey(page+dir));}
   function open(kind){
-    stop();panel(kind);
+    stop();clearSpeech();panel(kind);
   }
   function remember(key){
     save(prev=>({...prev,recent:[key,...(prev.recent||[]).filter(k=>k!==key)].slice(0,4)}));
@@ -170,7 +181,9 @@ export default function Recitation({reference}){
   }
   function accept(text,clip=null){
     const next=selection();
-    const result=inspectPhrase(next,text);
+    displaySpeech(text,true);
+    const result=inspectPhrase(next,(clip?"":carry.current)+" "+text,bismillah);
+    carry.current=clip?"":result?.carry||"";
     previewSet(0);compare(null);
     if(!result){
       if(clip)storeRecording(clip);
@@ -200,12 +213,16 @@ export default function Recitation({reference}){
       return "Paused at "+item.key+" · Word "+item.pos+". Repeat from here.";
     }
     flag(null);
-    tell("");
+    if(result.carry){
+      if(clip)return "Incomplete phrase. Repeat from this word.";
+      tell("Listening for the rest…");
+    }else tell("");
     if(cursor.current.index>=cursor.current.words.length)return "Page complete.";
   }
   function begin(){
     if(!data || mic.current || document.hidden)return;
     correction.current?.pause();correction.current=null;
+    clearSpeech();
     if(mode==="clip"){flag(null);panel("clip");return;}
     if(mode==="manual"){tell("Use the word and ayah hints to practice manually.");return;}
     panel("");flag(null);hint(0);tell("Listening…");
@@ -219,12 +236,18 @@ export default function Recitation({reference}){
     const now=Date.now();timer.current=now;began(now);
     function finish(reason){
       record(false);
+      if(carry.current && reason.startsWith("Listening ended"))reason="Incomplete phrase. Tap the microphone and repeat from this word.";
+      carry.current="";
       if(timer.current)total(n=>n+Date.now()-timer.current);
       timer.current=0;mic.current=null;began(0);previewSet(0);tell(reason);
     }
     try{
       const options={Recognition,local:mode==="local",onFinal:accept,onStop:finish,
-        onInterim:text=>previewSet(text?prefixLength(selection(),text):0)};
+        acceptOpening:text=>matchesOpening(selection(),carry.current+" "+text,bismillah),
+        onInterim:text=>{
+          displaySpeech(text);
+          previewSet(text?prefixLength(selection(),carry.current+" "+text,bismillah):0);
+        }};
       const cancel=replay && hasReplay?listenWithReplay(options,attach):listenToPage(options);
       if(timer.current)mic.current=cancel;
     }catch{finish("Microphone unavailable. Try a different speech mode.");}
@@ -276,6 +299,10 @@ export default function Recitation({reference}){
       </nav>
     </div>
     <div className="rc-dock">
+      {(listening || heard) && <div className="rc-heard">
+        <span>{listening?"Hearing":"Heard"}</span>
+        <div lang="ar" aria-label="Recognized speech" dir="auto">{heard || "…"}</div>
+      </div>}
       {problem && <div className="rc-correct" role="alert">
         <div><strong>{problem.kind} · {problem.key}</strong><span>Recognized <b lang="ar" dir="rtl">{problem.heard}</b></span></div>
         <div><span>Recite next</span><b lang="ar" dir="rtl">{problem.expected}</b></div>
@@ -291,13 +318,13 @@ export default function Recitation({reference}){
       <div className="rc-tools">
         <button title="Reveal next word" aria-label="Reveal next word" disabled={noHint} onClick={()=>reveal(false)}><ChevronLeft/>Word</button>
         <button title="Reveal next ayah" aria-label="Reveal next ayah" disabled={noHint} onClick={()=>reveal(true)}><ChevronsLeft/>Ayah</button>
-        {problem && <button aria-label="Retry this word" onClick={()=>{flag(null);compare(null);tell("Hold the microphone to repeat this word.");}}><RotateCcw/></button>}
-        <HoldToRecite listening={listening} finished={complete} disabled={!data || (complete && !listening && page===604)}
-          manual={mode==="manual"} start={begin} stop={stop} next={()=>turn(1)} notice={tell}/>
+        {problem && <button aria-label="Retry this word" onClick={()=>{flag(null);compare(null);tell("Tap the microphone to repeat this word.");}}><RotateCcw/></button>}
+        <ReciteButton listening={listening} finished={complete} disabled={!data || (complete && !listening && page===604)}
+          manual={mode==="manual"} start={begin} stop={stop} next={()=>turn(1)}/>
       </div>
-      <small role="status">{message || (listening?"Listening…":complete?"Page complete.":mode==="manual"?"Manual practice · Use the hints.":"Hold the mic to recite from "+active+" · Word "+(word?.pos||1))} </small>
+      <small role="status">{message || (listening?"Listening…":complete?"Page complete.":mode==="manual"?"Manual practice · Use the hints.":"Tap the mic to recite from "+active+" · Word "+(word?.pos||1))} </small>
       {!listening && mode==="browser" && <small className="rc-privacy">Your browser may send speech to its recognition service.</small>}
-      {!listening && mode==="clip" && <small className="rc-privacy">Hold to record. Review before sending to Safw and Groq.</small>}
+      {!listening && mode==="clip" && <small className="rc-privacy">Tap to record. Review before sending to Safw and Groq.</small>}
 
     </div>
     {modal && <Sheet title={titles[modal]} close={()=>panel("")}>
@@ -312,7 +339,7 @@ export default function Recitation({reference}){
         {[["hidden","Hide verses until I recite"],["correction","Play the correct word when paused"],["similar","Highlight repeated phrases"],["highlight","Highlight possible differences"],["history","Remember review references on this device"]].map(([k,label])=>
           <label key={k} className="rc-check">{label}<input type="checkbox" checked={settings[k]} onChange={e=>{patch(k,e.target.checked);hint(position);}}/></label>)}
         <p>Review stores up to 200 word positions. Audio and recognized text aren’t kept in history.</p>
-        <p>Hold the microphone to start. Tap to pause. Recite short phrases, then pause briefly so the recognizer can check your words.</p>
+        <p>Tap the microphone to start or pause. The words heard appear below the page. Recite short phrases, then pause briefly so the recognizer can check your words.</p>
         <p>{mode==="local"?"Requires an installed Arabic speech pack. No network fallback.":mode==="browser"?
           "Your browser may send audio to its speech service. Listening stops after two minutes or when you leave.":mode==="clip"?"Review a recording before sending it to Safw and Groq. Clips with possible differences stay available for replay until you leave this screen.":"Tap the arrows for word or ayah hints. No audio is captured."}</p>
         {hasReplay && (mode==="browser" || mode==="local") && <>
