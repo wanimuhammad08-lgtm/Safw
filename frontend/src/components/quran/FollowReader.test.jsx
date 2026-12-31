@@ -1,3 +1,5 @@
+import {readFileSync} from "node:fs";
+import {join} from "node:path";
 import {act} from "react";
 import {createRoot} from "react-dom/client";
 import {MemoryRouter} from "react-router-dom";
@@ -8,6 +10,7 @@ vi.mock("../../context/AuthContext",()=>({useAuth:()=>null}));
 vi.mock("./Words",()=>({usePageFont:()=>""}));
 vi.mock("../../lib/qurancom",()=>({qurancom:{
   chapters:async()=>[],recitationPage:async page=>{
+    if(mic.fetchPage)return mic.fetchPage(page);
     if(page===2)return ["الم","ذلك الكتاب لا ريب فيه هدى للمتقين","الذين","والذين","أولئك"].map((line,i)=>({
       verse_key:"2:"+(i+1),page_number:2,words:[...line.split(" "),""].map((v,j)=>({
         text_uthmani:v||String(i+1),position:j+1,id:2000+i*10+j,line_number:i+1,char_type_name:v?"word":"end"
@@ -56,6 +59,7 @@ beforeEach(async()=>{
 });
 afterEach(()=>{
   act(()=>root.unmount());host.remove();
+  delete mic.fetchPage;
   delete document.fonts;delete document.hidden;
   vi.unstubAllGlobals();
 });
@@ -146,4 +150,27 @@ test("Baqarah waits through split speech results, fills above and echoes below o
   expect(active.abort).toHaveBeenCalledOnce();
   await click("Start listening");
   expect(host.querySelector(".rc-heard").textContent).not.toContain("الكتاب");
+});
+
+const snapshots=process.env.SAFW_PRACTICE_PAGES;
+if(snapshots)test("a direct 2:1 start uses a late 1:1 response during the same listening session",async()=>{
+  const chapter=n=>JSON.parse(readFileSync(join(snapshots,n+".json"),"utf8"));
+  const baqarah=chapter(2);
+  let finish;
+  const late=new Promise(resolve=>{finish=resolve;});
+  mic.fetchPage=page=>page===1?late:baqarah.filter(v=>v.page_number===page);
+  // Load with a cold page cache as on a direct visit.
+  vi.resetModules();
+  const {default:Follow}=await import("./FollowReader.jsx");
+  await act(async()=>root.render(<MemoryRouter><Follow reference="2:1"/></MemoryRouter>));
+  await click("Start listening");
+  await act(async()=>finish(chapter(1)));
+  await send("بسم الله");
+  await send("الرحمن الرحيم ألف",true,.72);
+  await send("لام ميم",true,.74);
+  expect(host.querySelector(".current").getAttribute("aria-label")).toBe("Hint for 2:2, word 1");
+  await send("ذلك الكتاب لا ريب فيه هدى للمتقين");
+  expect(host.querySelector(".current").getAttribute("aria-label")).toBe("Hint for 2:3, word 1");
+  expect(host.querySelector(".rc-heard").textContent).toContain("ذلك الكتاب");
+  expect(mic.active.abort).not.toHaveBeenCalled();
 });

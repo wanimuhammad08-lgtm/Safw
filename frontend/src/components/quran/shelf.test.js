@@ -2,35 +2,14 @@ import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {plain} from "./reader";
 import {editions,checkIndex,ruleSegments} from "./digital";
-import {rules,sciences,stories} from "./guideIndex";
-import {counts,validKey} from "./studyData";
-import words from "./frequent.json";
-it("checks all 600 ranked examples against valid verse addresses",()=>{
-  expect(words.length).toBe(600);
-  const distinct=new Set();
-  words.forEach(([word,meaning,key,position,count],i)=>{
-    if(!word || !meaning || !validKey(key) || !(position>0) || !(count>0) || i && words[i-1][4]<count) throw Error(key);
-    distinct.add(word.replace(/[\p{M}ـ]/gu,""));
-  });
-  expect(distinct.size).toBe(600);
-});
+import {counts} from "./studyData";
+const ruleTags=["ham_wasl", "slnt", "idgham_mutajanisayn", "idgham_mutaqaribayn", "ghunnah", "ikhafa", "iqlab", "idgham_ghunnah", "idgham_wo_ghunnah", "ikhafa_shafawi", "idgham_shafawi", "laam_shamsiyah", "madda_normal", "madda_permissible", "madda_obligatory", "madda_necessary", "qalaqah"];
 it("accepts only a complete keyed edition, regardless of response order",()=>{
   const rows=counts.flatMap((n,i)=>Array.from({length:n},(_,j)=>({verse_key:(i+1)+":"+(j+1),resource_id:831,text:"sample"})));
   expect(checkIndex(rows.slice().reverse(),831).size).toBe(6236);
   for(const bad of [rows.slice(1),[...rows.slice(1),rows[1]],[{...rows[0],resource_id:19},...rows.slice(1)],
     [{...rows[0],text:" "},...rows.slice(1)],[{...rows[0],verse_key:"2:287"},...rows.slice(1)]]){
     expect(()=>checkIndex(bad,831)).toThrow();
-  }
-});
-it("all 19 stories and six chapters point to real ranges",()=>{
-  expect(stories.length).toEqual(19);
-  for(const [,,,start,end,,summary,focus] of stories){
-    expect(focus>=start && focus<=end && !!summary).toBe(true);
-  }
-  expect(sciences.length).toEqual(6);
-  expect(new Set(rules.map(row=>row[0])).size).toBe(rules.length);
-  for(const [,page,s,a,b] of [...stories,...sciences]){
-    expect(page>0 && b>=a && validKey(s+":"+a) && validKey(s+":"+b)).toBe(true);
   }
 });
 it("handles nested annotations and drops malformed examples",()=>{
@@ -56,8 +35,8 @@ if(snapshot)it("checks the study and download source snapshots across all 114 su
     const parts=ruleSegments(markup,"");
     if(!parts){unavailable.push(key);continue;}
     if(parts.map(([v])=>v).join("")!==markup.replace(/<[^>]+>/g,""))throw Error(key);
-    for(const [tag] of rules)if(markup.includes("<tajweed class="+tag+">"))available.add(tag);
+    for(const tag of ruleTags)if(markup.includes("<tajweed class="+tag+">"))available.add(tag);
   }
-  expect(available.size).toBe(rules.length);
+  expect(available.size).toBe(ruleTags.length);
   expect(unavailable.filter(ref=>ref!=="32:3")).toEqual([]);
 },30000);

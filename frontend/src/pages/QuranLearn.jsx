@@ -7,12 +7,12 @@ import "../components/quran/learn.css";
 import "../components/quran/guides.css";
 const Downloads=lazy(()=>import("../components/quran/Downloads"));
 const WordBook=lazy(()=>import("../components/quran/WordBook"));
-const Guides=lazy(()=>import("../components/quran/Guides"));
+const BookText=lazy(()=>import("../components/quran/BookText"));
 
 export default function QuranLearn(){
   const [params]=useSearchParams();
   const tab=params.get("tab");
-  if(tab==="trace" || tab==="roman")return <Navigate replace to="/quran"/>;
+  if(tab==="trace" || tab==="roman" || tab==="tajweed" || tab==="sciences")return <Navigate replace to="/quran"/>;
   const guide=guides.find(([,key])=>key===tab);
   return <section className="qp ql sg">
     <header><Link to="/quran"><ArrowLeft/>Quran</Link>
@@ -20,7 +20,7 @@ export default function QuranLearn(){
     </header>
     <h1>{guide?.[0] || (tab==="offline"?"Offline Quran":"Learn the Quran")}</h1>
     <Suspense fallback={<p role="status">Opening…</p>}>
-      {tab==="offline"?<Downloads/>:tab==="words"?<WordBook/>:guide?<Guides key={tab} tab={tab}/>:
+      {tab==="offline"?<Downloads/>:tab==="words"?<WordBook/>:guide?<BookText/>:
       guides.map(([name,key,Icon])=><Link className="qp-row" key={key} to={"?tab="+key}><Icon/><strong className="flex-1">{name}</strong> →</Link>)}
     </Suspense>
   </section>;

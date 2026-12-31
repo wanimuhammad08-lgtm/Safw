@@ -1,91 +1,82 @@
-import {lazy,useEffect,useState} from "react";
-import {Link} from "react-router-dom";
-import {ChevronLeft,ChevronRight} from "lucide-react";
-import words from "./frequent.json";
-import {plain} from "./reader";
-import {qurancom} from "../../lib/qurancom";
-import {speechTokens} from "./recite";
-import {pageFor} from "./practicePages";
-import {digital} from "./digital";
+import {useRef,useState} from "react";
+import {Link,useSearchParams} from "react-router-dom";
+import {ChevronLeft,ChevronRight,Minus,Plus} from "lucide-react";
+import lessons from "./books/words.json";
 
-const tagNames={
- N:"Noun",V:"Verb",P:"Preposition",PN:"Proper noun",PRON:"Pronoun",ADJ:"Adjective",ACC:"Accusative particle",
- NEG:"Negative particle",LOC:"Location adverb",T:"Time adverb",DEM:"Demonstrative pronoun",REL:"Relative pronoun",
- COND:"Conditional particle",CERT:"Particle of certainty",INTG:"Interrogative particle",CONJ:"Conjunction",
- PREV:"Preventive particle",PRO:"Prohibition particle",SUB:"Subordinating conjunction",EXL:"Explanation particle",
- EXP:"Exceptive particle",RET:"Retraction particle",AVR:"Aversion particle",EXH:"Exhortation particle",
- FUT:"Future particle",ANS:"Answer particle"
-};
-const fold=s=>s.toLowerCase().normalize("NFD").replace(/[\p{M}ـ]/gu,"").replace(/ٱ/g,"ا").trim();
-const coverage=words.reduce((list,row,i)=>[...list,(list[i-1]||0)+row[4]],[]);
-function Example({row}){
-  const [data,set]=useState(null);
-  const [attempt,retry]=useState(0);
-  const [word,,key,pos]=row;
-  useEffect(()=>{
-    const ac=new AbortController();
-    const signal=ac.signal;
-    Promise.all([qurancom.recitationPage(pageFor(key),signal),digital(831,signal),digital(20,signal)])
-      .then(([page,roman,en])=>{
-        const line=page.find(v=>v.verse_key===key)?.words.filter(w=>w.char_type_name==="word");
-        if(!line || !line.every(w=>w.text_uthmani) || line[pos-1]?.position!==pos ||
-          speechTokens(line[pos-1]?.text_imlaei||"").join("")!==speechTokens(word).join(""))throw Error();
-        if(!signal.aborted)set({line,roman:plain(roman.get(key)),en:plain(en.get(key))});
-      }).catch(()=>{if(!signal.aborted)set({error:true});});
-    return ()=>ac.abort();
-  },[key,pos,word,attempt]);
-  if(!data)return <p role="status">Opening {key}…</p>;
-  if(data.error)return <p role="alert">Example unavailable. <button onClick={()=>{set(null);retry(n=>n+1);}}>Retry</button></p>;
-  return <>
-    <div lang="ar" dir="rtl" className="ql-ar">{data.line.map(w=><span key={w.id}>{w.position===pos?<mark>{w.text_uthmani}</mark>:w.text_uthmani}{" "}</span>)}</div>
-    <Link className="ql-ref" to={"/quran/"+key.replace(":","#ayah=")}>Quran {key} · Word {pos} →</Link>
-    <div className="wb-language"><small>English · Saheeh International</small><p lang="en">{data.en}</p></div>
-    <div className="wb-language"><small>Roman Urdu · Abul Ala Maududi</small><p lang="ur-Latn">{data.roman}</p></div>
-  </>;
-}
-function WordIndex(){
-  const [query,search]=useState("");
-  const [index,go]=useState(0);
-  const filtered=words.map((row,i)=>({row,i})).filter(({row,i})=>!query.trim() ||
-    fold([row[0],row[1],row[5]].join(" ")).includes(fold(query)) || String(i+1)===query.trim());
-  const entry=filtered[index];
-  const move=n=>{go(n);window.scrollTo(0,0);};
-  return <>
-    <input type="search" dir="auto" aria-label="Search words" placeholder="Arabic, pronunciation, meaning or rank" value={query}
-      onChange={e=>{search(e.target.value);go(0);}}/>
-    {!entry?<p>No matching word.</p>:<>
-      <div className="wb-turn">
-        <button aria-label="Previous word" disabled={!index} onClick={()=>move(index-1)}><ChevronLeft/></button>
-        <label>Word <select aria-label="Choose word" value={index} onChange={e=>go(+e.target.value)}>
-          {filtered.map(({row,i},n)=><option value={n} key={i}>#{i+1} · {row[5]}</option>)}</select></label>
-        <button aria-label="Next word" disabled={index+1>=filtered.length} onClick={()=>move(index+1)}><ChevronRight/></button>
-      </div>
-      <article className="wb-page" key={entry.i}>
-        <div className="wb-head">
-          <small>WORD {entry.i+1} OF 600</small>
-          <h2><span lang="ar" dir="rtl" className="ql-ar">{entry.row[0]}</span> {entry.row[5]}</h2>
-          <strong>{entry.row[1]}</strong>
-          <div>{entry.row[6].map(tag=>tagNames[tag]||tag).join(" + ")} · {entry.row[4].toLocaleString()} occurrences</div>
-        </div>
-        <Example row={entry.row}/>
-        <footer><progress value={coverage[entry.i]} max={77429}/>
-          First {entry.i+1} {entry.i?"forms cover":"form covers"} {(100*coverage[entry.i]/77429).toFixed(2)}% of Quran word occurrences.
-        </footer>
-      </article>
-    </>}
-    <details className="wb-source"><summary>How these words are counted</summary>
-      Written forms are ranked across 77,429 words, grouping vowel marks. One example shows the meaning and stem grammar in context.
-      Meanings and pronunciation come from Quran Foundation. Grammar from the <a href="https://corpus.quran.com/" target="_blank" rel="noreferrer">Quranic Arabic Corpus</a> v0.4, © 2011 Kais Dukes. <a href="/quran-grammar-notice.txt">Source notices</a>.
-    </details>
-  </>;
+const storageKey="safw:books:al-hidaya:2025";
+const valid=n=>Number.isInteger(n) && n>=1 && n<=lessons.length;
+function savedWord(){
+  try{
+    const n=Number(localStorage.getItem(storageKey));
+    if(valid(n))return n;
+  }catch{/* optional */}
+  return 1;
 }
 
-const Original=lazy(()=>import("./SourceReader"));
+const base=text=>text.normalize("NFKD").replace(/[\p{M}ـ\s]/gu,"").replace(/ٱ/g,"ا").replace(/ى/g,"ي");
+function Example({lesson,example}){
+  const {ref,arabic,english,roman}=example;
+  return <section className="wb-example" aria-label={"Quran "+ref}>
+    <div className="ql-ar" lang="ar" dir="rtl">{arabic.map((word,i)=>
+      <span key={i}>{base(word)===base(lesson.word)?<mark>{word}</mark>:word}{" "}</span>)}</div>
+    <Link to={"/quran/"+ref.replace(":","#ayah=")}>Quran {ref} →</Link>
+    <div className="wb-translation">
+      <small>English{lesson.n===90?" · Saheeh International":""}</small>
+      <p lang="en">{english}</p>
+    </div>
+    <div className="wb-translation">
+      <small>Roman Urdu{lesson.n===439?" · Abul Ala Maududi":""}</small>
+      <p lang="ur-Latn">{roman}</p>
+    </div>
+  </section>;
+}
 export default function WordBook(){
-  const [original,choose]=useState(true);
-  return <>
-    <div className="bk-tabs"><button aria-pressed={original} onClick={()=>choose(true)}>Original workbook</button>
-      <button aria-pressed={!original} onClick={()=>choose(false)}>Safw word index</button></div>
-    {original?<Original kind="words"/>:<WordIndex/>}
-  </>;
+  const [params,change]=useSearchParams();
+  const [initial]=useState(savedWord);
+  const n=Number(params.get("word"));
+  const number=valid(n)?n:initial;
+  const item=lessons[number-1];
+  const [size,scale]=useState(18);
+  const start=useRef(null);
+  function go(value){
+    if(!valid(value))return;
+    const next=new URLSearchParams(params);
+    next.set("word",String(value));
+    change(next,{replace:true,preventScrollReset:true});
+    try{localStorage.setItem(storageKey,String(value));}catch{/* optional */}
+    window.scrollTo(0,0);
+  }
+  return <div className="wb">
+    <nav aria-label="Word controls" className="wb-turn">
+      <button aria-label="Previous word" disabled={number===1} onClick={()=>go(number-1)}><ChevronLeft/></button>
+      <select aria-label="Choose word" value={number} onChange={e=>go(Number(e.target.value))}>
+        {lessons.map(x=><option key={x.n} value={x.n}>#{x.n} · {x.latin}</option>)}
+      </select>
+      <button aria-label="Next word" disabled={number===lessons.length} onClick={()=>go(number+1)}><ChevronRight/></button>
+      <div className="bk-size">
+        <button aria-label="Smaller lesson text" disabled={size<=14} onClick={()=>scale(size-2)}><Minus/></button>
+        <button aria-label="Larger lesson text" disabled={size>=32} onClick={()=>scale(size+2)}><Plus/></button>
+      </div>
+    </nav>
+    <article className="wb-lesson" style={{fontSize:size}} aria-label={"Word "+number+" of "+lessons.length}
+      onTouchStart={e=>{start.current=e.touches.length===1?e.touches[0]:null;}}
+      onTouchCancel={()=>{start.current=null;}}
+      onTouchEnd={e=>{
+        const first=start.current;start.current=null;
+        if(!first || !e.changedTouches.length || window.getSelection()?.toString())return;
+        const dx=e.changedTouches[0].clientX-first.clientX,dy=e.changedTouches[0].clientY-first.clientY;
+        if(Math.abs(dx)>65 && Math.abs(dx)>2*Math.abs(dy))go(number+(dx<0?1:-1));
+      }}>
+      <div className="wb-head" aria-live="polite">
+        <h2><span className="ql-ar" lang="ar" dir="rtl">{item.word}</span> {item.latin}</h2>
+        <strong>{item.meaning}</strong>
+        <div>{item.grammar} · Repeats {item.count.toLocaleString("en")} times</div>
+      </div>
+      {item.examples.map(example=><Example key={example.ref} example={example} lesson={item}/>)}
+      <footer>
+        <div><span>Word {number} of {lessons.length}</span><strong>{item.coverage.toFixed(2)}% coverage</strong></div>
+        <progress aria-label="Word position" value={number} max={lessons.length}/>
+      </footer>
+    </article>
+  </div>;
 }

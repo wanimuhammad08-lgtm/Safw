@@ -1,4 +1,4 @@
-import {CalendarDays,Download,AudioLines,ChevronDown,BookOpenText,BookMarked,Sparkles,LibraryBig} from "lucide-react";
+import {CalendarDays,Download,AudioLines,ChevronDown,BookOpenText,BookMarked,LibraryBig} from "lucide-react";
 import {Link} from "react-router-dom";
 import "./shelf.css";
 
@@ -9,8 +9,6 @@ const tools=[
 ];
 export const guides=[
   ["Top 600 words","words",BookOpenText],
-  ["Tajweed rules","tajweed",Sparkles],
-  ["Sciences of the Quran","sciences",LibraryBig],
   ["Stories of the Quran","stories",BookMarked]
 ];
 export default function PracticeLinks(){

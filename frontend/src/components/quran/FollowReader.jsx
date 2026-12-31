@@ -59,6 +59,9 @@ export default function Recitation({reference}){
   const [issues,review]=useState([]),[matches,add]=useState(0);
   const [message,tell]=useState(""),[error,fail]=useState(false),[retry,reload]=useState(0);
   const [bismillah,intro]=useState("");
+  // Page 2 can be ready before the separate request for 1:1. A running
+  // recognizer must see the verified preface as soon as it arrives.
+  const prelude=useRef("");
   const [time,total]=useState(0),[start,began]=useState(0);
   const recordings=useRef(new Set()),mounted=useRef(false),session=useRef(0);
   const [latest,saveReplay]=useState(""),[replay,record]=useState(false),[uncertain,compare]=useState(null);
@@ -95,7 +98,11 @@ export default function Recitation({reference}){
     let alive=true;
     const clips=recordings.current;mounted.current=true;
     qurancom.chapters().then(rows=>{if(alive)catalog(rows);}).catch(()=>{});
-    getPage(1).then(p=>{if(alive)intro(p.words.filter(w=>w.key==="1:1").map(w=>w.arabic).join(" "));}).catch(()=>{});
+    getPage(1).then(p=>{
+      if(!alive)return;
+      prelude.current=p.words.filter(w=>w.key==="1:1").map(w=>w.arabic).join(" ");
+      intro(prelude.current);
+    }).catch(()=>{});
     return ()=>{mounted.current=false;alive=false;correction.current?.pause();mic.current?.();for(const url of clips)URL.revokeObjectURL(url);clips.clear();};
   },[]);
   useEffect(()=>{
@@ -182,7 +189,7 @@ export default function Recitation({reference}){
   function accept(text,clip=null){
     const next=selection();
     displaySpeech(text,true);
-    const result=inspectPhrase(next,(clip?"":carry.current)+" "+text,bismillah);
+    const result=inspectPhrase(next,(clip?"":carry.current)+" "+text,prelude.current);
     carry.current=clip?"":result?.carry||"";
     previewSet(0);compare(null);
     if(!result){
@@ -243,10 +250,10 @@ export default function Recitation({reference}){
     }
     try{
       const options={Recognition,local:mode==="local",onFinal:accept,onStop:finish,
-        acceptOpening:text=>matchesOpening(selection(),carry.current+" "+text,bismillah),
+        acceptOpening:text=>matchesOpening(selection(),carry.current+" "+text,prelude.current),
         onInterim:text=>{
           displaySpeech(text);
-          previewSet(text?prefixLength(selection(),carry.current+" "+text,bismillah):0);
+          previewSet(text?prefixLength(selection(),carry.current+" "+text,prelude.current):0);
         }};
       const cancel=replay && hasReplay?listenWithReplay(options,attach):listenToPage(options);
       if(timer.current)mic.current=cancel;
