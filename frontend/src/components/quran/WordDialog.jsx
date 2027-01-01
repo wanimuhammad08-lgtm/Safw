@@ -3,6 +3,7 @@ import { Root, Portal, Overlay, Content, Title, Close } from "@radix-ui/react-di
 import { ChevronLeft, ChevronRight, Pin, Volume2, X } from "lucide-react";
 import { VerseRow } from "./VersePage";
 import { usePageFont } from "./Words";
+import { wordAudio } from "./wordAudio";
 import { plain } from "./reader";
 import useIndopak from "./useIndopak";
 
@@ -26,7 +27,7 @@ function WordStudy({panel,chapter,chapters,verses,prefs,go,open,close,player,
   function pick(w) {
     if (!w) return;
     select(w.position);
-    if (prefs.pronounce && w.audio_url) player.current.sample(w.audio_url);
+    if (prefs.pronounce && wordAudio(v,w)) player.current.sample(wordAudio(v,w));
   }
   function verse(n) {
     open("inspect",n,position?{word:verses[n-1].words[0].position}:{});
@@ -64,7 +65,7 @@ function WordStudy({panel,chapter,chapters,verses,prefs,go,open,close,player,
           <span><b>Translation</b> · <span dir="auto">{plain(word.translation?.text) || "Unavailable"}</span>
             {word.transliteration?.text && <small>{word.transliteration.text}</small>}
           </span>
-          {word.audio_url && <button aria-label="Listen to word" onClick={()=>player.current.sample(word.audio_url)}><Volume2/></button>}
+          {wordAudio(v,word) && <button aria-label="Listen to word" onClick={()=>player.current.sample(wordAudio(v,word))}><Volume2/></button>}
         </div>
         <button aria-label="Next word" disabled={index===words.length-1} onClick={()=>pick(words[index+1])}><ChevronRight/></button>
       </div>}

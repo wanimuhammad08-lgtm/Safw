@@ -1,7 +1,7 @@
 // Treat a recognizer's output as a search query. Never use it to render a verse.
 export function speechTokens(text){
   return text.normalize("NFKD").replace(/[\p{M}ـ\u06de\u06e9\u200c-\u200f]/gu,"").replace(/ٱ/g,"ا")
-    .replace(/ى/g,"ي").replace(/[\p{P}\s]+/gu," ").trim().split(" ").filter(Boolean);
+    .replace(/[ىی]/g,"ي").replace(/ک/g,"ك").replace(/الرحمان/g,"الرحمن").replace(/[\p{P}\s]+/gu," ").trim().split(" ").filter(Boolean);
 }
 export const tokenOf=word=>speechTokens(word.form).join("");
 // Opening letters are a single printed word. Recognition can split their
@@ -30,13 +30,44 @@ function spellings(word){
   }
   return sequences.get(token);
 }
-function parseSpeech(words,text,intro){
+// Accept spacing changes only at complete word boundaries. Never infer an
+// omitted word from a later match, or accept a partial word as the whole.
+function boundary(words,at,tokens,i){
+  const word=words[at];
+  if(!word)return null;
+  const expected=tokenOf(word);
+  if(tokens[i]===expected)return {length:1,used:1};
+  // A joined transcript such as الحمدلله spans two printed words.
+  let together=expected;
+  for(let j=at+1;j<words.length && j<at+4 && tokens[i].startsWith(together);j++){
+    together+=tokenOf(words[j]);
+    if(tokens[i]===together)return {length:j-at+1,used:1};
+  }
+  // A recognizer can separate an article or conjunction from the next word.
+  let part=tokens[i];
+  for(let j=i+1;j<tokens.length && j<i+4 && expected.startsWith(part);j++){
+    part+=tokens[j];
+    if(part===expected)return {length:1,used:j-i+1};
+  }
+  if(i===tokens.length-1 && /^(و|ف|ب|ل|ال)$/u.test(part) && expected.startsWith(part))return {partial:true};
+  return null;
+}
+const refuge=speechTokens("أعوذ بالله من الشيطان الرجيم");
+function parseSpeech(words,text,intro,starting=false){
   const tokens=speechTokens(text);
   const said=[];
   const pending=i=>({said,carry:tokens.slice(i).join(" ")});
   let prelude=false;
   for(let i=0;i<tokens.length;i++){
     const here=words[said.length];
+    // An initial invocation is optional and never earns a word.
+    if(starting && i===0 && tokens[0]===refuge[0] && here && tokenOf(here)!==refuge[0]){
+      const size=Math.min(tokens.length,refuge.length);
+      if(refuge.slice(0,size).every((v,j)=>v===tokens[j])){
+        if(size<refuge.length)return pending(i);
+        prelude=true;i+=size-1;continue;
+      }
+    }
     // Only the unnumbered preface may be omitted. 1:1 is a scored ayah.
     if(here?.pos===1 && here.key.endsWith(":1") && !["1:1","9:1"].includes(here.key) && intro){
       const prefix=speechTokens(intro);
@@ -62,6 +93,13 @@ function parseSpeech(words,text,intro){
         if(j===tokens.length-1)return pending(i);
       }
       if(matched)continue;
+    }
+    const span=boundary(words,said.length,tokens,i);
+    if(span?.partial)return pending(i);
+    if(span){
+      for(let j=0;j<span.length;j++)said.push(tokenOf(words[said.length]));
+      i+=span.used-1;
+      continue;
     }
     const units=here?.form.includes(" ")?speechTokens(here.form):[];
     if(units.length>1 && units[0]===tokens[i]){
@@ -139,8 +177,8 @@ function alignTokens(words,said){
 
 // Only the uninterrupted, exact prefix may be revealed. An alignment
 // can describe what was heard, but it never chooses how far to advance.
-export function inspectPhrase(words,text,intro){
-  const {said:heard,carry,prelude}=parseSpeech(words,text,intro);
+export function inspectPhrase(words,text,intro,starting=false){
+  const {said:heard,carry,prelude}=parseSpeech(words,text,intro,starting);
   if(!words.length || (!heard.length && !carry && !prelude) || heard.length>220 || heard.some(t=>!/^[ء-ي]+$/u.test(t)))return null;
   const count=matchedCount(words,heard);
   if(count===heard.length || count===words.length)return carry?{count,carry}:{count};
@@ -152,15 +190,9 @@ export function inspectPhrase(words,text,intro){
   const kind=extra?"Extra word":skipped?"Missed word":anchored?"Different word":"Check this word";
   return {count,problem:{key:w.key,pos:w.pos,expected:w.arabic,heard:spoken,kind,pending:!anchored,source:w.audio}};
 }
-// Short letter names often have low recognizer confidence. Only permit a
-// precisely matching opening here. Ordinary speech still needs the full check.
-export function matchesOpening(words,text,intro){
-  if(!words.length || !namedLetters(words[0]))return false;
-  const parsed=parseSpeech(words,text,intro);
-  if(parsed.said.length>1)return false;
-  return parsed.said.length===1?parsed.said[0]===tokenOf(words[0]):!!(parsed.prelude || parsed.carry);
-}
-export function listenToPage({Recognition,local,onFinal,onInterim,onStop,acceptOpening}){
+// Confidence is not calibrated across browsers. Check every final
+// transcript against the selected passage. Weak differences stay unscored.
+export function listenToPage({Recognition,local,onFinal,onInterim,onStop}){
   const mic=new Recognition();
   mic.lang="ar-SA";mic.interimResults=true;mic.continuous=true;mic.maxAlternatives=1;
   if(local){
@@ -168,7 +200,7 @@ export function listenToPage({Recognition,local,onFinal,onInterim,onStop,acceptO
     mic.processLocally=true;
     if(!mic.processLocally)throw Error();
   }
-  let closed=false,processed=0;
+  let closed=false,processed=0,previous="",draft="";
   const leave=()=>stop("Listening stopped when you left the reader.");
   const hide=()=>{if(document.hidden)leave();};
   const timer=setTimeout(()=>stop("Two minutes complete. Tap the microphone to continue."),120000);
@@ -183,24 +215,36 @@ export function listenToPage({Recognition,local,onFinal,onInterim,onStop,acceptO
   }
   window.addEventListener("pagehide",leave);
   document.addEventListener("visibilitychange",hide);
+  // Explicit pause and normal speech-service end can precede a final
+  // result. Navigation, errors and cancellation always discard the draft.
+  function finish(reason="Listening paused."){
+    if(closed)return;
+    const result=draft.trim()?onFinal(draft,true):null;
+    stop(result||reason);
+  }
+  stop.finish=finish;
   mic.onresult=e=>{
     if(closed)return;
     const interim=[];
+    // Some mobile engines replace the result list on each phrase.
+    if(processed && e.results.length===1 && e.resultIndex===0 &&
+       (!e.results[0].isFinal || e.results[0][0]?.transcript!==previous))processed=0;
+    draft="";
     for(let i=processed;i<e.results.length;i++){
       const r=e.results[i],alt=r[0];
       if(!r.isFinal){interim.push(alt?.transcript||"");continue;}
-      if(i!==processed || typeof alt?.transcript!=="string" || !Number.isFinite(alt.confidence) ||
-        alt.confidence<0 || alt.confidence>1 || (alt.confidence<0.85 && !acceptOpening?.(alt.transcript))){
-        if(typeof alt?.transcript==="string")onInterim(alt.transcript);
-        return stop("Unclear speech. Repeat the phrase or try a recording.");
-      }
+      if(i!==processed || typeof alt?.transcript!=="string")return stop("Unclear speech. Please repeat the phrase.");
       processed++;
-      const reason=onFinal(alt.transcript);
+      previous=alt.transcript;
+      if(!previous.trim())continue;
+      const uncertain=!Number.isFinite(alt.confidence) || alt.confidence<0.85 || alt.confidence>1;
+      const reason=onFinal(previous,uncertain);
       if(reason)return stop(reason);
     }
-    if(!closed)onInterim(interim.join(" "));
+    draft=interim.join(" ");
+    if(!closed)onInterim(draft);
   };
-  mic.onend=()=>stop("Listening ended. Tap the microphone to continue.");
+  mic.onend=()=>finish("Listening ended. Tap the microphone to continue.");
   mic.onerror=e=>stop(({"not-allowed":"Microphone access denied. Check browser permissions.",
     "no-speech":"No speech detected. Your place is unchanged.",
     "language-not-supported":"Arabic speech recognition is unavailable in this mode.",
@@ -247,6 +291,7 @@ export function listenWithReplay(options,ready){
       cancel=listenToPage({...options,onStop:stop});
     }catch{stop("Couldn’t record a replay. Check microphone access or try without replay.");}
   }
+  stop.finish=()=>cancel?.finish?cancel.finish():stop();
   start();
   return stop;
 }

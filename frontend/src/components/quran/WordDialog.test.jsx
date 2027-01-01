@@ -21,7 +21,7 @@ afterEach(()=>{
 
 const chapter={number:1,englishName:"Al-Fatihah"};
 const verses=[{verse_number:1,verse_key:"1:1",page_number:1,translations:[],words:[1,2].map(position=>({
-  char_type_name:"word",position,translation:{text:"token "+position},audio_url:"sample"+position
+  char_type_name:"word",position,translation:{text:"token "+position},audio_url:"wbw/001_001_00"+(position+1)+".mp3"
 }))}];
 
 test("word study selects the requested word on mount, then moves the highlight and plays the selected audio",()=>{
@@ -33,7 +33,7 @@ test("word study selects the requested word on mount, then moves the highlight a
   expect(selected()).toBe("1");
   act(()=>document.querySelector('[aria-label="Next word"]').click());
   expect(selected()).toBe("2");
-  expect(sample).toHaveBeenCalledWith("sample2");
+  expect(sample).toHaveBeenCalledWith("wbw/001_001_002.mp3");
   expect(document.querySelector('[aria-label="Next word"]').disabled).toBe(true);
 });
 

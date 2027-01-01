@@ -14,6 +14,8 @@
 .wb-lesson{margin:16px 0 12px;overflow-wrap:anywhere;color:#14332d;text-align:center;user-select:text}
 .wb-head{background:#e7f3ed;color:#074940;padding:14px 16px 21px;border-radius:16px}
 .wb-term{display:flex;justify-content:center;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.wb-term .wb-source{flex-basis:100%;font-size:13px;color:#34645a;margin:-2px 0 8px}
+.wb-term [role=alert] button{display:block;margin:4px auto;text-decoration:underline;color:inherit;font-weight:600}
 .wb-term [role=alert]{width:100%;margin:0 0 6px}
 .wb-speak{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#fffefa;color:#075549;box-shadow:0 1px 3px #07372f1a}
 .wb-speak:hover{background:#d3ebe1}

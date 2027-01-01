@@ -1,3 +1,4 @@
+import { wordAudio } from "./wordAudio";
 import { memo, useEffect, useRef, useState } from "react";
 import { plain } from "./reader";
 
@@ -62,7 +63,7 @@ export const Words = memo(function Words({ readOnly=false, spoken, through, vers
       if (end) return <span key={w.position} data-line={w.line_number}><button className="qr-end" data-action="inspect" data-n={verse.verse_number}
         aria-label={"Study " + verse.verse_key}>{nastaleeq || glyph || "﴿" + arabic + "﴾"}</button></span>;
       return <span key={w.position} data-line={w.line_number}><button type="button" data-n={verse.verse_number} data-word={w.position}
-        data-meaning={meaning} data-latin={latin} data-src={w.audio_url} aria-label={[arabic,meaning,latin].filter(Boolean).join(" · ")}
+        data-meaning={meaning} data-latin={latin} data-src={wordAudio(verse,w)} aria-label={[arabic,meaning,latin].filter(Boolean).join(" · ")}
         className={selected===w.position?"qr-word selected-word":"qr-word"}
         aria-pressed={selected ? selected===w.position : undefined}>
         <span aria-hidden="true">{content}</span>

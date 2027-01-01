@@ -41,6 +41,11 @@ const send=async (phrase,final=true,confidence=.97)=>{
 beforeEach(async()=>{
   mic.active=undefined;
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
+  vi.stubGlobal("Audio",class{
+    constructor(src){this.src=src;}
+    play=vi.fn(()=>{mic.correct=this.src;return Promise.resolve();});
+    pause=vi.fn();
+  });
   vi.stubGlobal("SpeechRecognition",class{
     start(){mic.active=this;mic.results=[];}
     abort=vi.fn();
@@ -92,8 +97,11 @@ test("hands off at the next page without running a second microphone",async()=>{
   await send("ألف لام ميم ذلك");
   expect(host.querySelectorAll(".covered")).toHaveLength(9);
   await send("الكتاب لا",true,.1);
-  expect(host.querySelectorAll(".covered")).toHaveLength(9);
-  expect(host.textContent).toContain("Unclear speech");
+  expect(host.querySelectorAll(".covered")).toHaveLength(7);
+  expect(mic.active.abort).not.toHaveBeenCalled();
+  await send("فيه هدى",true,.2);
+  expect(host.querySelector(".correction").textContent).toBe("ريب");
+  expect(host.textContent).toContain("Review · 0 + ?");
 });
 
 test("pauses at an uncertain ending, then retries only the remaining word",async()=>{
@@ -150,6 +158,81 @@ test("Baqarah waits through split speech results, fills above and echoes below o
   expect(active.abort).toHaveBeenCalledOnce();
   await click("Start listening");
   expect(host.querySelector(".rc-heard").textContent).not.toContain("الكتاب");
+});
+
+test("a browser with zero confidence follows a prefix and plays only the first missed word",async()=>{
+  await click("Next page");
+  await click("Start listening");
+  await send("الف لام ميم ذلك الكتاب لا ريب هدى للمتقين",false,0);
+  expect(host.querySelectorAll(".tentative")).toHaveLength(5);
+  expect(host.querySelector(".rc-checking").textContent).toContain("فيه");
+  expect(mic.active.abort).not.toHaveBeenCalled();
+  await send("الف لام ميم ذلك الكتاب لا ريب هدى للمتقين",true,0);
+  expect(host.querySelector(".correction").textContent).toBe("فيه");
+  expect(host.textContent).toContain("Review · 0 + ?");
+  expect(mic.correct).toBe("https://audio.qurancdn.com/wbw/002_002_005.mp3");
+  expect(mic.active.abort).toHaveBeenCalledOnce();
+  await click("Start listening");
+  await send("فيه هدى للمتقين",true,0);
+  expect(host.querySelector(".current").textContent).toBe("الذين");
+});
+
+test("interim speech can correct itself and stopping retains the last matched words",async()=>{
+  await click("Start listening");
+  await send("واحد ثلاثة أربعة",false);
+  expect(host.querySelector(".rc-checking")).not.toBeNull();
+  await send("واحد اثنان ثلاثة",false);
+  expect(host.querySelector(".rc-checking")).toBeNull();
+  await click("Stop listening");
+  expect(host.querySelector(".current").textContent).toBe("أربعة");
+  expect(host.querySelectorAll(".tentative")).toHaveLength(0);
+  expect(host.querySelector(".rc-summary").textContent).toContain("100% matched");
+  await click("Start listening");
+  await send("أربعة ستة",false);
+  await act(async()=>mic.active.onend());
+  expect(host.querySelector(".correction").textContent).toBe("خمسة");
+  expect(host.textContent).toContain("Review · 0 + ?");
+});
+
+test("elapsed time freezes on correction and counts only active listening on retry",async()=>{
+  vi.useFakeTimers();
+  try{
+    await click("Start listening");
+    await act(async()=>vi.advanceTimersByTime(3100));
+    await send("واحد ثلاثة أربعة");
+    expect(host.querySelector("time").textContent).toBe("00:03");
+    await act(async()=>vi.advanceTimersByTime(6000));
+    await click("Start listening");
+    await act(async()=>vi.advanceTimersByTime(2100));
+    await send("اثنان ثلاثة",false);
+    await click("Stop listening");
+    expect(host.querySelector("time").textContent).toBe("00:05");
+  }finally{vi.useRealTimers();}
+});
+
+test("a single unclear word shows a reversible prompt, never a recorded mistake",async()=>{
+  await click("Start listening");
+  vi.useFakeTimers();
+  try{
+    await send("ستة",false,0);
+    expect(host.querySelector(".rc-checking")).toBeNull();
+    await act(async()=>vi.advanceTimersByTime(800));
+    expect(host.querySelector(".rc-checking").textContent).toContain("واحد");
+    await send("واحد",true,.2);
+    expect(host.querySelector(".rc-checking")).toBeNull();
+    expect(host.querySelector(".current").textContent).toBe("اثنان");
+    expect(host.textContent).toContain("Review · 0");
+  }finally{vi.useRealTimers();}
+});
+
+test("a mobile engine can replace its result list and omit confidence",async()=>{
+  await click("Next page");
+  await click("Start listening");
+  for(const transcript of ["ألف","لام","ميم","ذلك","الكتاب لا"]){
+    await act(async()=>mic.active.onresult({resultIndex:0,results:[{isFinal:true,0:{transcript}}]}));
+  }
+  expect(host.querySelector(".current").textContent).toBe("ريب");
+  expect(mic.active.abort).not.toHaveBeenCalled();
 });
 
 const snapshots=process.env.SAFW_PRACTICE_PAGES;

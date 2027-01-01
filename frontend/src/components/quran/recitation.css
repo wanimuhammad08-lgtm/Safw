@@ -108,6 +108,8 @@
 .rc .rc-mic.active{box-shadow:0 0 0 5px #bde4d6}
 .rc .rc-line .correction{background:#fce6d6;box-shadow:inset 0 -3px #ac4c29}
 .rc-dock .rc-privacy{font-size:11px;color:#526960}
+.rc-checking{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 8px 5px;color:#79401b;font-size:13px}
+.rc-checking b{font:23px/1.45 SafwStudy,QpcHafs,serif;color:#054d3e;margin-left:4px}
 .rc-correct{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;background:#fff4ea;border:1px solid #f1cfb4;color:#8e3a1c;padding:8px 12px;border-radius:12px;margin:0 0 6px}
 .rc-correct>div{display:grid;min-width:0}
 .rc-correct b{font:23px/1.5 SafwStudy,serif;overflow-wrap:anywhere}

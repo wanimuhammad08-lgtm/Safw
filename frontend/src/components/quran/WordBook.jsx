@@ -2,6 +2,8 @@ import {useEffect,useRef,useState} from "react";
 import {Link,useSearchParams} from "react-router-dom";
 import {ChevronLeft,ChevronRight,Minus,Plus,Square,Volume2} from "lucide-react";
 import lessons from "./books/words.json";
+import recordings from "./books/wordRecordings.json";
+import {wordPath} from "./wordAudio";
 import pronunciations from "./books/pronunciations.json";
 
 const storageKey="safw:books:al-hidaya:2025";
@@ -15,8 +17,11 @@ function savedWord(){
 }
 
 // Use the isolated headword. A verse may contain a different inflection or a prefix.
-function Pronunciation({word,latin}){
+function Pronunciation({word,latin,reference}){
+  const [chapter,verse,position]=reference?.split(":")||[];
+  const source=reference?"Quran.com · "+chapter+":"+verse+" · Word "+position:"Synthesized Arabic";
   const current=useRef(null);
+  const [fallback,showFallback]=useState(false);
   const [status,setStatus]=useState("idle");
   function release(){
     const clip=current.current;
@@ -29,7 +34,7 @@ function Pronunciation({word,latin}){
   }
   useEffect(()=>release,[]);
 
-  function toggle(){
+  function toggle(local=false){
     if(current.current){
       release();
       setStatus("idle");
@@ -40,6 +45,7 @@ function Pronunciation({word,latin}){
       setStatus("error");
       return;
     }
+    showFallback(local);
     const clip=new Audio();
     current.current=clip;
     function finish(next){
@@ -51,18 +57,23 @@ function Pronunciation({word,latin}){
     clip.onerror=()=>finish("error");
     clip.onplaying=()=>{if(current.current===clip)setStatus("playing");};
     setStatus("loading");
-    clip.src="/word-audio/v1/"+file+".mp3";
+    clip.src=reference && !local
+      ?"https://audio.qurancdn.com/"+wordPath(chapter+":"+verse,Number(position))
+      :"/word-audio/v1/"+file+".mp3";
     try{clip.play()?.catch(clip.onerror);}
     catch{finish("error");}
   }
   const active=status==="loading" || status==="playing";
   return <>
-    <button type="button" className="wb-speak" data-state={status} onClick={toggle}
+    <button type="button" className="wb-speak" data-state={status} onClick={()=>toggle()}
       aria-label={(active?"Stop":"Play")+" pronunciation of "+latin}
-      title={active?"Stop pronunciation":"Hear this word · Synthesized Arabic"}>
+      title={active?"Stop pronunciation":"Hear this word · "+source}>
       {active?<Square aria-hidden="true" fill="currentColor"/>:<Volume2 aria-hidden="true"/>}
     </button>
-    {status==="error" && <small role="alert">Couldn’t play this word. Tap the speaker to retry.</small>}
+    <small className="wb-source">{fallback && active?"Synthesized Arabic":source}</small>
+    {status==="error" && <small role="alert">Couldn’t play this word. Tap the speaker to retry.
+      {reference && <button type="button" onClick={()=>toggle(true)}>Play synthesized Arabic instead</button>}
+    </small>}
   </>;
 }
 
@@ -122,7 +133,7 @@ export default function WordBook(){
       <div className="wb-head" aria-live="polite">
         <div className="wb-term">
           <h2><span className="ql-ar" lang="ar" dir="rtl">{item.word}</span> {item.latin}</h2>
-          <Pronunciation key={number} word={item.word} latin={item.latin}/>
+          <Pronunciation key={number} word={item.word} latin={item.latin} reference={recordings[number]}/>
         </div>
         <strong>{item.meaning}</strong>
         <div>{item.grammar} · Workbook count {item.count.toLocaleString("en")}</div>
@@ -131,7 +142,6 @@ export default function WordBook(){
       <footer>
         <div><span>Word {number} of {lessons.length}</span><strong>{item.coverage.toFixed(2)}% in workbook</strong></div>
         <progress aria-label="Word position" value={number} max={lessons.length}/>
-        <small>Pronunciation uses synthesized Arabic.</small>
       </footer>
     </article>
   </div>;

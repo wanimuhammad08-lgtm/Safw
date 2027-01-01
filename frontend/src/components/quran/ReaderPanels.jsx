@@ -1,3 +1,4 @@
+import { wordAudio } from "./wordAudio";
 import { useState } from "react";
 import { Root, Portal, Overlay, Content, Title, Close } from "@radix-ui/react-dialog";
 import { X, ChevronRight, Download, Play, Volume2 } from "lucide-react";
@@ -80,7 +81,7 @@ function VerseTools({ single, panel, open, prefs, save, verses, editions, chapte
   }
   if (kind==="words") return <div className="qr-scroll">
     <p>Quran Foundation · {v.words[0]?.translation?.language_name}</p>
-    {v.words.filter(w=>w.char_type_name==="word").map(w=><button className="qr-vocab" key={w.id} disabled={!w.audio_url} onClick={()=>player.current.sample(w.audio_url)}>
+    {v.words.filter(w=>w.char_type_name==="word").map(w=><button className="qr-vocab" key={w.id} disabled={!wordAudio(v,w)} onClick={()=>player.current.sample(wordAudio(v,w))}>
       <Volume2/><span><b dir="auto">{plain(w.translation?.text) || "Meaning unavailable"}</b><small>{w.transliteration?.text}</small></span>
       <span className="qr-quote" lang="ar">{w.text_uthmani}</span>
     </button>)}

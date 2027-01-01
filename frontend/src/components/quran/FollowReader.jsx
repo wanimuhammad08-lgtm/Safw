@@ -8,7 +8,7 @@ import {useAuth} from "../../context/AuthContext";
 import {preferences,audioUrl} from "./reader";
 import {validKey} from "./studyData";
 import {pageFor,pageRows,firstKey,juzFor} from "./practicePages";
-import {listenToPage,listenWithReplay,inspectPhrase,matchesOpening,prefixLength} from "./recite";
+import {listenToPage,listenWithReplay,inspectPhrase} from "./recite";
 import RecitationPage from "./RecitationPage";
 import {Sheet,Chapters,Review,Similar,WordActions} from "./RecitationPanels";
 import "./recitation.css";
@@ -66,8 +66,9 @@ export default function Recitation({reference}){
   const recordings=useRef(new Set()),mounted=useRef(false),session=useRef(0);
   const [latest,saveReplay]=useState(""),[replay,record]=useState(false),[uncertain,compare]=useState(null);
   const hasReplay=!!(window.MediaRecorder && navigator.mediaDevices?.getUserMedia);
-  const carry=useRef(""),speech=useRef("");
+  const carry=useRef(""),speech=useRef(""),starting=useRef(true);
   const [heard,showHeard]=useState("");
+  const [checking,check]=useState(null);
   // Keep just the latest phrase in memory, separate from the Mushaf and review history.
   function displaySpeech(text,final=false){
     const tail=(speech.current+" "+text).trim().split(/\s+/u).slice(-10).join(" ").slice(-160);
@@ -122,7 +123,7 @@ export default function Recitation({reference}){
     return ()=>{alive=false;};
   },[page,retry]);
   function stop(){
-    correction.current?.pause();mic.current?.();mic.current=null;previewSet(0);
+    correction.current?.pause();correction.current=null;mic.current?.();mic.current=null;previewSet(0);
   }
   function jump(key,pos=1){
     if(!validKey(key))return;
@@ -182,21 +183,33 @@ export default function Recitation({reference}){
   function pronounce(source){
     correction.current?.pause();
     if(!source)return;
+    if(typeof Audio==="undefined")return;
     const player=new Audio(audioUrl(source,true));
     correction.current=player;
-    player.play().catch(()=>{if(correction.current===player)tell("Tap Listen to hear the correct word.");});
+    function failed(error){
+      if(!mounted.current || correction.current!==player)return;
+      if(error?.name==="NotAllowedError"){
+        tell("Tap Listen to hear the correct word.");
+        return;
+      }
+      flag(row=>row?.source===source?{...row,source:null}:row);
+      tell("Word audio unavailable. Listen to the full ayah instead.");
+    }
+    player.onerror=failed;
+    player.play()?.catch(failed);
   }
-  function accept(text,clip=null){
+  function accept(text,clip=null,weak=false){
     const next=selection();
     displaySpeech(text,true);
-    const result=inspectPhrase(next,(clip?"":carry.current)+" "+text,prelude.current);
+    const result=inspectPhrase(next,(clip?"":carry.current)+" "+text,prelude.current,!!clip || starting.current);
     carry.current=clip?"":result?.carry||"";
-    previewSet(0);compare(null);
+    previewSet(0);check(null);compare(null);
     if(!result){
       if(clip)storeRecording(clip);
       return "Couldn’t confirm the phrase. Repeat the highlighted word.";
     }
     const {count,problem:issue}=result;
+    if(!result.carry || count)starting.current=false;
     if(count){
       add(n=>n+count);
       remember(next[count-1].key);
@@ -204,9 +217,9 @@ export default function Recitation({reference}){
     }
     if(issue){
       const stamp=Date.now();
-      const item={...issue,date:stamp,id:stamp+"-"+session.current,session:clip?null:session.current,
+      const item={...issue,...(weak?{pending:true}:{}),date:stamp,id:stamp+"-"+session.current,session:clip?null:session.current,
         recording:clip?storeRecording(clip):undefined};
-      if(issue.pending)compare(item);
+      if(item.pending)compare(item);
       else{
         review(prev=>[...prev,item]);
         if(settings.history)save(prev=>({...prev,history:[historyRow(item),...(prev.history||[])].slice(0,200)}));
@@ -229,7 +242,7 @@ export default function Recitation({reference}){
   function begin(){
     if(!data || mic.current || document.hidden)return;
     correction.current?.pause();correction.current=null;
-    clearSpeech();
+    clearSpeech();starting.current=true;
     if(mode==="clip"){flag(null);panel("clip");return;}
     if(mode==="manual"){tell("Use the word and ayah hints to practice manually.");return;}
     panel("");flag(null);hint(0);tell("Listening…");
@@ -240,20 +253,30 @@ export default function Recitation({reference}){
       const update=row=>row?.session===id?{...row,recording,full:true}:row;
       review(rows=>rows.map(update));compare(update);
     }
+    let waiting;
     const now=Date.now();timer.current=now;began(now);
     function finish(reason){
-      record(false);
-      if(carry.current && reason.startsWith("Listening ended"))reason="Incomplete phrase. Tap the microphone and repeat from this word.";
+      clearTimeout(waiting);
+      record(false);check(null);
+      if(carry.current && (reason.startsWith("Listening ended") || reason==="Listening paused."))reason="Incomplete phrase. Tap the microphone and repeat from this word.";
       carry.current="";
-      if(timer.current)total(n=>n+Date.now()-timer.current);
+      // React may run the updater after the session ref has been cleared.
+      const duration=timer.current?Math.max(0,Date.now()-timer.current):0;
+      total(n=>n+duration);
       timer.current=0;mic.current=null;began(0);previewSet(0);tell(reason);
     }
     try{
-      const options={Recognition,local:mode==="local",onFinal:accept,onStop:finish,
-        acceptOpening:text=>matchesOpening(selection(),carry.current+" "+text,prelude.current),
+      const options={Recognition,local:mode==="local",onFinal:(text,weak)=>accept(text,null,weak),onStop:finish,
         onInterim:text=>{
           displaySpeech(text);
-          previewSet(text?prefixLength(selection(),carry.current+" "+text,prelude.current):0);
+          const guess=text && inspectPhrase(selection(),carry.current+" "+text,prelude.current,starting.current);
+          previewSet(guess?.count||0);
+          // A provisional mismatch can change in the next speech event.
+          // Keep the cursor here, without scoring or playing over the mic.
+          clearTimeout(waiting);
+          const issue=guess?.problem;
+          check(issue && !issue.pending?issue:null);
+          if(issue?.pending)waiting=setTimeout(()=>check(issue),750);
         }};
       const cancel=replay && hasReplay?listenWithReplay(options,attach):listenToPage(options);
       if(timer.current)mic.current=cancel;
@@ -310,15 +333,19 @@ export default function Recitation({reference}){
         <span>{listening?"Hearing":"Heard"}</span>
         <div lang="ar" aria-label="Recognized speech" dir="auto">{heard || "…"}</div>
       </div>}
+      {listening && checking && <div className="rc-checking" role="status">
+        <span>Check word {checking.pos} · {checking.key}</span>
+        <span>Recite next <b lang="ar" dir="rtl">{checking.expected}</b></span>
+      </div>}
       {problem && <div className="rc-correct" role="alert">
-        <div><strong>{problem.kind} · {problem.key}</strong><span>Recognized <b lang="ar" dir="rtl">{problem.heard}</b></span></div>
+        <div><strong>{problem.pending?"Check this word":problem.kind} · {problem.key}</strong><span>Recognized <b lang="ar" dir="rtl">{problem.heard}</b></span></div>
         <div><span>Recite next</span><b lang="ar" dir="rtl">{problem.expected}</b></div>
         {problem.source?<button aria-label="Listen to the correct word" onClick={()=>pronounce(problem.source)}><Volume2/>Listen</button>:
           <PlayAyah verse={problem.key} reciter={prefs.reciter}/>}
       </div>}
       <div className="rc-summary">
         <button className="rc-stat" onClick={()=>open("review")}>Review · {live.length}{uncertain?" + ?":""}</button>
-        <button className="rc-stat" onClick={()=>open("review")}>{totalWords?Math.round(100*matches/totalWords)+"% matched": "0 words"}</button>
+        <button className="rc-stat" onClick={()=>open("review")}>{listening && preview?(matches+preview)+" heard":totalWords?Math.round(100*matches/totalWords)+"% matched":"0 words"}</button>
         <Clock time={time} start={start}/>
         <button className="rc-reset" aria-label="Restart this page" onClick={()=>jump(firstKey(page))}>Restart</button>
       </div>
@@ -327,9 +354,9 @@ export default function Recitation({reference}){
         <button title="Reveal next ayah" aria-label="Reveal next ayah" disabled={noHint} onClick={()=>reveal(true)}><ChevronsLeft/>Ayah</button>
         {problem && <button aria-label="Retry this word" onClick={()=>{flag(null);compare(null);tell("Tap the microphone to repeat this word.");}}><RotateCcw/></button>}
         <ReciteButton listening={listening} finished={complete} disabled={!data || (complete && !listening && page===604)}
-          manual={mode==="manual"} start={begin} stop={stop} next={()=>turn(1)}/>
+          manual={mode==="manual"} start={begin} stop={()=>mic.current?.finish()} next={()=>turn(1)}/>
       </div>
-      <small role="status">{message || (listening?"Listening…":complete?"Page complete.":mode==="manual"?"Manual practice · Use the hints.":"Tap the mic to recite from "+active+" · Word "+(word?.pos||1))} </small>
+      <small role="status">{listening && preview?"Following · "+(data?.words[position+preview-1]?.key||active):message || (listening?"Listening…":complete?"Page complete.":mode==="manual"?"Manual practice · Use the hints.":"Tap the mic to recite from "+active+" · Word "+(word?.pos||1))} </small>
       {!listening && mode==="browser" && <small className="rc-privacy">Your browser may send speech to its recognition service.</small>}
       {!listening && mode==="clip" && <small className="rc-privacy">Tap to record. Review before sending to Safw and Groq.</small>}
 

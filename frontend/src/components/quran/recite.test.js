@@ -1,6 +1,6 @@
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
-import {alignSpeech,inspectPhrase,matchesOpening,unconfirmedEnding,listenWithReplay,listenToPage,prefixLength,speechTokens} from "./recite";
+import {alignSpeech,inspectPhrase,unconfirmedEnding,listenWithReplay,listenToPage,prefixLength,speechTokens} from "./recite";
 import {firstKey,pageFor,pageRows} from "./practicePages";
 import {counts} from "./studyData";
 
@@ -62,6 +62,20 @@ if(dir)test("map every chapter to practice lines and verify all page boundaries"
     for(const row of pages.get(page)){
       const list=data.words.filter(w=>w.key===row.verse_key);
       const text=list.map(w=>w.form).join(" ");
+      const result=inspectPhrase(list,text);
+      if(result?.count!==list.length)throw Error("Incomplete match "+row.verse_key);
+      for(const word of list){
+        const expected=[...word.key.split(":"),word.pos].map(v=>String(v).padStart(3,"0")).join("_");
+        if(word.audio!=="wbw/"+expected+".mp3")throw Error("Incorrect word position "+word.key);
+      }
+      if(row.verse_key==="60:1"){
+        expect(list[0].form).toBe("يَا أَيُّهَا");
+        expect(list[47].form).toBe("السَّبِيلِ");
+      }
+      if(row.verse_key==="71:2"){
+        expect(list[1].form).toBe("يَا قَوْمِ");
+        expect(inspectPhrase(list,"قال يا قوم إني لكم نذير مبين")).toEqual({count:6});
+      }
       if(!alignSpeech(list,text))failed.push([row.verse_key,speechTokens(text).filter(t=>!/^[ء-ي]+$/u.test(t))]);
     }
   }
@@ -137,6 +151,16 @@ test("only the exact prefix counts before the first different, skipped, extra or
 const opening=[["2:1",1,"الم"],["2:2",1,"ذلك"],["2:2",2,"الكتاب"]]
   .map(([key,pos,form])=>({form,key,pos,arabic:form}));
 const intro="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+test("allows spacing changes but never fills a missing or different word",()=>{
+  const line=["الحمد","لله","رب","العالمين"].map((form,i)=>({key:"1:2",pos:i+1,form,arabic:form}));
+  expect(inspectPhrase(line,"الحمدلله ربّ العالمین")).toEqual({count:4});
+  expect(inspectPhrase(line,"ال حمد لله رب العالمين")).toEqual({count:4});
+  expect(inspectPhrase(line,"الحمد رب العالمين")).toMatchObject({count:1,problem:{expected:"لله"}});
+  expect(inspectPhrase(line,"الحمدلله رب العالم")).toMatchObject({count:3,problem:{expected:"العالمين"}});
+  expect(inspectPhrase(opening,"أعوذ بالله من الشيطان الرجيم بسم الله الرحمان الرحيم ألف لام ميم ذلك الكتاب",intro,true)).toEqual({count:3});
+  expect(inspectPhrase(opening,"أعوذ بالله",intro,true)).toEqual({count:0,carry:"اعوذ بالله"});
+});
+
 test("only accepts the complete source opening with optional unnumbered Bismillah",()=>{
   for(const text of ["الم","ألف لام ميم","الف لاميم","ا ل م","ألف لام مِيم","الفلامميم","Alif Lam Meem"]){
     expect(inspectPhrase(opening,intro+" "+text+" ذلك الكتاب",intro)).toEqual({count:3});
@@ -150,12 +174,6 @@ test("only accepts the complete source opening with optional unnumbered Bismilla
   expect(inspectPhrase(opening.slice(1),"ألف لام ميم",intro).count).toBe(0);
 });
 
-test("only an exact opening qualifies for the short-utterance exception",()=>{
-  expect(matchesOpening(opening,"ألف لام ميم",intro)).toBe(true);
-  expect(matchesOpening(opening,"ألف لام صاد",intro)).toBe(false);
-  expect(matchesOpening(opening,"ألف لام ميم ذلك",intro)).toBe(false);
-  expect(matchesOpening(opening.slice(1),"ذلك",intro)).toBe(false);
-});
 if(dir)test("matches the letter names at every opening in the 114-chapter snapshot",()=>{
   const groups={
     "ألف لام ميم":[2,3,29,30,31,32],"ألف لام ميم صاد":[7],"ألف لام راء":[10,11,12,14,15],
